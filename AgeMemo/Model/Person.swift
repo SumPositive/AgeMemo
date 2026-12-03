@@ -84,7 +84,7 @@ struct Person: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
-private struct PersonDocument: Codable {
+struct PersonDocument: Codable {
     /// 2 から生年月日を "2000-01-01" の年月日で持つ（1 は端末の午前0時の日時だった）。
     /// 2 でも、年月日を言い切れなかった以前の日時は確かめてもらうまでそのまま残る
     static let currentVersion = 2

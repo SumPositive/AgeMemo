@@ -211,9 +211,9 @@ final class PersonStoreTests: XCTestCase {
         let date = try XCTUnwrap(
             CalendarDay(year: 1963, month: 9, day: 1)
         )
-        try FileManager.default.createDirectory(at: fileURL, withIntermediateDirectories: true)
-
+        // 読み込みのあとで保存先をふさぐ。読み込む前にふさぐと、読めないファイルとして保護される
         let store = PersonStore(fileURL: fileURL)
+        try FileManager.default.createDirectory(at: fileURL, withIntermediateDirectories: true)
         XCTAssertFalse(store.add(name: "保存できない人", birthDate: date))
         XCTAssertTrue(store.people.isEmpty)
         XCTAssertEqual(store.lastError, .saveFailed)
