@@ -23,6 +23,7 @@ Note: the app's interface is available in English, but the calendar data it show
 
 ■ Any year in detail
 ・A full calendar, month by month
+・Today, and the birthdays and anniversaries of you and your roster, are highlighted in the calendar
 ・Rokuyo, the six-day luck cycle used to choose wedding and funeral dates
 ・The moon phase for each day
 ・The moon's lit fraction at noon each day; 大安 taian is marked in red and full moons in yellow
@@ -40,7 +41,7 @@ Note: the app's interface is available in English, but the calendar data it show
 ■ Made to be readable
 ・Ages use the modern birthday-based count, with optional 数え年 kazoedoshi guidance
 ・Beginner mode explains each screen
-・Four text sizes
+・Follows your iPhone's text size setting
 ・Light and dark appearance
 ・iPhone and iPad, portrait and landscape
 

@@ -1,8 +1,8 @@
 Nenrin 和暦年齢メモ
 - 日本語名は `和暦年齢メモ`
-- iOSアプリ `Nenrin` のコードは `GitLocal/AgeMemo` にある
-- 取扱説明の日本語版は `GitLocal/azukid.com/docs/jp/sumpo/Nenrin/` にある
-- 取扱説明の英語版は `GitLocal/azukid.com/docs/en/sumpo/Nenrin/` にある
+- iOSアプリ `Nenrin` のコードは `GitWork/AgeMemo` にある
+- 取扱説明の日本語版は `GitWork/azukid.com/docs/jp/sumpo/Nenrin/` にある
+- 取扱説明の英語版は `GitWork/azukid.com/docs/en/sumpo/Nenrin/` にある
 - 言語ロケールは、ja,en に対応
 
 ----------------------------------------------------------
@@ -198,10 +198,10 @@ fastlane upload_screenshots
 ----------------------------------------------------------
 Nenrin 1.2.3 更新内容
 - カレンダーの当日、誕生日や記念日をハイライト表示します
-- 
-
------
-fastlane メタデータを更新して
+- 設定：文字サイズを自動へ誘導するようになりました
+- 設定：ラジオボタンをプルダウン選択式に統一しました
+---
+ブラッシュアップして、fastlane メタデータを更新して
 Nenrin 1.2.3 準備中、公開アプリパネル、README.mdの開発ガイド、取扱説明を更新して
 -----
 cd /Users/sumpositive/GitLocal/AgeMemo
@@ -210,29 +210,32 @@ fastlane upload_metadata
 fastlane screenshots
 fastlane upload_screenshots
 -----
-10/ Nenrin 1.2.3 公開、README.mdの開発ガイド、公開アプリパネル、取扱説明を更新して
+11/4 Nenrin 1.2.3 公開、公開アプリパネル、取扱説明を更新して
 ------------------------------------------------
 
+Gitローカルリポジトリを`GitLocal/AgeMemo`から`/Volumes/usb256/GitWork/AgeMemo`に変更した
+スキル app-showcase の通り AgeMemo の特徴を活かしたデザインで取扱説明の前段と App Store スクショを作成したい
+App Store スクショを iPhone Duo にも対応したい
 
 
 
 
 
 ----------------------------------------------------------
-1.3.0 新機能・更新内容
+1.2.4 更新内容
 - 
 
 -----
 fastlane メタデータを更新して
-Nenrin 1.3.0 準備中、公開アプリパネル、README.mdの開発ガイド、取扱説明を更新して
+Nenrin 1.2.4 準備中、公開アプリパネル、README.mdの開発ガイド、取扱説明を更新して
 -----
-cd /Users/sumpositive/GitLocal/AgeMemo
+cd /Volumes/usb256/GitWork/AgeMemo
 fastlane upload_metadata
 ---
 fastlane screenshots
 fastlane upload_screenshots
 -----
-Nenrin 1.3.0 公開、README.mdの開発ガイド、公開アプリパネル、取扱説明を更新して
+/ Nenrin 1.2.4 公開、README.mdの開発ガイド、公開アプリパネル、取扱説明を更新して
 ------------------------------------------------
 
 

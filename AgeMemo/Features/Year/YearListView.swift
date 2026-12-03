@@ -349,7 +349,9 @@ struct YearListView: View {
                 }
             }
         }
-        .overlay(alignment: .topLeading) {
+        // 左上はナビバーやステータスバーと重なり、機種（iPhone Duo の外側画面など）に
+        // よってはタップできないため、左端の縦中央に置く
+        .overlay(alignment: .leading) {
 #if DEBUG
             if SnapshotSetup.isActive {
                 // UIテストから1963年詳細を直接開くための撮影専用操作

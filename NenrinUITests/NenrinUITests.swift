@@ -3,10 +3,11 @@
 //  NenrinUITests
 //
 //  fastlane snapshot 用の UI テスト
-//  3カットを撮影する:
+//  4カットを撮影する:
 //    01 主画面（年齢）2026年へ移動
 //    02 主画面（自分）当年を表示
 //    03 自分一覧の1963年詳細
+//    04 名簿シート（誕生日の3人と結婚記念日）
 //
 //  【重要】アプリの起動は1回だけにする
 //  自分一覧の補助表示は撮影モードでタブを選んだ時にアプリ側で有効にする
@@ -43,6 +44,10 @@ final class NenrinUITests: XCTestCase {
         // 03: 自分一覧の1963年詳細を開く
         open1963Detail(app)
         snapshot("03YearDetail")
+
+        // 04: 詳細を閉じて名簿シートを開く
+        openRoster(app)
+        snapshot("04Roster")
     }
 
     /// 名簿を選ばず閉じた場合は、以前の一覧とタブ選択を保つ
@@ -127,13 +132,38 @@ final class NenrinUITests: XCTestCase {
         )
     }
 
+    /// 開いているシートを閉じてから名簿タブを叩き、名簿シートを開く
+    @MainActor
+    private func openRoster(_ app: XCUIApplication) {
+        let close = app.buttons["sheet.close"]
+        if close.waitForExistence(timeout: 5) {
+            close.tap()
+            let gone = NSPredicate(format: "exists == false")
+            let expectation = XCTNSPredicateExpectation(predicate: gone, object: close)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed, "詳細シートが閉じない")
+        }
+        let tab = app.buttons["tab.person"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "名簿タブが見つからない")
+        if tab.isHittable {
+            tab.tap()
+        } else {
+            tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(app.buttons["sheet.close"].waitForExistence(timeout: 10), "名簿シートが開かない")
+        sleep(2)   // シートの高さが行数に合わせて落ち着くのを待つ
+    }
+
     /// スワイプ位置に依存せず撮影専用操作から1963年詳細を開く
     @MainActor
     private func open1963Detail(_ app: XCUIApplication) {
         let button = app.buttons["snapshot.open1963Detail"]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "1963年詳細の撮影用操作が見つからない")
-        XCTAssertTrue(button.isHittable, "1963年詳細の撮影用操作をタップできない")
-        button.tap()
+        if button.isHittable {
+            button.tap()
+        } else {
+            // 機種によって hittable にならない場合も、要素の中央を直接タップする
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
         let yearHeading = app.staticTexts["detail.year.1963"]
         XCTAssertTrue(yearHeading.waitForExistence(timeout: 10), "1963年詳細シートが開かない")
         sleep(2)

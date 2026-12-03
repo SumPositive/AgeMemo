@@ -4,6 +4,10 @@
 #   01YearList  … 主画面（年齢）2026年へ移動
 #   02Personal  … 1963年9月1日生まれの自分一覧で当年を表示
 #   03YearDetail… 自分一覧の1963年詳細
+#   04Roster    … 名簿シート（誕生日の3人と結婚記念日）
+#
+# 撮影後 fastlane compose_screenshots で言葉と背景を付けた画像を
+# fastlane/screenshots_store に作る（App Store へはそちらを送る）
 #
 # 【重要】アプリの起動は1回だけ
 # 自分一覧の補助表示は撮影モードでタブを選んだ時に有効にする
@@ -11,6 +15,9 @@
 # App Store 必須サイズ:
 #   - iPhone 6.9": iPhone 17 Pro Max（1320x2868）
 #   - iPad 13":    iPad Pro 13-inch (M5)
+#   - iPhone Duo:  外側画面 1398x2034（閉じた状態で起動する）。
+#                  Xcode 27.2 の iOS 27.2 ランタイムが必要。撮るまでは合成が
+#                  iPhone 17 Pro Max の画面で代用する
 #
 # 【注意】UITest ターゲット NenrinUITests の IPHONEOS_DEPLOYMENT_TARGET は
 # アプリ本体（17.0）に合わせる。devices([...]) の名前は
@@ -18,7 +25,8 @@
 
 devices([
   "iPhone 17 Pro Max",
-  "iPad Pro 13-inch (M5)"
+  "iPad Pro 13-inch (M5)",
+  "iPhone Duo"
 ])
 # 診断で1機種に絞る場合はどちらかをコメントアウトする
 

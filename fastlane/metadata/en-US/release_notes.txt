@@ -1,2 +1,4 @@
-• Fixed issues in the calendar
-• Every sheet now has a close button
+• The calendar now highlights today's date
+• In Myself and Roster, the calendar highlights birthdays and anniversaries
+• Text size now follows your iPhone's setting, and you change it in the Settings app
+• Choices in Settings and the roster now use dropdown menus

@@ -84,21 +84,27 @@ enum SnapshotSetup {
         }
     }
 
-    /// 名簿タブを空にしないための例
+    /// 名簿タブの撮影用の例。誕生日の3人と結婚記念日を1件
+    ///
+    /// シミュレータは言語を替えても同じ名簿を持ち越すため、撮影のたびに
+    /// その言語の名前で置き換える。ID を固定して、人ごとのメモの持ち主も保つ
     @MainActor
     private static func applySamplePeople(_ personStore: PersonStore) {
-        guard personStore.people.isEmpty else { return }
         let calendar = Calendar(identifier: .gregorian)
-        let samples: [(String, Int, Int, Int, Gender)] = [
-            (String(localized: "母"), 1938, 3, 3, .female),
-            (String(localized: "妻"), 1966, 11, 22, .female),
-            (String(localized: "長男"), 1995, 7, 7, .male),
+        let samples: [(String, String, Int, Int, Int, Gender, PersonKind)] = [
+            ("6E3A0001-0000-4000-8000-000000000001", String(localized: "母"), 1938, 3, 3, .female, .birthday),
+            ("6E3A0001-0000-4000-8000-000000000002", String(localized: "妻"), 1966, 11, 22, .female, .birthday),
+            ("6E3A0001-0000-4000-8000-000000000003", String(localized: "長男"), 1995, 7, 7, .male, .birthday),
+            ("6E3A0001-0000-4000-8000-000000000004", String(localized: "結婚記念日"), 1992, 10, 10, .unspecified, .anniversary),
         ]
-        for (name, year, month, day, gender) in samples {
-            guard let date = DateComponents(calendar: calendar, year: year, month: month, day: day).date
-            else { continue }
-            personStore.add(name: name, birthDate: date, gender: gender)
+        let people = samples.compactMap { id, name, year, month, day, gender, kind -> Person? in
+            guard let uuid = UUID(uuidString: id),
+                  let date = DateComponents(calendar: calendar, year: year, month: month, day: day).date
+            else { return nil }
+            return Person(id: uuid, name: name, birthDate: date, gender: gender, kind: kind)
         }
+        guard personStore.people != people else { return }
+        try? personStore.replaceAll(with: people)
     }
 }
 #endif

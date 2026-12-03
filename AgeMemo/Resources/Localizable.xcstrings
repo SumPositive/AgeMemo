@@ -755,6 +755,17 @@
         }
       }
     },
+    "アプリを評価する" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate This App"
+          }
+        }
+      }
+    },
     "アプリ内の文字の大きさは、iPhoneの「設定」→「画面表示と明るさ」→「テキストサイズ」に合わせて変わります。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -817,17 +828,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save your date of birth here and the Myself list will show how old you are in each year. Your birth year is marked."
-          }
-        }
-      }
-    },
-    "ご要望やご提案もぜひお聞かせください。今後の新機能や改善を検討する際の参考にさせていただきます。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please share any requests or suggestions in your review. We will consider them when planning future features and improvements."
           }
         }
       }
@@ -938,6 +938,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This explanation follows the commonly given account. Interpretations and origins vary between sources."
+          }
+        }
+      }
+    },
+    "ご要望やご提案もぜひお聞かせください。今後の新機能や改善を検討する際の参考にさせていただきます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please share any requests or suggestions in your review. We will consider them when planning future features and improvements."
           }
         }
       }
@@ -1147,17 +1158,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
-          }
-        }
-      }
-    },
-    "アプリを評価する" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rate This App"
           }
         }
       }
@@ -1559,17 +1559,6 @@
         }
       }
     },
-    "元年（%@月%@日〜）" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " 1 (from %@/%@)"
-          }
-        }
-      }
-    },
     "元年（%@年%@月%@日〜）" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1577,6 +1566,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " 1 (from %2$@/%3$@/%1$@)"
+          }
+        }
+      }
+    },
+    "元年（%@月%@日〜）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " 1 (from %@/%@)"
           }
         }
       }
@@ -2285,6 +2285,18 @@
         }
       }
     },
+    "妻" : {
+      "comment" : "fastlane snapshot の撮影用の名簿の例（DEBUG のみ）",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wife"
+          }
+        }
+      }
+    },
     "始まるまであと%lld年" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2845,6 +2857,18 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
+    "母" : {
+      "comment" : "fastlane snapshot の撮影用の名簿の例（DEBUG のみ）",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mother"
+          }
+        }
+      }
+    },
     "水の兄（みず のえ）" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3259,6 +3283,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marks"
+          }
+        }
+      }
+    },
+    "結婚記念日" : {
+      "comment" : "fastlane snapshot の撮影用の名簿の例（DEBUG のみ）",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wedding anniversary"
           }
         }
       }
@@ -3688,6 +3724,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Longevity Celebrations"
+          }
+        }
+      }
+    },
+    "長男" : {
+      "comment" : "fastlane snapshot の撮影用の名簿の例（DEBUG のみ）",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eldest son"
           }
         }
       }
