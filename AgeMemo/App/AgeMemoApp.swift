@@ -11,11 +11,6 @@ struct AgeMemoApp: App {
     @State private var settings = AppSettings.shared
     @State private var memoStore = MemoStore()
     @State private var personStore = PersonStore()
-    @Environment(\.dynamicTypeSize) private var systemDynamicTypeSize
-
-    private var effectiveDynamicTypeSize: DynamicTypeSize {
-        settings.fontScale.followsSystem ? systemDynamicTypeSize : settings.fontScale.dynamicTypeSize
-    }
 
     /// 撮影用の状態づくり。DEBUG かつ -FASTLANE_SNAPSHOT のときだけ働く
     private func applySnapshotSetupIfNeeded() {
@@ -44,7 +39,8 @@ struct AgeMemoApp: App {
                 .environment(memoStore)
                 .environment(personStore)
                 .preferredColorScheme(settings.appearanceMode.colorScheme)
-                .dynamicTypeSize(effectiveDynamicTypeSize)
+                // 「自動」はシステムの文字サイズをそのまま通す（App では環境値を読めないため値で渡さない）
+                .dynamicTypeSize(settings.fontScale.dynamicTypeSizeRange)
                 .task {
                     applySnapshotSetupIfNeeded()
                     // 一覧の最初の描画を先に済ませてから広告の準備に入る

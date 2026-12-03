@@ -1,3 +1,4 @@
+• Fixed text size set to Auto not following your iPhone's text size setting
 • Birthdays and anniversaries no longer shift by a day when you open the app in another time zone
 • If the roster or memos can't be read, the original data is now protected from being overwritten
 • Dates saved by an earlier version that need checking are now marked "Please check the date"

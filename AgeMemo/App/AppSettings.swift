@@ -43,6 +43,15 @@ enum AppFontScale: Int, CaseIterable, Identifiable {
         case .extraLarge: .accessibility2
         }
     }
+
+    /// 画面へ適用する文字サイズの幅。
+    ///
+    /// 「自動」はシステムの値をそのまま通す（全域）。App 構造体の `@Environment(\.dynamicTypeSize)`
+    /// にはシステムの値が届かず常に `.large` になるため、値を読んで押し付けると
+    /// システムで大きくしても「標準」に戻ってしまう。固定のときは1点の幅にする
+    var dynamicTypeSizeRange: ClosedRange<DynamicTypeSize> {
+        followsSystem ? DynamicTypeSize.xSmall...DynamicTypeSize.accessibility5 : dynamicTypeSize...dynamicTypeSize
+    }
 }
 
 enum AppearanceMode: Int, CaseIterable, Identifiable {
