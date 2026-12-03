@@ -87,12 +87,8 @@ struct NineStar: Sendable, Hashable {
 
     /// 生年月日から求める。九星は立春区切りのため、
     /// 1月1日〜立春前日生まれは前の年の星になる
-    static func forBirthDate(_ birthDate: Date, calendar: Calendar = Calendar(identifier: .gregorian)) -> NineStar {
-        let components = calendar.dateComponents([.year, .month, .day], from: birthDate)
-        guard let year = components.year, let month = components.month, let day = components.day else {
-            return forStarYear(0)
-        }
-        return forStarYear(isBeforeRisshun(month: month, day: day) ? year - 1 : year)
+    static func forBirthDate(_ birthDate: CalendarDay) -> NineStar {
+        forStarYear(isBeforeRisshun(month: birthDate.month, day: birthDate.day) ? birthDate.year - 1 : birthDate.year)
     }
 
     /// 立春より前か。立春は年によって2月3日〜5日に揺れるが、

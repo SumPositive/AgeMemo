@@ -31,8 +31,7 @@ struct SettingsView: View {
 
     private var birthDateText: String {
         guard let birthDate = settings.birthDate else { return "未設定" }
-        let components = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: birthDate)
-        return String(format: "%04d/%02d/%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0)
+        return String(format: "%04d/%02d/%02d", birthDate.year, birthDate.month, birthDate.day)
     }
 
     /// 訳文の [..](...) で作ったリンクに下線を付け、押せることを分かるようにする

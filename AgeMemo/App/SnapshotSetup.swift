@@ -27,10 +27,7 @@ enum SnapshotSetup {
         let arguments = ProcessInfo.processInfo.arguments
 
         // 生年月日。「自分」タブと長寿祝い・厄年・学齢の判定に要る
-        settings.birthDate = DateComponents(
-            calendar: Calendar(identifier: .gregorian),
-            year: 1963, month: 9, day: 1
-        ).date
+        settings.birthDate = CalendarDay(year: 1963, month: 9, day: 1)
         settings.gender = .male
         settings.showsTraditionalAge = false
         settings.displayMode = .expert
@@ -90,7 +87,6 @@ enum SnapshotSetup {
     /// その言語の名前で置き換える。ID を固定して、人ごとのメモの持ち主も保つ
     @MainActor
     private static func applySamplePeople(_ personStore: PersonStore) {
-        let calendar = Calendar(identifier: .gregorian)
         let samples: [(String, String, Int, Int, Int, Gender, PersonKind)] = [
             ("6E3A0001-0000-4000-8000-000000000001", String(localized: "母"), 1938, 3, 3, .female, .birthday),
             ("6E3A0001-0000-4000-8000-000000000002", String(localized: "妻"), 1966, 11, 22, .female, .birthday),
@@ -99,7 +95,7 @@ enum SnapshotSetup {
         ]
         let people = samples.compactMap { id, name, year, month, day, gender, kind -> Person? in
             guard let uuid = UUID(uuidString: id),
-                  let date = DateComponents(calendar: calendar, year: year, month: month, day: day).date
+                  let date = CalendarDay(year: year, month: month, day: day)
             else { return nil }
             return Person(id: uuid, name: name, birthDate: date, gender: gender, kind: kind)
         }

@@ -152,9 +152,8 @@ final class PersonStoreTests: XCTestCase {
     }
 
     func testRoundTripUpdateAndDeleteByID() throws {
-        let calendar = Calendar(identifier: .gregorian)
-        let firstDate = try XCTUnwrap(calendar.date(from: DateComponents(year: 1963, month: 9, day: 1)))
-        let updatedDate = try XCTUnwrap(calendar.date(from: DateComponents(year: 1964, month: 10, day: 2)))
+        let firstDate = try XCTUnwrap(CalendarDay(year: 1963, month: 9, day: 1))
+        let updatedDate = try XCTUnwrap(CalendarDay(year: 1964, month: 10, day: 2))
         let store = PersonStore(fileURL: fileURL)
 
         store.add(name: "本人", birthDate: firstDate, gender: .male)
@@ -175,8 +174,7 @@ final class PersonStoreTests: XCTestCase {
     /// 記念日の種別が保存後の再読込でも維持される
     func testAnniversaryKindRoundTrip() throws {
         let date = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1995, month: 3, day: 2))
+            CalendarDay(year: 1995, month: 3, day: 2)
         )
         let store = PersonStore(fileURL: fileURL)
         store.add(name: "創立記念日", birthDate: date, kind: .anniversary)
@@ -189,8 +187,7 @@ final class PersonStoreTests: XCTestCase {
     /// 1.0.0形式のkindがない名簿は誕生日として読み込む
     func testLegacyDocumentWithoutKindDefaultsToBirthday() throws {
         let date = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         let store = PersonStore(fileURL: fileURL)
         store.add(name: "本人", birthDate: date, gender: .male)
@@ -212,8 +209,7 @@ final class PersonStoreTests: XCTestCase {
     /// 保存できない場合は追加を画面上の名簿へも反映しない
     func testAddFailureKeepsCurrentPeople() throws {
         let date = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         try FileManager.default.createDirectory(at: fileURL, withIntermediateDirectories: true)
 
@@ -225,9 +221,8 @@ final class PersonStoreTests: XCTestCase {
 
     /// 編集・削除・並べ替えを保存できない場合も元の名簿を保つ
     func testMutationFailuresKeepCurrentPeople() throws {
-        let calendar = Calendar(identifier: .gregorian)
-        let firstDate = try XCTUnwrap(calendar.date(from: DateComponents(year: 1963, month: 9, day: 1)))
-        let secondDate = try XCTUnwrap(calendar.date(from: DateComponents(year: 1964, month: 10, day: 2)))
+        let firstDate = try XCTUnwrap(CalendarDay(year: 1963, month: 9, day: 1))
+        let secondDate = try XCTUnwrap(CalendarDay(year: 1964, month: 10, day: 2))
         let store = PersonStore(fileURL: fileURL)
         XCTAssertTrue(store.add(name: "一人目", birthDate: firstDate))
         XCTAssertTrue(store.add(name: "二人目", birthDate: secondDate))
@@ -247,12 +242,10 @@ final class PersonStoreTests: XCTestCase {
     /// 起動時に空名と重複IDを除き、名前を現在の上限へ整える
     func testStoredPeopleAreNormalizedWhenLoaded() throws {
         let date = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         let outOfRangeDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: AppConfig.yearRange.lowerBound - 1, month: 1, day: 1))
+            CalendarDay(year: AppConfig.yearRange.lowerBound - 1, month: 1, day: 1)
         )
         let duplicateID = UUID()
         let people = [

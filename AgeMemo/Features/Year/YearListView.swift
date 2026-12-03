@@ -731,7 +731,7 @@ struct YearListView: View {
     }
 
     /// 学齢の判定に使う生年月日。年齢一覧は特定の人ではないので対象外
-    private var effectiveBirthDate: Date? {
+    private var effectiveBirthDate: CalendarDay? {
         switch ageDisplayMode {
         case .age: nil
         case .personal: settings.birthDate

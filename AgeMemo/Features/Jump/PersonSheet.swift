@@ -361,7 +361,7 @@ private struct PersonEditorSheet: View {
         }
     }
 
-    private var existingBirthDate: Date? {
+    private var existingBirthDate: CalendarDay? {
         switch target {
         case .add: nil
         case .edit(let person): person.birthDate

@@ -139,13 +139,12 @@ struct BirthDateEntry: Equatable {
 
     private(set) var placeholder: Placeholder?
 
-    init(placeholderDate: Date, gregorianCalendar: Calendar = Calendar(identifier: .gregorian)) {
-        let components = gregorianCalendar.dateComponents([.year, .month, .day], from: placeholderDate)
+    init(placeholderDate: CalendarDay) {
         // 既存の日付は西暦で示す。元号を選ぶと年欄はクリアされる
         placeholder = Placeholder(
-            year: String(format: "%04d", components.year ?? 0),
-            month: String(format: "%02d", components.month ?? 0),
-            day: String(format: "%02d", components.day ?? 0)
+            year: String(format: "%04d", placeholderDate.year),
+            month: String(format: "%02d", placeholderDate.month),
+            day: String(format: "%02d", placeholderDate.day)
         )
         focus = .year
     }
@@ -219,22 +218,15 @@ struct BirthDateEntry: Equatable {
             && !effectiveText(for: .day).isEmpty
     }
 
-    /// 実在する日付のときだけ値を返す（2月30日などは弾く）
-    func resolvedDate(calendar: Calendar = Calendar(identifier: .gregorian)) -> Date? {
+    /// 実在する日付のときだけ値を返す（2月30日などは弾く）。
+    /// 端末のタイムゾーンの時刻にはせず、入力した年月日のまま返す
+    func resolvedDate() -> CalendarDay? {
         guard let enteredYear = Int(effectiveText(for: .year)),
               let y = self.calendar.gregorianYear(fromEntered: enteredYear),
               let m = Int(effectiveText(for: .month)),
               let d = Int(effectiveText(for: .day)) else { return nil }
-        guard AppConfig.yearRange.contains(y), (1...12).contains(m), d >= 1 else { return nil }
-        var components = DateComponents()
-        components.year = y
-        components.month = m
-        components.day = d
-        guard let date = calendar.date(from: components) else { return nil }
-        // 存在しない日はCalendarが繰り上げるため、往復して一致を確認する
-        let roundTrip = calendar.dateComponents([.year, .month, .day], from: date)
-        guard roundTrip.year == y, roundTrip.month == m, roundTrip.day == d else { return nil }
-        return date
+        guard AppConfig.yearRange.contains(y) else { return nil }
+        return CalendarDay(year: y, month: m, day: d)
     }
 
     mutating func append(_ digit: Int) {
@@ -459,15 +451,15 @@ struct BirthDateInputSheet<Header: View>: View {
     private let onContentInteraction: () -> Void
     private let header: Header
     /// 保存できたときだけtrueを返し、シートを閉じる
-    private let commit: (Date) -> Bool
+    private let commit: (CalendarDay) -> Bool
 
     init(
         title: String,
-        birthDate: Date?,
+        birthDate: CalendarDay?,
         canSave: Bool = true,
         isBirthDate: Bool = true,
         onContentInteraction: @escaping () -> Void = {},
-        commit: @escaping (Date) -> Bool,
+        commit: @escaping (CalendarDay) -> Bool,
         @ViewBuilder header: () -> Header = { EmptyView() }
     ) {
         self.title = title
@@ -479,7 +471,7 @@ struct BirthDateInputSheet<Header: View>: View {
         _entry = State(initialValue: birthDate.map { BirthDateEntry(placeholderDate: $0) } ?? BirthDateEntry())
     }
 
-    private var resolvedBirthDate: Date? {
+    private var resolvedBirthDate: CalendarDay? {
         entry.resolvedDate()
     }
 

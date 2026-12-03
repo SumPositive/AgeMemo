@@ -26,7 +26,7 @@ final class BackupDocumentTests: XCTestCase {
     /// 書き出したファイルを読み込むと、メモと名簿が元どおりになる
     func testExportThenImportRestoresBothStores() throws {
         let birthDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian).date(from: DateComponents(year: 1938, month: 3, day: 3))
+            CalendarDay(year: 1938, month: 3, day: 3)
         )
         let memoStore = MemoStore(fileURL: memoURL)
         let personStore = PersonStore(fileURL: personURL)
@@ -100,8 +100,7 @@ final class BackupDocumentTests: XCTestCase {
     /// 空名・重複ID・名簿にない人のメモは読み込み前に拒否する
     func testValidatorRejectsInvalidRosterRelationships() throws {
         let date = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         let duplicateID = UUID()
         let invalidDocuments = [
@@ -169,8 +168,7 @@ final class BackupDocumentTests: XCTestCase {
     /// 名簿の保存に失敗した場合は、画面上の内容も置き換えない
     func testPersonReplacementFailureKeepsCurrentData() throws {
         let birthDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         let store = PersonStore(fileURL: personURL)
         store.add(name: "現在の人", birthDate: birthDate)
@@ -186,8 +184,7 @@ final class BackupDocumentTests: XCTestCase {
     /// 名簿の復元に失敗した場合は、先に置き換えたメモも元へ戻す
     func testRestoreRollsBackMemoWhenPersonSaveFails() throws {
         let birthDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         let memoStore = MemoStore(fileURL: memoURL)
         let personStore = PersonStore(fileURL: personURL)
@@ -215,8 +212,7 @@ final class BackupDocumentTests: XCTestCase {
     /// メモ削除に失敗した場合は先に削除した名簿を元へ戻す
     func testPersonDeletionRollsBackPersonWhenMemoSaveFails() throws {
         let birthDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         let memoStore = MemoStore(fileURL: memoURL)
         let personStore = PersonStore(fileURL: personURL)
@@ -244,8 +240,7 @@ final class BackupDocumentTests: XCTestCase {
     /// 名簿を削除すると、その人だけのメモも同時に保存先から消える
     func testPersonDeletionRemovesPersonAndOwnedMemos() throws {
         let birthDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
         let memoStore = MemoStore(fileURL: memoURL)
         let personStore = PersonStore(fileURL: personURL)

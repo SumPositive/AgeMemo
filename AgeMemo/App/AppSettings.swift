@@ -208,23 +208,41 @@ final class AppSettings {
         didSet { defaults.set(showsMemo, forKey: Key.showsMemo) }
     }
 
-    var birthDate: Date? {
+    /// 自分の生年月日。タイムゾーンに左右されない年月日で持ち、"2000-01-01" で保存する
+    var birthDate: CalendarDay? {
         didSet {
             if let birthDate {
-                defaults.set(birthDate, forKey: Key.birthDate)
+                defaults.set(birthDate.isoString, forKey: Key.birthDay)
             } else {
-                defaults.removeObject(forKey: Key.birthDate)
+                defaults.removeObject(forKey: Key.birthDay)
             }
+            // 以前の版の日時は、年月日へ移したあとは使わない
+            defaults.removeObject(forKey: Key.legacyBirthDate)
         }
     }
 
     private let defaults: UserDefaults
 
+    /// 年月日の生年月日を読む。無ければ以前の版の日時を年月日へ直し、その場で保存し直す
+    private static func loadBirthDate(from defaults: UserDefaults) -> CalendarDay? {
+        if let text = defaults.string(forKey: Key.birthDay) {
+            return CalendarDay(isoString: text)
+        }
+        guard let legacy = defaults.object(forKey: Key.legacyBirthDate) as? Date else { return nil }
+        let day = CalendarDay.migrating(legacy)
+        defaults.set(day.isoString, forKey: Key.birthDay)
+        defaults.removeObject(forKey: Key.legacyBirthDate)
+        return day
+    }
+
     private enum Key {
         static let displayMode = "displayMode"
         static let fontScale = "fontScale"
         static let appearanceMode = "appearanceMode"
-        static let birthDate = "birthDate"
+        /// 生年月日（"2000-01-01"）
+        static let birthDay = "birthDay"
+        /// 以前の版が保存した生年月日（端末の午前0時の Date）
+        static let legacyBirthDate = "birthDate"
         static let lastJumpSelectionID = "lastJumpSelectionID"
         static let lastJumpInput = "lastJumpInput"
         static let jumpSelectionUseCounts = "jumpSelectionUseCounts"
@@ -258,7 +276,7 @@ final class AppSettings {
         // 未設定なら 0 ＝ ascending が返り、どちらの一覧も西暦の小さい順で開く
         birthYearListSortOrder = YearSortOrder(rawValue: defaults.integer(forKey: Key.birthYearListSortOrder)) ?? .ascending
         personListSortOrder = YearSortOrder(rawValue: defaults.integer(forKey: Key.personListSortOrder)) ?? .ascending
-        birthDate = defaults.object(forKey: Key.birthDate) as? Date
+        birthDate = Self.loadBirthDate(from: defaults)
         lastJumpSelectionID = defaults.string(forKey: Key.lastJumpSelectionID)
         lastJumpInput = defaults.object(forKey: Key.lastJumpInput) as? Int
         jumpSelectionUseCounts = defaults.dictionary(forKey: Key.jumpSelectionUseCounts) as? [String: Int] ?? [:]

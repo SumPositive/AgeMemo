@@ -69,7 +69,7 @@ final class CoreLogicTests: XCTestCase {
     }
 
     func testAgeBeforeAndAfterBirthYear() throws {
-        let birthDate = try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 1988, month: 6, day: 1)))
+        let birthDate = try XCTUnwrap(CalendarDay(year: 1988, month: 6, day: 1))
         XCTAssertEqual(AgeCalculator.age(in: 1986, birthDate: birthDate), -2)
         XCTAssertEqual(AgeCalculator.age(in: 1988, birthDate: birthDate), 0)
         XCTAssertEqual(AgeCalculator.age(in: 2026, birthDate: birthDate), 38)
@@ -98,8 +98,7 @@ final class CoreLogicTests: XCTestCase {
     }
 
     func testPersonModeUsesPersonBirthDate() {
-        let birthDate = Calendar(identifier: .gregorian)
-            .date(from: DateComponents(year: 1950, month: 5, day: 3))!
+        let birthDate = CalendarDay(year: 1950, month: 5, day: 3)!
         XCTAssertEqual(
             AgeCalculator.displayedAge(
                 for: 2026,
@@ -119,8 +118,7 @@ final class CoreLogicTests: XCTestCase {
 
     func testYearForPersonalAge() throws {
         let birthDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1988, month: 6, day: 1))
+            CalendarDay(year: 1988, month: 6, day: 1)
         )
         XCTAssertEqual(AgeCalculator.year(forAge: 10, birthDate: birthDate), 1998)
         XCTAssertEqual(AgeCalculator.year(forAge: 0, birthDate: birthDate), 1988)
@@ -130,8 +128,7 @@ final class CoreLogicTests: XCTestCase {
     /// 記念日は登録年を0周年として前年・登録年・翌年を数える
     func testAnniversaryCount() throws {
         let startDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1995, month: 3, day: 2))
+            CalendarDay(year: 1995, month: 3, day: 2)
         )
         XCTAssertEqual(AgeCalculator.anniversaryCount(for: 1994, startDate: startDate), -1)
         XCTAssertEqual(AgeCalculator.anniversaryCount(for: 1995, startDate: startDate), 0)
@@ -141,8 +138,7 @@ final class CoreLogicTests: XCTestCase {
     /// 記念日一覧の周年指定を登録年から西暦年へ逆算する
     func testYearForAnniversaryJump() throws {
         let startDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 1995, month: 3, day: 2))
+            CalendarDay(year: 1995, month: 3, day: 2)
         )
         XCTAssertEqual(AgeCalculator.year(forAnniversary: 0, startDate: startDate), 1995)
         XCTAssertEqual(AgeCalculator.year(forAnniversary: 31, startDate: startDate), 2026)
@@ -151,11 +147,10 @@ final class CoreLogicTests: XCTestCase {
 
     /// 誕生日前・当日・誕生日後で今日時点の満年齢が切り替わる
     func testCurrentActualAgeAroundBirthday() throws {
-        let calendar = Calendar(identifier: .gregorian)
-        let birthDate = try XCTUnwrap(calendar.date(from: DateComponents(year: 1995, month: 3, day: 2)))
-        let before = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 1)))
-        let birthday = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 2)))
-        let after = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 3)))
+        let birthDate = try XCTUnwrap(CalendarDay(year: 1995, month: 3, day: 2))
+        let before = try XCTUnwrap(CalendarDay(year: 2026, month: 3, day: 1))
+        let birthday = try XCTUnwrap(CalendarDay(year: 2026, month: 3, day: 2))
+        let after = try XCTUnwrap(CalendarDay(year: 2026, month: 3, day: 3))
 
         XCTAssertEqual(AgeCalculator.currentActualAge(birthDate: birthDate, today: before), 30)
         XCTAssertEqual(AgeCalculator.currentActualAge(birthDate: birthDate, today: birthday), 31)
@@ -167,10 +162,9 @@ final class CoreLogicTests: XCTestCase {
 
     /// 2月29日生まれはうるう年の誕生日当日に満年齢が切り替わる
     func testLeapDayBirthday() throws {
-        let calendar = Calendar(identifier: .gregorian)
-        let birthDate = try XCTUnwrap(calendar.date(from: DateComponents(year: 2000, month: 2, day: 29)))
-        let before = try XCTUnwrap(calendar.date(from: DateComponents(year: 2024, month: 2, day: 28)))
-        let birthday = try XCTUnwrap(calendar.date(from: DateComponents(year: 2024, month: 2, day: 29)))
+        let birthDate = try XCTUnwrap(CalendarDay(year: 2000, month: 2, day: 29))
+        let before = try XCTUnwrap(CalendarDay(year: 2024, month: 2, day: 28))
+        let birthday = try XCTUnwrap(CalendarDay(year: 2024, month: 2, day: 29))
 
         XCTAssertEqual(AgeCalculator.currentActualAge(birthDate: birthDate, today: before), 23)
         XCTAssertEqual(AgeCalculator.currentActualAge(birthDate: birthDate, today: birthday), 24)
@@ -206,8 +200,7 @@ final class CoreLogicTests: XCTestCase {
     func testSchoolGradeFromElementaryToUniversity() throws {
         // 小学校入学年から大学4年までを各年の学年表記へ変換する
         let birthDate = try XCTUnwrap(
-            Calendar(identifier: .gregorian)
-                .date(from: DateComponents(year: 2018, month: 4, day: 2))
+            CalendarDay(year: 2018, month: 4, day: 2)
         )
         XCTAssertEqual(SchoolAge.milestone(inYear: 2025, birthDate: birthDate)?.shortName, "小1")
         XCTAssertEqual(SchoolAge.milestone(inYear: 2030, birthDate: birthDate)?.shortName, "小6")

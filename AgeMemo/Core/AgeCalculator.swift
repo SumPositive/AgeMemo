@@ -16,7 +16,7 @@ enum AgeCalculator {
     static func displayedAge(
         for rowYear: Int,
         mode: AgeDisplayMode,
-        birthDate: Date?,
+        birthDate: CalendarDay?,
         currentYear: Int
     ) -> Int? {
         switch mode {
@@ -43,17 +43,13 @@ enum AgeCalculator {
     /// 記念日の周年数。月日は見ず、その年のうちは同じ数のままとする
     /// （結婚記念日が10月でも、1月時点で「今年で5周年」と数える慣習に合わせる）。
     /// 登録した年自体は0周年（まだ迎えていない）で、翌年から1周年になる
-    static func anniversaryCount(for rowYear: Int, startDate: Date, calendar: Calendar = Calendar(identifier: .gregorian)) -> Int {
-        rowYear - calendar.component(.year, from: startDate)
+    static func anniversaryCount(for rowYear: Int, startDate: CalendarDay) -> Int {
+        rowYear - startDate.year
     }
 
     /// 指定した周年を迎える西暦年を求める
-    static func year(
-        forAnniversary count: Int,
-        startDate: Date,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> Int {
-        calendar.component(.year, from: startDate) + count
+    static func year(forAnniversary count: Int, startDate: CalendarDay) -> Int {
+        startDate.year + count
     }
 
     /// 指定した満年齢の人が生まれた年を求める。displayedAge の逆算にあたる
@@ -62,53 +58,28 @@ enum AgeCalculator {
     }
 
     /// 指定した人がその満年齢になる西暦年を求める
-    static func year(
-        forAge age: Int,
-        birthDate: Date,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> Int {
-        calendar.component(.year, from: birthDate) + age
+    static func year(forAge age: Int, birthDate: CalendarDay) -> Int {
+        birthDate.year + age
     }
 
-    static func age(
-        in year: Int,
-        birthDate: Date?,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> Int? {
+    static func age(in year: Int, birthDate: CalendarDay?) -> Int? {
         guard let birthDate else { return nil }
-        return year - calendar.component(.year, from: birthDate)
+        return year - birthDate.year
     }
 
-    static func birthYear(
-        from birthDate: Date?,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> Int? {
-        guard let birthDate else { return nil }
-        return calendar.component(.year, from: birthDate)
+    static func birthYear(from birthDate: CalendarDay?) -> Int? {
+        birthDate?.year
     }
 
     /// 今日時点の正確な満年齢。年だけの引き算とは違い、月日まで見て
     /// 誕生日をまだ迎えていない年は1つ引く
-    static func currentActualAge(
-        birthDate: Date,
-        today: Date = .now,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> Int {
-        calendar.dateComponents([.year], from: birthDate, to: today).year ?? 0
+    /// 2月29日生まれは、平年は3月1日に1つ増える
+    static func currentActualAge(birthDate: CalendarDay, today: CalendarDay = .today()) -> Int {
+        today.year - birthDate.year - (isBeforeBirthday(birthDate: birthDate, today: today) ? 1 : 0)
     }
 
     /// 今日がまだ誕生日を迎えていないか。月日だけを比べる
-    static func isBeforeBirthday(
-        birthDate: Date,
-        today: Date = .now,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> Bool {
-        let birthComponents = calendar.dateComponents([.month, .day], from: birthDate)
-        let todayComponents = calendar.dateComponents([.month, .day], from: today)
-        guard let birthMonth = birthComponents.month, let birthDay = birthComponents.day,
-              let todayMonth = todayComponents.month, let todayDay = todayComponents.day else {
-            return false
-        }
-        return (todayMonth, todayDay) < (birthMonth, birthDay)
+    static func isBeforeBirthday(birthDate: CalendarDay, today: CalendarDay = .today()) -> Bool {
+        (today.month, today.day) < (birthDate.month, birthDate.day)
     }
 }

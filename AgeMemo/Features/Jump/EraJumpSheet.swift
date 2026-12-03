@@ -48,7 +48,7 @@ struct EraJumpSheet: View {
     let rows: [YearRow]
     let ageDisplayMode: AgeDisplayMode
     /// 自分または名簿人物の年齢換算に使う生年月日
-    let birthDate: Date?
+    let birthDate: CalendarDay?
     /// 名簿で記念日を選んでいる場合は、年齢ではなく周年として扱う
     let isAnniversary: Bool
     let jump: (Int) -> Void
@@ -60,7 +60,7 @@ struct EraJumpSheet: View {
     init(
         rows: [YearRow],
         ageDisplayMode: AgeDisplayMode,
-        birthDate: Date?,
+        birthDate: CalendarDay?,
         isAnniversary: Bool = false,
         initialSelectionID: String?,
         initialInput: Int?,

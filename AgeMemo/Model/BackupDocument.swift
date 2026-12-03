@@ -22,7 +22,8 @@ struct BackupDocument: Codable, Equatable, Sendable {
     var memos: MemoBackup
     var people: [Person]
 
-    static let currentVersion = 1
+    /// 2 から名簿の生年月日を "2000-01-01" の年月日で持つ（1 は日時だった。読み込みは両方できる）
+    static let currentVersion = 2
 
     init(
         memos: MemoBackup,
@@ -48,7 +49,7 @@ struct BackupDocument: Codable, Equatable, Sendable {
 /// 読み込み前にバックアップ全体の対応形式と参照関係を確かめる
 enum BackupValidator {
     static func validate(_ document: BackupDocument) throws {
-        guard document.version == BackupDocument.currentVersion else {
+        guard (1...BackupDocument.currentVersion).contains(document.version) else {
             throw BackupError.unsupportedVersion
         }
 

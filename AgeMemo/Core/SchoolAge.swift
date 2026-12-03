@@ -31,26 +31,15 @@ struct SchoolMilestone: CaseIterable, Sendable {
 
 enum SchoolAge {
     /// 学年の始まりとなる年。4月1日以前生まれ（早生まれ）は1年早く入学する
-    static func entranceYear(
-        for birthDate: Date,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> Int? {
-        let components = calendar.dateComponents([.year, .month, .day], from: birthDate)
-        guard let year = components.year, let month = components.month, let day = components.day else {
-            return nil
-        }
+    static func entranceYear(for birthDate: CalendarDay) -> Int {
         // 4月2日〜翌年4月1日生まれが同じ学年。4月1日以前は前の学年に入る
-        let isEarlyBirth = month < 4 || (month == 4 && day <= 1)
-        return year + 6 + (isEarlyBirth ? 0 : 1)
+        let isEarlyBirth = birthDate.month < 4 || (birthDate.month == 4 && birthDate.day <= 1)
+        return birthDate.year + 6 + (isEarlyBirth ? 0 : 1)
     }
 
     /// その年に在籍する学年
-    static func milestone(
-        inYear year: Int,
-        birthDate: Date,
-        calendar: Calendar = Calendar(identifier: .gregorian)
-    ) -> SchoolMilestone? {
-        guard let entrance = entranceYear(for: birthDate, calendar: calendar) else { return nil }
+    static func milestone(inYear year: Int, birthDate: CalendarDay) -> SchoolMilestone? {
+        let entrance = entranceYear(for: birthDate)
         return SchoolMilestone.allCases.first { milestone in
             entrance + milestone.yearsAfterEntrance == year
         }

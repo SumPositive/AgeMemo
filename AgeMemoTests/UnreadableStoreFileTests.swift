@@ -26,9 +26,9 @@ final class UnreadableStoreFileTests: XCTestCase {
         super.tearDown()
     }
 
-    private func birthDate() throws -> Date {
+    private func birthDate() throws -> CalendarDay {
         try XCTUnwrap(
-            Calendar(identifier: .gregorian).date(from: DateComponents(year: 1963, month: 9, day: 1))
+            CalendarDay(year: 1963, month: 9, day: 1)
         )
     }
 

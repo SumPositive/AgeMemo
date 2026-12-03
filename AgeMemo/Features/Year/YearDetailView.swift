@@ -358,7 +358,7 @@ struct YearDetailView: View {
     }
 
     /// 学齢の判定に使う生年月日。年齢一覧は特定の人ではないので対象外
-    private var effectiveBirthDate: Date? {
+    private var effectiveBirthDate: CalendarDay? {
         switch ageDisplayMode {
         case .age: nil
         case .personal: settings.birthDate
@@ -369,14 +369,11 @@ struct YearDetailView: View {
     /// カレンダーで目印を付ける誕生日・記念日。年齢一覧は特定の人ではないので付けない。
     /// 生まれる前（記念日の始まる前）の年には巡ってこないので付けない
     private var markedDay: CalendarMarkedDay? {
-        guard let birthDate = effectiveBirthDate else { return nil }
-        let components = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: birthDate)
-        guard let year = components.year, let month = components.month, let day = components.day,
-              year <= row.gregorian else { return nil }
+        guard let birthDate = effectiveBirthDate, birthDate.year <= row.gregorian else { return nil }
         return CalendarMarkedDay(
             year: row.gregorian,
-            month: month,
-            day: day,
+            month: birthDate.month,
+            day: birthDate.day,
             kind: isShowingAnniversary ? .anniversary : .birthday
         )
     }

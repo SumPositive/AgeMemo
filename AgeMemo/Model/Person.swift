@@ -7,7 +7,8 @@ import SwiftUI
 struct Person: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     var name: String
-    var birthDate: Date
+    /// 生年月日（記念日なら始まりの日）。タイムゾーンに左右されない年月日で持つ
+    var birthDate: CalendarDay
     /// 厄年の判定に使う。既存データには無いので既定は未指定
     var gender: Gender
     /// 誕生日の人か、結婚記念日などの記念日か。既存データには無いので既定は誕生日
@@ -16,7 +17,7 @@ struct Person: Identifiable, Codable, Equatable, Sendable {
     init(
         id: UUID = UUID(),
         name: String,
-        birthDate: Date,
+        birthDate: CalendarDay,
         gender: Gender = .unspecified,
         kind: PersonKind = .birthday
     ) {
@@ -35,24 +36,27 @@ struct Person: Identifiable, Codable, Equatable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
-        birthDate = try container.decode(Date.self, forKey: .birthDate)
+        // 以前の版の日時（ISO 8601）も CalendarDay が年月日へ直して読む
+        birthDate = try container.decode(CalendarDay.self, forKey: .birthDate)
         // 性別・種別を持たない既存の名簿も読めるようにする
         gender = try container.decodeIfPresent(Gender.self, forKey: .gender) ?? .unspecified
         kind = try container.decodeIfPresent(PersonKind.self, forKey: .kind) ?? .birthday
     }
 
     var birthYear: Int {
-        Calendar(identifier: .gregorian).component(.year, from: birthDate)
+        birthDate.year
     }
 
     /// 生年月日の月と日。名簿シートの表示用
     var birthMonthDay: (month: Int, day: Int) {
-        let components = Calendar(identifier: .gregorian).dateComponents([.month, .day], from: birthDate)
-        return (components.month ?? 1, components.day ?? 1)
+        (birthDate.month, birthDate.day)
     }
 }
 
 private struct PersonDocument: Codable {
+    /// 2 から生年月日を "2000-01-01" の年月日で持つ（1 は端末の午前0時の日時だった）
+    static let currentVersion = 2
+
     let version: Int
     var people: [Person]
 }
@@ -80,7 +84,7 @@ final class PersonStore {
     }
 
     @discardableResult
-    func add(name: String, birthDate: Date, gender: Gender = .unspecified, kind: PersonKind = .birthday) -> Bool {
+    func add(name: String, birthDate: CalendarDay, gender: Gender = .unspecified, kind: PersonKind = .birthday) -> Bool {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
         // 並び順は利用者が決めるため、追加は末尾へ置くだけにする
@@ -97,7 +101,7 @@ final class PersonStore {
     }
 
     @discardableResult
-    func update(id: UUID, name: String, birthDate: Date, gender: Gender = .unspecified, kind: PersonKind = .birthday) -> Bool {
+    func update(id: UUID, name: String, birthDate: CalendarDay, gender: Gender = .unspecified, kind: PersonKind = .birthday) -> Bool {
         guard let index = people.firstIndex(where: { $0.id == id }) else { return false }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
@@ -193,7 +197,8 @@ final class PersonStore {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             let document = try decoder.decode(PersonDocument.self, from: data)
-            guard document.version == 1 else {
+            // version 1 は日付を日時（ISO 8601）で持っていた。2 から年月日の文字列
+            guard (1...PersonDocument.currentVersion).contains(document.version) else {
                 // 新しい版のアプリで保存した名簿など。上書きしないよう保護する
                 lastError = .unsupportedFormat
                 unreadableFileError = .unsupportedFormat
@@ -201,8 +206,9 @@ final class PersonStore {
             }
             let normalized = Self.normalized(document.people)
             people = normalized
-            // 旧版や不整合データも次回から同じ形で読めるよう保存し直す
-            if normalized != document.people {
+            // 旧版や不整合データも次回から同じ形で読めるよう保存し直す。
+            // 日時で持っていた日付は、年月日へ直したこの時点の値で固定する
+            if normalized != document.people || document.version != PersonDocument.currentVersion {
                 do {
                     try write(normalized)
                 } catch {
@@ -241,7 +247,7 @@ final class PersonStore {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        let data = try encoder.encode(PersonDocument(version: 1, people: people))
+        let data = try encoder.encode(PersonDocument(version: PersonDocument.currentVersion, people: people))
         try data.write(to: fileURL, options: .atomic)
     }
 
