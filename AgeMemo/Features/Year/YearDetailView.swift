@@ -508,6 +508,8 @@ struct YearDetailView: View {
             // TextField を使う。100字なので数行で収まる
             TextField("この年の出来事", text: $memoText, axis: .vertical)
                 .lineLimit(1...)
+                // メモを読めずに保護しているあいだは入力させない（理由は下に出る）
+                .disabled(memoStore.isProtectingUnreadableFile)
                 .focused($isMemoFocused)
                 .padding(8)
                 .background(.background, in: RoundedRectangle(cornerRadius: 10))

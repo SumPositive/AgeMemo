@@ -87,6 +87,8 @@ enum BackupError: Error, Sendable, Hashable {
     /// 復元に失敗したうえ、元の内容へも戻せなかった。
     /// 端末には取り込み途中の内容が残っている
     case rollbackFailed
+    /// メモか名簿を読めずに保護している。書き出すと空の内容になるので止める
+    case unreadableData
 
     /// 利用者に見せる説明
     var message: LocalizedStringKey {
@@ -97,6 +99,7 @@ enum BackupError: Error, Sendable, Hashable {
         case .decodeFailed: "このファイルは読み込めませんでした。書き出したファイルを選んでください"
         case .unsupportedVersion: "このバックアップ形式には対応していません"
         case .restoreFailed: "メモと名簿を復元できませんでした。データを確認してください"
+        case .unreadableData: "読み込めなかったデータがあるため書き出せません。設定の「ファイルから読み込む」で復元してください"
         case .rollbackFailed: "復元に失敗し、元の内容へも戻せませんでした。端末の空き容量を確かめて、書き出したファイルから読み込み直してください"
         }
     }
@@ -126,7 +129,8 @@ enum BackupRestorer {
         // メモが先。ここで失敗したときはまだ何も書き換わっていないので、
         // 戻す操作は要らない
         do {
-            try memoStore.replaceAll(with: document.memos)
+            // 読めずに保護していたメモファイルは、別名で残してから置き換える
+            try memoStore.replaceAll(with: document.memos, replacingUnreadableFile: true)
         } catch {
             throw BackupError.restoreFailed
         }
@@ -135,7 +139,7 @@ enum BackupRestorer {
         // メモを元へ戻し、それも失敗したときは取り込み途中の内容が
         // 端末に残るため、別のエラーとして知らせる
         do {
-            try personStore.replaceAll(with: document.people)
+            try personStore.replaceAll(with: document.people, replacingUnreadableFile: true)
         } catch {
             do {
                 try memoStore.replaceAll(with: previousMemos)
@@ -155,6 +159,11 @@ enum PersonDeletionCoordinator {
         memoStore: MemoStore,
         personStore: PersonStore
     ) throws {
+        // メモを読めずに保護しているときは、その人のメモを消すと
+        // メモファイル全体を上書きしてしまうので止める
+        guard !memoStore.isProtectingUnreadableFile else {
+            throw PersonDeletionError.memosProtected
+        }
         let previousMemos = memoStore.snapshot()
         let previousPeople = personStore.snapshot()
         var remainingMemos = previousMemos

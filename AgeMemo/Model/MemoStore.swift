@@ -26,6 +26,15 @@ private struct MemoDocument: Codable {
 final class MemoStore {
     private(set) var lastError: MemoStoreError?
 
+    /// メモファイルを読めなかったときの理由。nil でないあいだは保護中で、
+    /// 入力・削除・自動保存ではファイルへ書かない。
+    /// 画面上は空のメモになるため、そのまま保存すると元のデータを
+    /// 新しい内容だけで上書きしてしまう。解除は復元（`replaceAll(with:replacingUnreadableFile:)`）だけ
+    private var unreadableFileError: MemoStoreError?
+
+    /// 読めなかったメモファイルを守るため、変更を止めているか
+    var isProtectingUnreadableFile: Bool { unreadableFileError != nil }
+
     /// 持ち主ごとのメモ。空になった持ち主はキーごと捨てる
     private(set) var memos: [MemoOwner: [Int: YearMemo]] = [:]
 
@@ -48,6 +57,11 @@ final class MemoStore {
     }
 
     func update(year: Int, text: String, owner: MemoOwner) {
+        // 保護中は画面上にも反映しない。保存されないメモが残っているように見せないため
+        if let unreadableFileError {
+            lastError = unreadableFileError
+            return
+        }
         let limitedText = String(text.prefix(AppConfig.maximumMemoLength))
         var ownerMemos = memos[owner] ?? [:]
         if limitedText.isEmpty {
@@ -76,7 +90,7 @@ final class MemoStore {
             lastError = nil
             return true
         } catch {
-            lastError = .saveFailed
+            lastError = unreadableFileError ?? .saveFailed
             if hasUnsavedChanges {
                 scheduleSave()
             }
@@ -98,8 +112,12 @@ final class MemoStore {
         return MemoBackup(myself: source[.myself] ?? [:], people: people)
     }
 
-    /// 読み込んだ内容を保存できた場合だけ、現在のメモと置き換える
-    func replaceAll(with backup: MemoBackup) throws {
+    /// 読み込んだ内容を保存できた場合だけ、現在のメモと置き換える。
+    ///
+    /// メモファイルを読めずに保護しているあいだは、`replacingUnreadableFile` が
+    /// true のとき（書き出したファイルからの復元）だけ書く。そのときも
+    /// 読めなかったファイルは別名で残してから書く
+    func replaceAll(with backup: MemoBackup, replacingUnreadableFile: Bool = false) throws {
         var replacement: [MemoOwner: [Int: YearMemo]] = [:]
         replacement[.myself] = backup.myself
         for (identifier, ownerMemos) in backup.people {
@@ -111,6 +129,20 @@ final class MemoStore {
         // 手で入力したメモと扱いが変わってしまう
         replacement = Self.normalized(replacement)
 
+        if let unreadableFileError {
+            guard replacingUnreadableFile else {
+                lastError = unreadableFileError
+                throw unreadableFileError
+            }
+            do {
+                try UnreadableStoreFile.setAside(fileURL)
+            } catch {
+                lastError = .saveFailed
+                throw MemoStoreError.saveFailed
+            }
+            self.unreadableFileError = nil
+        }
+
         // 保存できたときだけ差し替えるので、待機中の保存は先に止める
         pendingSaveTask?.cancel()
         pendingSaveTask = nil
@@ -120,7 +152,7 @@ final class MemoStore {
             hasUnsavedChanges = false
             lastError = nil
         } catch {
-            lastError = .saveFailed
+            lastError = unreadableFileError ?? .saveFailed
             // メモリ上の内容は差し替えていないが、待機中だった保存を
             // 止めたままにすると未保存の変更が二度と書き出されない。
             // 書き出しが必要なら改めて予約しておく
@@ -228,7 +260,9 @@ final class MemoStore {
                     loaded[.person(id)] = ownerMemos
                 }
             default:
+                // 新しい版のアプリで保存したメモなど。上書きしないよう保護する
                 lastError = .unsupportedFormat
+                unreadableFileError = .unsupportedFormat
                 return
             }
 
@@ -243,7 +277,9 @@ final class MemoStore {
                 }
             }
         } catch {
+            // 壊れたファイルや読めないファイル。上書きしないよう保護する
             lastError = .loadFailed
+            unreadableFileError = .loadFailed
         }
     }
 
@@ -256,12 +292,14 @@ final class MemoStore {
             hasUnsavedChanges = false
             lastError = nil
         } catch {
-            lastError = .saveFailed
+            lastError = unreadableFileError ?? .saveFailed
         }
     }
 
-    /// 指定された内容を端末へ原子的に保存する
+    /// 指定された内容を端末へ原子的に保存する。
+    /// 読めなかったファイルを保護しているあいだは書かない（すべての保存がここを通る）
     private func write(_ source: [MemoOwner: [Int: YearMemo]]) throws {
+        if let unreadableFileError { throw unreadableFileError }
         try FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(),
             withIntermediateDirectories: true

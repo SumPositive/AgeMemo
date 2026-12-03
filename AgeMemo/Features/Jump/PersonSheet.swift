@@ -133,6 +133,8 @@ struct PersonSheet: View {
                     } label: {
                         Label("追加", systemImage: "plus")
                     }
+                    // 名簿を読めずに保護しているあいだは追加させない（理由は一覧に出る）
+                    .disabled(personStore.isProtectingUnreadableFile)
                 }
                 // 閉じるボタンは全シートで左上にそろえる
                 ToolbarItem(placement: .cancellationAction) {

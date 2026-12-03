@@ -63,6 +63,15 @@ final class PersonStore {
     private(set) var people: [Person] = []
     private(set) var lastError: PersonStoreError?
 
+    /// 名簿ファイルを読めなかったときの理由。nil でないあいだは保護中で、
+    /// 通常の追加・編集・削除・並べ替えではファイルへ書かない。
+    /// 画面上は空の名簿になるため、そのまま保存すると元のデータを
+    /// 新しい内容だけで上書きしてしまう。解除は復元（`replaceAll(with:replacingUnreadableFile:)`）だけ
+    private var unreadableFileError: PersonStoreError?
+
+    /// 読めなかった名簿ファイルを守るため、変更を止めているか
+    var isProtectingUnreadableFile: Bool { unreadableFileError != nil }
+
     private let fileURL: URL
 
     init(fileURL: URL? = nil) {
@@ -123,18 +132,35 @@ final class PersonStore {
         Self.normalized(people)
     }
 
-    /// 読み込んだ内容を保存できた場合だけ、現在の名簿と置き換える
-    func replaceAll(with people: [Person]) throws {
+    /// 読み込んだ内容を保存できた場合だけ、現在の名簿と置き換える。
+    ///
+    /// 名簿ファイルを読めずに保護しているあいだは、`replacingUnreadableFile` が
+    /// true のとき（書き出したファイルからの復元）だけ書く。そのときも
+    /// 読めなかったファイルは別名で残してから書く
+    func replaceAll(with people: [Person], replacingUnreadableFile: Bool = false) throws {
         // 追加や編集と同じ形へそろえる。通さないと、前の版や手を加えた
         // ファイルから上限を超える名前がそのまま入り、あとで編集したときに
         // 黙って切り詰められる
         let normalized = Self.normalized(people)
+        if let unreadableFileError {
+            guard replacingUnreadableFile else {
+                lastError = unreadableFileError
+                throw unreadableFileError
+            }
+            do {
+                try UnreadableStoreFile.setAside(fileURL)
+            } catch {
+                lastError = .saveFailed
+                throw PersonStoreError.saveFailed
+            }
+            self.unreadableFileError = nil
+        }
         do {
             try write(normalized)
             self.people = normalized
             lastError = nil
         } catch {
-            lastError = .saveFailed
+            lastError = unreadableFileError ?? .saveFailed
             throw PersonStoreError.saveFailed
         }
     }
@@ -168,7 +194,9 @@ final class PersonStore {
             decoder.dateDecodingStrategy = .iso8601
             let document = try decoder.decode(PersonDocument.self, from: data)
             guard document.version == 1 else {
+                // 新しい版のアプリで保存した名簿など。上書きしないよう保護する
                 lastError = .unsupportedFormat
+                unreadableFileError = .unsupportedFormat
                 return
             }
             let normalized = Self.normalized(document.people)
@@ -182,7 +210,9 @@ final class PersonStore {
                 }
             }
         } catch {
+            // 壊れたファイルや読めないファイル。上書きしないよう保護する
             lastError = .loadFailed
+            unreadableFileError = .loadFailed
         }
     }
 
@@ -194,13 +224,16 @@ final class PersonStore {
             lastError = nil
             return true
         } catch {
-            lastError = .saveFailed
+            // 保護中は読み込めなかった理由を出し続ける
+            lastError = unreadableFileError ?? .saveFailed
             return false
         }
     }
 
-    /// 指定された名簿を端末へ原子的に保存する
+    /// 指定された名簿を端末へ原子的に保存する。
+    /// 読めなかったファイルを保護しているあいだは書かない（すべての保存がここを通る）
     private func write(_ people: [Person]) throws {
+        if let unreadableFileError { throw unreadableFileError }
         try FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(),
             withIntermediateDirectories: true

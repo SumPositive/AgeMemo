@@ -90,6 +90,12 @@ struct BackupSection: View {
 
     private func export() {
         completionMessage = nil
+        // 読めずに保護しているデータは画面上が空なので、書き出すと
+        // 空のバックアップで以前の書き出しを置き換えかねない
+        guard !memoStore.isProtectingUnreadableFile, !personStore.isProtectingUnreadableFile else {
+            lastError = .unreadableData
+            return
+        }
         // 編集直後でも取りこぼさないよう、書き出す前に保存を確定させる
         memoStore.flushPendingSave()
         let document = BackupDocument(

@@ -1140,13 +1140,13 @@
         }
       }
     },
-    "メモを読み込めませんでした" : {
+    "メモを読み込めませんでした。元のデータを守るため、メモは変更できません。設定の「ファイルから読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load notes"
+            "value" : "Could not load notes. To protect the original data, notes can't be changed. You can restore from a backup with “Import from a file” in Settings."
           }
         }
       }
@@ -2120,13 +2120,13 @@
         }
       }
     },
-    "名簿を読み込めませんでした" : {
+    "名簿を読み込めませんでした。元のデータを守るため、名簿は変更できません。設定の「ファイルから読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load the roster"
+            "value" : "Could not load the roster. To protect the original data, the roster can't be changed. You can restore from a backup with “Import from a file” in Settings."
           }
         }
       }
@@ -2721,24 +2721,24 @@
         }
       }
     },
-    "未対応のメモ形式です" : {
+    "未対応のメモ形式です。元のデータを守るため、メモは変更できません。設定の「ファイルから読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unsupported note format"
+            "value" : "Unsupported note format. To protect the original data, notes can't be changed. You can restore from a backup with “Import from a file” in Settings."
           }
         }
       }
     },
-    "未対応の名簿データ形式です" : {
+    "未対応の名簿データ形式です。元のデータを守るため、名簿は変更できません。設定の「ファイルから読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unsupported roster format"
+            "value" : "Unsupported roster format. To protect the original data, the roster can't be changed. You can restore from a backup with “Import from a file” in Settings."
           }
         }
       }
@@ -3802,6 +3802,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dragon"
+          }
+        }
+      }
+    },
+    "メモを読み込めなかったため、元のデータを守るために削除を止めています。設定の「ファイルから読み込む」で復元できます" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion is paused to protect your notes, which could not be loaded. You can restore from a backup with “Import from a file” in Settings."
+          }
+        }
+      }
+    },
+    "読み込めなかったデータがあるため書き出せません。設定の「ファイルから読み込む」で復元してください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some data could not be loaded, so it can't be exported. Restore from a backup with “Import from a file” in Settings."
           }
         }
       }
