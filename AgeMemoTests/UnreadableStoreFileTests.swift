@@ -53,7 +53,8 @@ final class UnreadableStoreFileTests: XCTestCase {
 
     /// 新しい版の名簿ファイルも、読めない間は上書きしない
     func testUnsupportedPersonVersionIsProtected() throws {
-        let future = Data(#"{"version":2,"people":[]}"#.utf8)
+        // 対応している版の1つ先（PersonDocument.currentVersion + 1）
+        let future = Data(#"{"version":\#(PersonDocument.currentVersion + 1),"people":[]}"#.utf8)
         try future.write(to: personURL)
         let store = PersonStore(fileURL: personURL)
         XCTAssertTrue(store.isProtectingUnreadableFile)
