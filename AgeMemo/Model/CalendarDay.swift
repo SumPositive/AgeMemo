@@ -52,34 +52,51 @@ struct CalendarDay: Hashable, Comparable, Sendable {
         self.init(year: year, month: month, day: day)
     }
 
+    /// 以前の版が保存した Date を年月日へ直した結果
+    struct LegacyResolution: Equatable, Sendable {
+        /// 画面に出す年月日
+        let day: CalendarDay
+        /// 登録した日付だと言い切れるか。false のときは推測で確定・上書きしない
+        let isCertain: Bool
+    }
+
     /// 以前の版が保存した Date を年月日へ直す。
     ///
-    /// 以前は登録した端末のタイムゾーンの午前0時を保存していた。いまの端末の
-    /// タイムゾーンで午前0時になるならそのまま、ならなければ日本時間、
-    /// それでもなければ午前0時になる時差（いまの時差に近いもの）を探して読む。
-    /// 海外へ移ってから開いても、登録したときの日付に戻せる
-    static func migrating(_ date: Date, timeZone: TimeZone = .current) -> CalendarDay {
-        var candidates = [timeZone]
-        if let tokyo = TimeZone(identifier: "Asia/Tokyo") { candidates.append(tokyo) }
-        for zone in candidates {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = zone
-            let components = calendar.dateComponents([.hour, .minute, .second], from: date)
-            if components.hour == 0, components.minute == 0, components.second == 0 {
-                return CalendarDay(date, calendar: calendar)
-            }
-        }
-        // 世界の時差（-12時間〜+14時間、15分刻み）から午前0時になるものを探す
-        let current = timeZone.secondsFromGMT(for: date)
-        let offsets = stride(from: -12 * 3600, through: 14 * 3600, by: 900)
-            .filter { offset in
-                let seconds = Int(date.timeIntervalSince1970.rounded()) + offset
-                return seconds % 86_400 == 0
-            }
-            .sorted { abs($0 - current) < abs($1 - current) }
+    /// 以前は登録した端末のタイムゾーンの午前0時を保存していた。どの地域で登録したかは
+    /// 日時だけでは決まらないので、世界のタイムゾーン（その日付の時差。1888年より前の
+    /// 日本時間 +9:18:59 のような地方時も含む）で午前0時になるものをすべて集め、
+    /// 示す日付が1つに決まるときだけ確定とする。
+    ///
+    /// 例えばハワイ（UTC−10）の 2000年1月1日 午前0時は、UTC+14 でも午前0時で、
+    /// そちらでは1月2日になる。このように割れるときと、どこでも午前0時にならないときは
+    /// 確定せず、これまでと同じく端末のタイムゾーンで読んだ日付を返す
+    static func resolvingLegacy(_ date: Date, timeZone: TimeZone = .current) -> LegacyResolution {
+        var current = Calendar(identifier: .gregorian)
+        current.timeZone = timeZone
+        let shown = CalendarDay(date, calendar: current)
+
+        var days = Set<CalendarDay>()
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: offsets.first ?? current) ?? timeZone
-        return CalendarDay(date, calendar: calendar)
+        for identifier in TimeZone.knownTimeZoneIdentifiers {
+            guard let zone = TimeZone(identifier: identifier) else { continue }
+            calendar.timeZone = zone
+            let time = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: date)
+            guard time.hour == 0, time.minute == 0, time.second == 0, (time.nanosecond ?? 0) < 1_000_000 else { continue }
+            days.insert(CalendarDay(date, calendar: calendar))
+            if 1 < days.count { break }
+        }
+        if days.count == 1, let day = days.first {
+            return LegacyResolution(day: day, isCertain: true)
+        }
+        return LegacyResolution(day: shown, isCertain: false)
+    }
+
+    /// 以前の版が名簿・バックアップに書いた日時（ISO 8601）を読む
+    static func legacyDate(fromISO8601 text: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        if let date = formatter.date(from: text) { return date }
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: text)
     }
 
     private static func numberOfDays(year: Int, month: Int) -> Int {
@@ -96,25 +113,14 @@ struct CalendarDay: Hashable, Comparable, Sendable {
 }
 
 extension CalendarDay: Codable {
-    /// "2000-01-01" で書く。読むときは以前の版の日時（ISO 8601）も受け付ける
+    /// "2000-01-01" で読み書きする。以前の版の日時は Person が読み分ける
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let text = try container.decode(String.self)
-        if let day = CalendarDay(isoString: text) {
-            self = day
-            return
+        guard let day = CalendarDay(isoString: text) else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "年月日として読めません: \(text)")
         }
-        let formatter = ISO8601DateFormatter()
-        if let date = formatter.date(from: text) {
-            self = .migrating(date)
-            return
-        }
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: text) {
-            self = .migrating(date)
-            return
-        }
-        throw DecodingError.dataCorruptedError(in: container, debugDescription: "年月日として読めません: \(text)")
+        self = day
     }
 
     func encode(to encoder: Encoder) throws {

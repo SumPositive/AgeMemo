@@ -13,6 +13,12 @@ struct Person: Identifiable, Codable, Equatable, Sendable {
     var gender: Gender
     /// 誕生日の人か、結婚記念日などの記念日か。既存データには無いので既定は誕生日
     var kind: PersonKind
+    /// 以前の版が日時で保存し、年月日を言い切れなかった元の値（`CalendarDay.resolvingLegacy`）。
+    /// 推測で確定しないよう、利用者が日付を保存し直すまでは元の日時のまま書き戻す
+    var unconfirmedLegacyBirthDate: Date?
+
+    /// 生年月日（記念日）を確かめてもらう必要があるか
+    var needsBirthDateConfirmation: Bool { unconfirmedLegacyBirthDate != nil }
 
     init(
         id: UUID = UUID(),
@@ -36,11 +42,36 @@ struct Person: Identifiable, Codable, Equatable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
-        // 以前の版の日時（ISO 8601）も CalendarDay が年月日へ直して読む
-        birthDate = try container.decode(CalendarDay.self, forKey: .birthDate)
+        let text = try container.decode(String.self, forKey: .birthDate)
+        if let day = CalendarDay(isoString: text) {
+            birthDate = day
+        } else if let legacy = CalendarDay.legacyDate(fromISO8601: text) {
+            // 以前の版の日時。どこで登録しても同じ日付になるときだけ年月日に確定する
+            let resolution = CalendarDay.resolvingLegacy(legacy)
+            birthDate = resolution.day
+            unconfirmedLegacyBirthDate = resolution.isCertain ? nil : legacy
+        } else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .birthDate, in: container, debugDescription: "生年月日を読めません: \(text)"
+            )
+        }
         // 性別・種別を持たない既存の名簿も読めるようにする
         gender = try container.decodeIfPresent(Gender.self, forKey: .gender) ?? .unspecified
         kind = try container.decodeIfPresent(PersonKind.self, forKey: .kind) ?? .birthday
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        if let unconfirmedLegacyBirthDate {
+            // 確かめてもらうまでは元の日時のまま残し、推測した日付で上書きしない
+            try container.encode(ISO8601DateFormatter().string(from: unconfirmedLegacyBirthDate), forKey: .birthDate)
+        } else {
+            try container.encode(birthDate, forKey: .birthDate)
+        }
+        try container.encode(gender, forKey: .gender)
+        try container.encode(kind, forKey: .kind)
     }
 
     var birthYear: Int {
@@ -54,7 +85,8 @@ struct Person: Identifiable, Codable, Equatable, Sendable {
 }
 
 private struct PersonDocument: Codable {
-    /// 2 から生年月日を "2000-01-01" の年月日で持つ（1 は端末の午前0時の日時だった）
+    /// 2 から生年月日を "2000-01-01" の年月日で持つ（1 は端末の午前0時の日時だった）。
+    /// 2 でも、年月日を言い切れなかった以前の日時は確かめてもらうまでそのまま残る
     static let currentVersion = 2
 
     let version: Int
@@ -108,6 +140,8 @@ final class PersonStore {
         var replacement = people
         replacement[index].name = String(trimmed.prefix(AppConfig.maximumPersonNameLength))
         replacement[index].birthDate = birthDate
+        // 利用者が日付を保存し直したので、以前の日時は年月日に確定する
+        replacement[index].unconfirmedLegacyBirthDate = nil
         replacement[index].gender = gender
         replacement[index].kind = kind
         // 生年を変えても手で決めた並びは保つ

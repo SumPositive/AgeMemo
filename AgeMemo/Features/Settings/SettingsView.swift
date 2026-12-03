@@ -169,6 +169,12 @@ struct SettingsView: View {
                                 .foregroundStyle(settings.birthDate == nil ? Color(.tertiaryLabel) : .secondary)
                         }
                     }
+                    if settings.birthDateNeedsConfirmation {
+                        // 以前の版の日時から年月日を言い切れなかった。保存し直すと確定する
+                        Label("生年月日を確認して、保存し直してください", systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
 
                     dropdownRow(
                         "自分の性別",

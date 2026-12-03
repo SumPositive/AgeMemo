@@ -216,23 +216,31 @@ final class AppSettings {
             } else {
                 defaults.removeObject(forKey: Key.birthDay)
             }
-            // 以前の版の日時は、年月日へ移したあとは使わない
+            // 利用者が保存し直したので、以前の版の日時は使わない
             defaults.removeObject(forKey: Key.legacyBirthDate)
+            birthDateNeedsConfirmation = false
         }
     }
 
+    /// 以前の版の日時から年月日を言い切れず、確かめてもらう必要があるか。
+    /// そのあいだは元の日時を消さずに残し、画面にはこれまでと同じ日付を出す
+    private(set) var birthDateNeedsConfirmation = false
+
     private let defaults: UserDefaults
 
-    /// 年月日の生年月日を読む。無ければ以前の版の日時を年月日へ直し、その場で保存し直す
-    private static func loadBirthDate(from defaults: UserDefaults) -> CalendarDay? {
+    /// 年月日の生年月日を読む。無ければ以前の版の日時を年月日へ直す。
+    /// どこで登録しても同じ日付になるときだけ年月日で保存し直し、
+    /// 言い切れないときは元の日時を残したまま、確かめてもらう印を付ける
+    private static func loadBirthDate(from defaults: UserDefaults) -> (day: CalendarDay?, needsConfirmation: Bool) {
         if let text = defaults.string(forKey: Key.birthDay) {
-            return CalendarDay(isoString: text)
+            return (CalendarDay(isoString: text), false)
         }
-        guard let legacy = defaults.object(forKey: Key.legacyBirthDate) as? Date else { return nil }
-        let day = CalendarDay.migrating(legacy)
-        defaults.set(day.isoString, forKey: Key.birthDay)
+        guard let legacy = defaults.object(forKey: Key.legacyBirthDate) as? Date else { return (nil, false) }
+        let resolution = CalendarDay.resolvingLegacy(legacy)
+        guard resolution.isCertain else { return (resolution.day, true) }
+        defaults.set(resolution.day.isoString, forKey: Key.birthDay)
         defaults.removeObject(forKey: Key.legacyBirthDate)
-        return day
+        return (resolution.day, false)
     }
 
     private enum Key {
@@ -276,7 +284,9 @@ final class AppSettings {
         // 未設定なら 0 ＝ ascending が返り、どちらの一覧も西暦の小さい順で開く
         birthYearListSortOrder = YearSortOrder(rawValue: defaults.integer(forKey: Key.birthYearListSortOrder)) ?? .ascending
         personListSortOrder = YearSortOrder(rawValue: defaults.integer(forKey: Key.personListSortOrder)) ?? .ascending
-        birthDate = Self.loadBirthDate(from: defaults)
+        let loadedBirthDate = Self.loadBirthDate(from: defaults)
+        birthDate = loadedBirthDate.day
+        birthDateNeedsConfirmation = loadedBirthDate.needsConfirmation
         lastJumpSelectionID = defaults.string(forKey: Key.lastJumpSelectionID)
         lastJumpInput = defaults.object(forKey: Key.lastJumpInput) as? Int
         jumpSelectionUseCounts = defaults.dictionary(forKey: Key.jumpSelectionUseCounts) as? [String: Int] ?? [:]

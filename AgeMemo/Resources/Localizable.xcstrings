@@ -2592,6 +2592,17 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
+    "日付を確認してください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please check the date"
+          }
+        }
+      }
+    },
     "日の吉凶を表す6日周期" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3129,6 +3140,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Birth year → age"
+          }
+        }
+      }
+    },
+    "生年月日を確認して、保存し直してください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please check your date of birth and save it again"
           }
         }
       }

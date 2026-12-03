@@ -250,6 +250,12 @@ struct PersonSheet: View {
                     .font(.body)
                 fittedSummary(birthDateSummary(for: person))
                     .foregroundStyle(.secondary)
+                if person.needsBirthDateConfirmation {
+                    // 以前の版の日時から年月日を言い切れなかった。変更ボタンから保存し直すと確定する
+                    Label("日付を確認してください", systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
             }
             // 編集ボタンを除いた残り幅を表示判定へ渡す
             .frame(maxWidth: .infinity, alignment: .leading)
