@@ -23,13 +23,13 @@
         }
       }
     },
-    "[設定アプリ](app-settings:)で変更できます" : {
+    "[設定アプリ](app-settings:) ＞ アクセシビリティ ＞ 画面表示とテキストサイズ で変更できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change it in the [Settings app](app-settings:)"
+            "value" : "Change it in [Settings](app-settings:) > Accessibility > Display & Text Size"
           }
         }
       }
@@ -52,6 +52,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” will be deleted. This cannot be undone."
+          }
+        }
+      }
+    },
+    "「メモ一覧」をもう一度タップしてから、メモを書きたい年をタップしてください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Notes” again, then tap the year you want to add a note to."
           }
         }
       }
@@ -221,13 +232,13 @@
         }
       }
     },
-    "「誕生日」は人の生年月日を登録し、一覧にその方の年齢を表示します。\n\n「記念日」は結婚記念日など、年ごとに区切りを数えたい日を登録します。一覧には年齢の代わりに、その年で何回目（何周年）にあたるかを表示します。月日は経過に関係なく、その年のうちは同じ周年数のままです。" : {
+    "「人物」では生年月日を登録し、年表に各年の年齢を表示します。\n\n「記念日」は結婚記念日など、年ごとに区切りを数えたい日を登録します。一覧には年齢の代わりに、その年で何回目（何周年）にあたるかを表示します。月日は経過に関係なく、その年のうちは同じ周年数のままです。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Birthday” registers a person's date of birth, and the list shows their age for each year.\n\n“Anniversary” registers a date you want to count in yearly milestones — a wedding anniversary, for example. Instead of an age, the list shows the 周年 (shūnen) — the number of years since that date. The count doesn't depend on whether the date has passed yet: it stays the same for the whole year."
+            "value" : "In People, enter a date of birth to see the person’s age in each year.\n\n“Anniversary” registers a date you want to count in yearly milestones — a wedding anniversary, for example. Instead of an age, the list shows the 周年 (shūnen) — the number of years since that date. The count doesn't depend on whether the date has passed yet: it stays the same for the whole year."
           }
         }
       }
@@ -938,24 +949,24 @@
         }
       }
     },
-    "アプリ内の文字の大きさは、iPhoneの「設定」→「画面表示と明るさ」→「テキストサイズ」に合わせて変わります。" : {
+    "設定アプリのトップに戻り、「アクセシビリティ」＞「画面表示とテキストサイズ」＞「さらに大きな文字」で調整できます。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text size in the app follows iPhone Settings → Display & Brightness → Text Size."
+            "value" : "Return to the main Settings screen and choose Accessibility > Display & Text Size > Larger Text."
           }
         }
       }
     },
-    "アプリ内の文字の大きさを決めます。自動を選ぶと、iPhoneの「設定」→「画面表示と明るさ」→「テキストサイズ」に合わせて変わります。標準・大・特大を選ぶと、端末の設定に関わらずその大きさになります。" : {
+    "「自動」は端末の文字サイズに合わせます。設定アプリの「アクセシビリティ」＞「画面表示とテキストサイズ」＞「さらに大きな文字」で調整できます。標準・大・特大を選ぶと、アプリ内の文字サイズが固定されます。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sets the text size inside the app. Auto follows iPhone Settings → Display & Brightness → Text Size. Standard, Large, and Extra Large fix the size regardless of your device setting."
+            "value" : "Auto follows your device’s text size. Go to Settings > Accessibility > Display & Text Size > Larger Text to adjust it. Standard, Large and Extra Large keep a fixed size in the app."
           }
         }
       }
@@ -1070,17 +1081,6 @@
         }
       }
     },
-    "この年に生まれた方がいます" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "People born this year"
-          }
-        }
-      }
-    },
     "この年に生まれました" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1191,24 +1191,24 @@
         }
       }
     },
-    "ファイルから読み込む" : {
+    "バックアップを読み込む" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import from a file"
+            "value" : "Import Backup"
           }
         }
       }
     },
-    "ファイルへ書き出す" : {
+    "バックアップする" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export to a file"
+            "value" : "Back Up"
           }
         }
       }
@@ -1290,6 +1290,28 @@
         }
       }
     },
+    "メモ一覧" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        }
+      }
+    },
+    "メモ一覧（%@件）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes (%@)"
+          }
+        }
+      }
+    },
     "メモあり（%@件）" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1301,24 +1323,46 @@
         }
       }
     },
-    "メモと名簿の保存" : {
+    "すべてのメモと名簿を1つのファイルに保存します" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backing up notes and roster"
+            "value" : "Save all notes and roster entries in one file."
           }
         }
       }
     },
-    "メモと名簿をまとめて1つのファイルへ書き出します。「ファイル」アプリやiCloud Driveへ保存しておくと、機種変更のときに新しい端末で読み込んで元へ戻せます。読み込むと、いま入っているメモと名簿はすべて置き換わります。" : {
+    "現在のメモと名簿はすべて置き換わります" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exports your notes and roster together into a single file. Save it to the Files app or iCloud Drive, and you can import it on a new device to restore everything when you change phones. Importing replaces all the notes and roster entries currently in the app."
+            "value" : "This replaces all current notes and roster entries."
+          }
+        }
+      }
+    },
+    "バックアップ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        }
+      }
+    },
+    "【バックアップする】\nメモと名簿を1つのファイルにまとめます。「ファイル」アプリで端末内やiCloud Driveなどの保存先を選びます。\n\n【読み込む】\n機種変更のときは、新しい端末で保存済みのファイルを選びます。件数を確認して「読み込む」を押すと、現在のメモと名簿はすべて置き換わります。今のデータも残したい場合は、読み込む前に別のファイルに書き出してください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[Back Up]\nSave all notes and roster entries in one file. In Files, choose a location on your device or in iCloud Drive.\n\n[Import]\nSelect the saved file on your new device. Review the counts before tapping Import. This replaces all current notes and roster entries. To keep your current data, export it to a separate file first."
           }
         }
       }
@@ -1367,24 +1411,24 @@
         }
       }
     },
-    "メモを読み込めなかったため、元のデータを守るために削除を止めています。設定の「ファイルから読み込む」で復元できます" : {
+    "メモを読み込めなかったため、元のデータを守るために削除を止めています。設定の「バックアップを読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deletion is paused to protect your notes, which could not be loaded. You can restore from a backup with “Import from a file” in Settings."
+            "value" : "Deletion is paused to protect your notes, which could not be loaded. You can restore from a backup with “Import Backup” in Settings."
           }
         }
       }
     },
-    "メモを読み込めませんでした。元のデータを守るため、メモは変更できません。設定の「ファイルから読み込む」で復元できます" : {
+    "メモを読み込めませんでした。元のデータを守るため、メモは変更できません。設定の「バックアップを読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load notes. To protect the original data, notes can't be changed. You can restore from a backup with “Import from a file” in Settings."
+            "value" : "Could not load notes. To protect the original data, notes can't be changed. You can restore from a backup with “Import Backup” in Settings."
           }
         }
       }
@@ -1786,13 +1830,13 @@
         }
       }
     },
-    "今年の誕生日に迎える年齢" : {
+    "誕生年と年齢の一覧" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Age on this year’s birthday"
+            "value" : "Birth years and ages"
           }
         }
       }
@@ -2325,13 +2369,24 @@
         }
       }
     },
-    "厄年を表示するために使います。「未指定」を選ぶと、この方の厄年は表示されません。\n\n厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。\n\n男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。\n\n年齢や数え方は神社や地域によって異なる場合があります。目安としてご覧ください。" : {
+    "「自分」の一覧で厄年を表示するために使います。「未指定」を選ぶと厄年は表示されません。\n\n「生まれ年」の一覧は特定の方を示すものではないため、厄年は表示されません。名簿の方の厄年は、名簿でその方に性別を設定すると表示されます。\n\n【厄年の数え方】\n厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。\n\n男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。\n\n年齢や数え方は神社や地域によって異なる場合があります。目安としてご覧ください。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Used to show 厄年 (yakudoshi) unlucky years. Choose Unspecified and no unlucky years are shown for this person.\n\n厄年 are ages at which misfortune is traditionally thought more likely. They are reckoned in 数え年 (kazoedoshi), and the years either side of the main one are called 前厄 (maeyaku) and 後厄 (atoyaku).\n\nFor men the main years are 25, 42, and 61; for women 19, 33, 37, and 61 — all in kazoedoshi. Men's 42 and women's 33 are known as 大厄 (taiyaku), the great unlucky years.\n\nThe ages and the way they are counted vary between shrines and regions. Treat these as a rough guide."
+            "value" : "Choose your gender to show 厄年 (yakudoshi) on your timeline. Choose Unspecified to hide them.\n\nThe birth year chart does not show unlucky years because it does not refer to a specific person. To show them for someone in your roster, set their gender in the roster.\n\n[How unlucky years are counted]\n厄年 are ages at which misfortune is traditionally thought more likely. They are reckoned in 数え年 (kazoedoshi), and the years either side of the main one are called 前厄 (maeyaku) and 後厄 (atoyaku).\n\nFor men the main years are 25, 42, and 61; for women 19, 33, 37, and 61 — all in kazoedoshi. Men's 42 and women's 33 are known as 大厄 (taiyaku), the great unlucky years.\n\nThe ages and the way they are counted vary between shrines and regions. Treat these as a rough guide."
+          }
+        }
+      }
+    },
+    "厄年を表示するために使います。「未指定」を選ぶと、この方の厄年は表示されません。\n\n【厄年の数え方】\n厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。\n\n男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。\n\n年齢や数え方は神社や地域によって異なる場合があります。目安としてご覧ください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to show 厄年 (yakudoshi) unlucky years. Choose Unspecified and no unlucky years are shown for this person.\n\n[How unlucky years are counted]\n厄年 are ages at which misfortune is traditionally thought more likely. They are reckoned in 数え年 (kazoedoshi), and the years either side of the main one are called 前厄 (maeyaku) and 後厄 (atoyaku).\n\nFor men the main years are 25, 42, and 61; for women 19, 33, 37, and 61 — all in kazoedoshi. Men's 42 and women's 33 are known as 大厄 (taiyaku), the great unlucky years.\n\nThe ages and the way they are counted vary between shrines and regions. Treat these as a rough guide."
           }
         }
       }
@@ -2413,13 +2468,90 @@
         }
       }
     },
-    "名簿が空です。右上の＋から追加してください。" : {
+    "人物が未登録です。右上の＋から追加してください。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No one saved yet. Tap + at the top right to add someone."
+            "value" : "No people yet. Tap + at the top right to add someone."
+          }
+        }
+      }
+    },
+    "記念日が未登録です。右上の＋から追加してください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No anniversaries yet. Tap + at the top right to add one."
+          }
+        }
+      }
+    },
+    "人物（%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People (%@)"
+          }
+        }
+      }
+    },
+    "記念日（%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anniversary (%@)"
+          }
+        }
+      }
+    },
+    "人物を追加" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Person"
+          }
+        }
+      }
+    },
+    "記念日を追加" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Anniversary"
+          }
+        }
+      }
+    },
+    "人物を変更" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Person"
+          }
+        }
+      }
+    },
+    "記念日を変更" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Anniversary"
           }
         }
       }
@@ -2479,13 +2611,13 @@
         }
       }
     },
-    "名簿を読み込めませんでした。元のデータを守るため、名簿は変更できません。設定の「ファイルから読み込む」で復元できます" : {
+    "名簿を読み込めませんでした。元のデータを守るため、名簿は変更できません。設定の「バックアップを読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load the roster. To protect the original data, the roster can't be changed. You can restore from a backup with “Import from a file” in Settings."
+            "value" : "Could not load the roster. To protect the original data, the roster can't be changed. You can restore from a backup with “Import Backup” in Settings."
           }
         }
       }
@@ -2733,13 +2865,13 @@
         }
       }
     },
-    "家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると、その方の生年月日を基準に各年に何歳になるかを確認できます。\n\n結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。\n\n【選ぶ】\n名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。\n\n【次の誕生日・記念日】\n今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。\n\n【追加】\n右上の＋を押し、「誕生日」か「記念日」を選んでから、名前（記念日は名称）と日付を入力して保存します。\n\n【変更】\n行の右端にある変更ボタンを押すと、内容を編集できます。行を左へスワイプして「変更」を選ぶこともできます。\n\n【削除】\n行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。\n\n【並べ替え】\n行を長押ししたまま上下へドラッグすると、人物・記念日それぞれの中で並べ替えられます。並び順は保存されます。\n\n【周年の数え方】\n周年は月日を見ず、その年のうちは同じ数のままです。登録した年が0周年で、翌年から1周年になります。" : {
+    "家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると、その方の生年月日を基準に各年に何歳になるかを確認できます。\n\n結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。\n\n【選ぶ】\n名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。\n\n【次の誕生日・記念日】\n今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。\n\n【追加】\n「人物」か「記念日」を選んで右上の＋を押し、名前（記念日は名称）と日付を入力して保存します。\n\n【変更】\n名前の右にある変更ボタンから、内容や種類を変更できます。行を左へスワイプして「変更」を選ぶこともできます。\n\n【削除】\n行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。\n\n【並べ替え】\n行を長押ししたまま上下へドラッグすると、人物・記念日それぞれの中で並べ替えられます。並び順は保存されます。\n\n【周年の数え方】\n周年は月日を見ず、その年のうちは同じ数のままです。登録した年が0周年で、翌年から1周年になります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A roster of people whose ages you want to look up — family, relatives, friends. Once someone is saved, the list uses their date of birth so you can see how old they are in each year.\n\nYou can also save a date you want to count in yearly milestones — a wedding anniversary, a shop's opening day — as an \"Anniversary\". Selecting one shows the 周年 (shūnen) — the number of years since that date — for each year, instead of an age.\n\n[Select]\nTap a name to open its timeline. A checkmark identifies the current timeline.\n\n[Upcoming dates]\nThe countdown includes today as day zero. In non-leap years, February 29 is marked on February 28, just as in the calendar. The age changes on March 1.\n\n[Add]\nTap + at the top right, choose \"Birthday\" or \"Anniversary\", then enter a name (a title for anniversaries) and a date, and save.\n\n[Edit]\nTap the edit button at the right of a row to change its details. You can also swipe the row left and choose Edit.\n\n[Delete]\nSwipe the row left and choose Delete. You will be asked to confirm, and deletion cannot be undone.\n\n[Reorder]\nTouch and hold a row, then drag it within People or Anniversary. The order is saved.\n\n[How 周年 is counted]\n周年 ignores the month and day — it stays the same for the whole year. The year you register is 0周年, and the next year is 1周年."
+            "value" : "A roster of people whose ages you want to look up — family, relatives, friends. Once someone is saved, the list uses their date of birth so you can see how old they are in each year.\n\nYou can also save a date you want to count in yearly milestones — a wedding anniversary, a shop's opening day — as an \"Anniversary\". Selecting one shows the 周年 (shūnen) — the number of years since that date — for each year, instead of an age.\n\n[Select]\nTap a name to open its timeline. A checkmark identifies the current timeline.\n\n[Upcoming dates]\nThe countdown includes today as day zero. In non-leap years, February 29 is marked on February 28, just as in the calendar. The age changes on March 1.\n\n[Add]\nChoose People or Anniversary, tap + at the top right, enter a name and date, then save.\n\n[Edit]\nTap the edit button next to the name to change the details or type. You can also swipe the row left and choose Edit.\n\n[Delete]\nSwipe the row left and choose Delete. You will be asked to confirm, and deletion cannot be undone.\n\n[Reorder]\nTouch and hold a row, then drag it within People or Anniversary. The order is saved.\n\n[How 周年 is counted]\n周年 ignores the month and day — it stays the same for the whole year. The year you register is 0周年, and the next year is 1周年."
           }
         }
       }
@@ -3120,13 +3252,13 @@
         }
       }
     },
-    "書き出しました" : {
+    "バックアップを保存しました" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exported."
+            "value" : "Backup saved."
           }
         }
       }
@@ -3190,24 +3322,24 @@
         }
       }
     },
-    "未対応のメモ形式です。元のデータを守るため、メモは変更できません。設定の「ファイルから読み込む」で復元できます" : {
+    "未対応のメモ形式です。元のデータを守るため、メモは変更できません。設定の「バックアップを読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unsupported note format. To protect the original data, notes can't be changed. You can restore from a backup with “Import from a file” in Settings."
+            "value" : "Unsupported note format. To protect the original data, notes can't be changed. You can restore from a backup with “Import Backup” in Settings."
           }
         }
       }
     },
-    "未対応の名簿データ形式です。元のデータを守るため、名簿は変更できません。設定の「ファイルから読み込む」で復元できます" : {
+    "未対応の名簿データ形式です。元のデータを守るため、名簿は変更できません。設定の「バックアップを読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unsupported roster format. To protect the original data, the roster can't be changed. You can restore from a backup with “Import from a file” in Settings."
+            "value" : "Unsupported roster format. To protect the original data, the roster can't be changed. You can restore from a backup with “Import Backup” in Settings."
           }
         }
       }
@@ -3311,13 +3443,13 @@
         }
       }
     },
-    "次回から[設定アプリ](app-settings:)で変更できます" : {
+    "次回からは[設定アプリ](app-settings:) ＞ アクセシビリティ ＞ 画面表示とテキストサイズ で変更できます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From next time, change it in the [Settings app](app-settings:)"
+            "value" : "Next time, change it in [Settings](app-settings:) > Accessibility > Display & Text Size"
           }
         }
       }
@@ -4186,13 +4318,13 @@
         }
       }
     },
-    "読み込みますか？" : {
+    "このバックアップを読み込みますか？" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import this file?"
+            "value" : "Import this backup?"
           }
         }
       }
@@ -4208,13 +4340,13 @@
         }
       }
     },
-    "読み込めなかったデータがあるため書き出せません。設定の「ファイルから読み込む」で復元してください" : {
+    "読み込めなかったデータがあるため書き出せません。設定の「バックアップを読み込む」で復元してください" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some data could not be loaded, so it can't be exported. Restore from a backup with “Import from a file” in Settings."
+            "value" : "Some data could not be loaded, so it can't be exported. Restore from a backup with “Import Backup” in Settings."
           }
         }
       }

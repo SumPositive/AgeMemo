@@ -37,7 +37,6 @@ struct YearListView: View {
     @State private var rows = JapaneseEra.makeRows()
     @State private var scrollRequest: YearScrollRequest?
     @State private var presentedSheet: PresentedSheet?
-    @State private var isCurrentYearVisible = true
     @State private var memoYearsOnly = false
     @State private var didSetInitialPosition = false
     @State private var selectedToolbarAction = MainToolbarAction.age
@@ -114,15 +113,49 @@ struct YearListView: View {
         return memoStore.yearsWithMemos(for: memoOwner)
     }
 
-    private func memoPicker(years: Set<Int>) -> some View {
-        Picker("表示する年", selection: Binding(
+    /// メモ一覧と名簿の切り替えで、絞り込み後の移動先をそろえる
+    private func memoFilter(years: Set<Int>) -> Binding<Bool> {
+        Binding(
             get: { memoYearsOnly },
             set: { enabled in
                 guard enabled != memoYearsOnly else { return }
                 memoYearsOnly = enabled
                 scrollToReadingPosition(years: years)
             }
-        )) {
+        )
+    }
+
+    /// 自分の年表ではメモ一覧の件数を読み上げに残す
+    private func personalMemoToggle(years: Set<Int>) -> some View {
+        Toggle(isOn: memoFilter(years: years)) {
+            HStack(spacing: 3) {
+                // セルと同じメモアイコンを使う
+                Image(systemName: "note.text")
+                Text("メモ一覧")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            // 枠線と塗りつぶしで状態を区別し、切り替えても幅を変えない
+            .fontWeight(.medium)
+            .foregroundStyle(filtersMemos ? Color.white : Color.accentColor)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(filtersMemos ? Color.nenrinIndigo : Color.clear, in: Capsule())
+            .overlay {
+                Capsule().strokeBorder(Color.accentColor, lineWidth: 1)
+            }
+            // カプセルの上下にもタップできる余白を残す
+            .frame(minHeight: 36)
+            .contentShape(Rectangle())
+        }
+        .toggleStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("メモ一覧（\(String(years.count))件）"))
+        .accessibilityIdentifier("list.memoFilter")
+    }
+
+    private func memoPicker(years: Set<Int>) -> some View {
+        Picker("表示する年", selection: memoFilter(years: years)) {
             Text("すべての年").tag(false)
             Text("メモあり（\(String(years.count))件）").tag(true)
         }
@@ -144,7 +177,14 @@ struct YearListView: View {
                     .foregroundStyle(Color.accentColor)
                 Text("メモはまだありません")
                     .font(.headline)
-                Text("「すべての年」に戻り、メモを書きたい年をタップしてください。")
+                // 表示中の操作に合わせて解除方法を案内する
+                Group {
+                    if ageDisplayMode == .personal {
+                        Text("「メモ一覧」をもう一度タップしてから、メモを書きたい年をタップしてください。")
+                    } else {
+                        Text("「すべての年」に戻り、メモを書きたい年をタップしてください。")
+                    }
+                }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -173,12 +213,12 @@ struct YearListView: View {
         case .age:
             // 生年月日が分からないため、指定した年齢の人は「選択行の年に生まれた」
             // 可能性と「その1年前に生まれ、まだ誕生日前」の可能性の両方がある。
-            // カプセルは説明対象である選択行そのものに付ける
+            // 今年生まれの0歳には誕生日の補足を付けない
             guard isAgeJumpDestination,
                   let selectedDestinationYear,
                   year == selectedDestinationYear,
                   AppConfig.yearRange.contains(selectedDestinationYear - 1),
-                  let selectedAge = displayedAge(for: selectedDestinationYear), 0 <= selectedAge else { return nil }
+                  let selectedAge = displayedAge(for: selectedDestinationYear), 0 < selectedAge else { return nil }
             return AlternateAgeHint(
                 kind: .ageJump(selectedAge: selectedAge),
                 value: selectedDestinationYear - 1
@@ -262,21 +302,6 @@ struct YearListView: View {
                 compact: rowCompact,
                 layout: layout
             )
-            .background {
-                if rowIsCurrentYear {
-                    // 今年の行だけを監視し、画面外に出たときに戻る操作を出す
-                    if #available(iOS 18.0, *) {
-                        Color.clear.onScrollVisibilityChange(threshold: 0.1) { visible in
-                            isCurrentYearVisible = visible
-                        }
-                    } else {
-                        // iOS 17 は遅延スタックの表示・非表示に合わせる
-                        Color.clear
-                            .onAppear { isCurrentYearVisible = true }
-                            .onDisappear { isCurrentYearVisible = false }
-                    }
-                }
-            }
             .onTapGesture {
                 // 詳細を閉じた後も、どの行を開いたか分かるようにする
                 tappedYear = row.gregorian
@@ -387,17 +412,6 @@ struct YearListView: View {
                         }
                         .accessibilityIdentifier("nav.settings")
                     }
-                    if !isCurrentYearVisible || (filtersMemos && !years.contains(currentYear)) {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button("今年へ") {
-                                // 検索先の印と補足を解除し、一覧の対象は変えない
-                                selectedDestinationYear = nil
-                                isAgeJumpDestination = false
-                                scroll(to: currentYear)
-                            }
-                            .accessibilityIdentifier("nav.currentYear")
-                        }
-                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             presentedSheet = .era
@@ -409,15 +423,17 @@ struct YearListView: View {
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 0) {
-                        if !isLandscape {
-                            listCaptions
+                        // 自分の年表は横向きでも生年とメモ一覧を同じ行に残す
+                        let showsPersonalFilter = ageDisplayMode == .personal && showsMemo
+                        if !isLandscape || showsPersonalFilter {
+                            listCaptions(years: years)
                         }
-                        if showsMemo {
+                        if showsMemo && !showsPersonalFilter {
                             // 横向きでも絞り込みの解除ができる位置に固定する
                             memoPicker(years: years)
                                 .frame(width: contentWidth)
                                 .frame(maxWidth: .infinity)
-                        } else if isLandscape {
+                        } else if isLandscape && !showsPersonalFilter {
                             // 見出しを省いてもインセットの高さを確定させる
                             Color.clear.frame(height: 0)
                         }
@@ -545,7 +561,7 @@ struct YearListView: View {
     /// 一覧の使い方。モードごとに引く向きが違うので、それぞれに合わせて説明する
     /// 一覧の使い方。モードとメモ表示の組み合わせごとに1つの訳文とする。
     /// 文を連結すると訳したときに語順が崩れるため、あえて分割しない
-    private var listHelp: LocalizedStringKey {
+    private var listHelp: LocalizedStringResource {
         switch (ageDisplayMode, showsMemo) {
         // 「年齢」は特定の方を指さないためメモを持たない
         case (.age, _):
@@ -582,12 +598,14 @@ struct YearListView: View {
         }
     }
 
-    /// 今日の満年齢と混同しないよう、誕生日に迎える年齢と明示する
+    /// 生まれ年では一覧の内容を、個別の年表では対象の情報を示す
     private var listSummary: Text {
         if ageDisplayMode == .age {
-            return Text("今年の誕生日に迎える年齢")
+            return Text("誕生年と年齢の一覧")
         }
         guard let year = highlightedBirthYear else { return Text("各年の誕生日に迎える年齢") }
+        // 自分の年齢は年表の今年の行で確認できる
+        if ageDisplayMode == .personal { return Text("\(String(year))年生まれ") }
         let years = currentYear - year
         if isShowingAnniversary {
             guard 0 < years else { return Text("\(String(year))年からの周年") }
@@ -605,20 +623,37 @@ struct YearListView: View {
     private let sideCaptionWidth: CGFloat = 56
 
     /// 説明が長い場合は折り返せるよう、中央の内容で高さを決める
-    private var listCaptions: some View {
+    private func listCaptions(years: Set<Int>) -> some View {
         HStack(spacing: 0) {
             if isBeginner { captionText("設定") }
-            HStack(spacing: 2) {
-                listSummary
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-                if isBeginner {
-                    BeginnerHelpBanner(listHelp)
-                        .layoutPriority(1)
+            if ageDisplayMode == .personal {
+                // 左右を同じ幅にし、メモ一覧の表示や選択状態にかかわらず生年を中央に保つ
+                HStack(spacing: 0) {
+                    // ヘルプを開いても対象が分かるように見出しを引き継ぐ
+                    if isBeginner { BeginnerHelpBanner(listHelp, title: Text(verbatim: navigationTitle)) }
                 }
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+                listSummary
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .layoutPriority(1)
+                HStack(spacing: 0) {
+                    if showsMemo { personalMemoToggle(years: years) }
+                }
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+            } else {
+                HStack(spacing: 2) {
+                    listSummary
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                    if isBeginner {
+                        BeginnerHelpBanner(listHelp, title: Text(verbatim: navigationTitle))
+                            .layoutPriority(1)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
             if isBeginner { captionText("年を探す") }
         }
         .font(.caption2)

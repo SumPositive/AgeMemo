@@ -8,10 +8,10 @@ enum PersonKind: Int, CaseIterable, Identifiable, Codable, Sendable {
 
     var id: Int { rawValue }
 
-    /// 選択肢の表示名。操作の案内にあたるため訳す
+    /// 名簿と入力画面のタブ名をそろえる
     var title: LocalizedStringKey {
         switch self {
-        case .birthday: "誕生日"
+        case .birthday: "人物"
         case .anniversary: "記念日"
         }
     }

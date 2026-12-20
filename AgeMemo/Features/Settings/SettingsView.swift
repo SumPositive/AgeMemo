@@ -46,7 +46,7 @@ struct SettingsView: View {
     /// 見出し＋プルダウンの1行。幅が足りなければ2段組みへ自動で切り替わる
     private func dropdownRow<Option: CaseIterable & Hashable & Identifiable, Label: View>(
         _ title: LocalizedStringKey,
-        help: LocalizedStringKey,
+        help: LocalizedStringResource,
         kind: SettingsDropdownKind,
         selection: Binding<Option>,
         @ViewBuilder label: @escaping (Option) -> Label
@@ -55,7 +55,8 @@ struct SettingsView: View {
             // 設定項目の説明は見出しの右に集約する
             HStack(alignment: .center, spacing: 4) {
                 Text(title)
-                BeginnerHelpBanner(help)
+                // ヘルプを開いても対象が分かるように見出しを引き継ぐ
+                BeginnerHelpBanner(help, title: Text(title))
             }
         } control: {
             // 幅は最長の候補（en の「Extra Large」「Unspecified」）に合わせて全項目でそろえる
@@ -97,12 +98,12 @@ struct SettingsView: View {
                         Text(mode.title)
                     }
 
-                    // 「自動」の人には選択肢の代わりに、iPhoneの設定で変えられることを示す
+                    // 自動の場合は設定アプリ内の変更手順を示す
                     if settings.keepsFontScaleChoices {
                         VStack(alignment: .trailing, spacing: 4) {
                             dropdownRow(
                                 "文字サイズ",
-                                help: "アプリ内の文字の大きさを決めます。自動を選ぶと、iPhoneの「設定」→「画面表示と明るさ」→「テキストサイズ」に合わせて変わります。標準・大・特大を選ぶと、端末の設定に関わらずその大きさになります。",
+                                help: "「自動」は端末の文字サイズに合わせます。設定アプリの「アクセシビリティ」＞「画面表示とテキストサイズ」＞「さらに大きな文字」で調整できます。標準・大・特大を選ぶと、アプリ内の文字サイズが固定されます。",
                                 kind: .fontScale,
                                 selection: $settings.fontScale
                             ) { scale in
@@ -111,26 +112,24 @@ struct SettingsView: View {
 
                             // 自動にしても次回起動までは選択肢が残るので、次回からの変更先を伝える
                             if settings.fontScale.followsSystem {
-                                Text(Self.underlinedLinks(AttributedString(localized: "次回から[設定アプリ](app-settings:)で変更できます")))
+                                Text(Self.underlinedLinks(AttributedString(localized: "次回からは[設定アプリ](app-settings:) ＞ アクセシビリティ ＞ 画面表示とテキストサイズ で変更できます")))
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .multilineTextAlignment(.trailing)
                             }
                         }
                     } else {
-                        AZAdaptiveControlRow {
-                            HStack(alignment: .center, spacing: 4) {
+                        // 設定の経路は見出しの下で折り返して表示する
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 4) {
                                 Text("文字サイズ")
-                                BeginnerHelpBanner("アプリ内の文字の大きさは、iPhoneの「設定」→「画面表示と明るさ」→「テキストサイズ」に合わせて変わります。")
+                                BeginnerHelpBanner("設定アプリのトップに戻り、「アクセシビリティ」＞「画面表示とテキストサイズ」＞「さらに大きな文字」で調整できます。", title: Text("文字サイズ"))
                             }
-                        } control: {
-                            // 「設定アプリ」の部分だけ下線付きのリンクにし、押すと設定アプリを開く。
-                            // app-settings: は設定アプリのこのアプリのページを開く公開URL
-                            // （文字サイズの画面を直接開く公開URLは無いため、設定アプリを開くところまでにする）
-                            Text(Self.underlinedLinks(AttributedString(localized: "[設定アプリ](app-settings:)で変更できます")))
+                            // リンクは設定アプリのNenrinのページを開く
+                            Text(Self.underlinedLinks(AttributedString(localized: "[設定アプリ](app-settings:) ＞ アクセシビリティ ＞ 画面表示とテキストサイズ で変更できます")))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.trailing)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
@@ -146,7 +145,7 @@ struct SettingsView: View {
                     Toggle(isOn: $settings.showsTraditionalAge) {
                         HStack(alignment: .center, spacing: 4) {
                             Text("数え年を表示する")
-                            BeginnerHelpBanner("一覧の年齢は満年齢（誕生日ごとに1つ増える、現在ふつうに使われている数え方）で表示します。オンにすると、年の詳細などに数え年も添えます。数え年は生まれた時点で1歳とし、以後は元日ごとに1つ増える昔ながらの数え方で、年内では満年齢より1つ多くなります。還暦や喜寿などの長寿祝い、厄年は、もともと数え年で見るものです。")
+                            BeginnerHelpBanner("一覧の年齢は満年齢（誕生日ごとに1つ増える、現在ふつうに使われている数え方）で表示します。オンにすると、年の詳細などに数え年も添えます。数え年は生まれた時点で1歳とし、以後は元日ごとに1つ増える昔ながらの数え方で、年内では満年齢より1つ多くなります。還暦や喜寿などの長寿祝い、厄年は、もともと数え年で見るものです。", title: Text("数え年を表示する"))
                         }
                     }
                     .accessibilityIdentifier("toggle.traditionalAge")
@@ -160,7 +159,7 @@ struct SettingsView: View {
                             HStack(alignment: .center, spacing: 4) {
                                 Text("自分の生年月日")
                                     .foregroundStyle(Color(.label))
-                                BeginnerHelpBanner("ここに自分の生年月日を登録すると、「自分」の一覧で各年に自分が何歳になるかが表示されます。生まれた年には目印が付きます。")
+                                BeginnerHelpBanner("ここに自分の生年月日を登録すると、「自分」の一覧で各年に自分が何歳になるかが表示されます。生まれた年には目印が付きます。", title: Text("自分の生年月日"))
                             }
                         } control: {
                             Text(birthDateText)
@@ -183,6 +182,7 @@ struct SettingsView: View {
 
                         「生まれ年」の一覧は特定の方を示すものではないため、厄年は表示されません。名簿の方の厄年は、名簿でその方に性別を設定すると表示されます。
 
+                        【厄年の数え方】
                         厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。
 
                         男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。
@@ -198,7 +198,7 @@ struct SettingsView: View {
                     Toggle(isOn: $settings.showsMemo) {
                         HStack(alignment: .center, spacing: 4) {
                             Text("メモを表示")
-                            BeginnerHelpBanner("オンにすると、一覧と年の詳細にメモが表示されます。メモは「自分」と名簿の方それぞれに分かれて保存され、選んでいる方のメモだけが表示されます。オフにするとどの一覧でもメモが隠れます。")
+                            BeginnerHelpBanner("オンにすると、一覧と年の詳細にメモが表示されます。メモは「自分」と名簿の方それぞれに分かれて保存され、選んでいる方のメモだけが表示されます。オフにするとどの一覧でもメモが隠れます。", title: Text("メモを表示"))
                         }
                     }
 
@@ -209,7 +209,7 @@ struct SettingsView: View {
                     Toggle(isOn: $settings.showsNegativeAges) {
                         HStack(spacing: 4) {
                             Text("マイナスの年齢・周年")
-                            BeginnerHelpBanner("生まれる前や記念日より前の年も、年齢や周年をマイナスで表示します。オフでも年の詳細やメモは開けます。")
+                            BeginnerHelpBanner("生まれる前や記念日より前の年も、年齢や周年をマイナスで表示します。オフでも年の詳細やメモは開けます。", title: Text("マイナスの年齢・周年"))
                         }
                     }
                     .accessibilityIdentifier("toggle.negativeAges")
@@ -228,7 +228,7 @@ struct SettingsView: View {
                     Toggle(isOn: $settings.showsNineStar) {
                         HStack(alignment: .center, spacing: 4) {
                             Text("九星")
-                            BeginnerHelpBanner("一覧に九星気学の本命星を表示します。")
+                            BeginnerHelpBanner("一覧に九星気学の本命星を表示します。", title: Text("九星"))
                         }
                     }
                     .accessibilityIdentifier("toggle.nineStar")
@@ -236,7 +236,7 @@ struct SettingsView: View {
                     Toggle(isOn: $settings.showsSchoolAge) {
                         HStack(alignment: .center, spacing: 4) {
                             Text("入学・卒業")
-                            BeginnerHelpBanner("生年月日をもとに、小学1年から大学4年までの学年を一覧に表示します。")
+                            BeginnerHelpBanner("生年月日をもとに、小学1年から大学4年までの学年を一覧に表示します。", title: Text("入学・卒業"))
                         }
                     }
                     .accessibilityIdentifier("toggle.schoolAge")
@@ -244,7 +244,7 @@ struct SettingsView: View {
                     Toggle(isOn: $settings.showsLongevity) {
                         HStack(alignment: .center, spacing: 4) {
                             Text("長寿祝い")
-                            BeginnerHelpBanner("一覧に還暦、古希、喜寿などの長寿祝いを表示します。")
+                            BeginnerHelpBanner("一覧に還暦、古希、喜寿などの長寿祝いを表示します。", title: Text("長寿祝い"))
                         }
                     }
                     .accessibilityIdentifier("toggle.longevity")
@@ -252,7 +252,7 @@ struct SettingsView: View {
                     Toggle(isOn: $settings.showsUnluckyYear) {
                         HStack(alignment: .center, spacing: 4) {
                             Text("厄年")
-                            BeginnerHelpBanner("一覧に前厄・本厄・後厄を表示します。性別が未指定の場合は表示されません。")
+                            BeginnerHelpBanner("一覧に前厄・本厄・後厄を表示します。性別が未指定の場合は表示されません。", title: Text("厄年"))
                         }
                     }
                     .accessibilityIdentifier("toggle.unluckyYear")

@@ -94,13 +94,14 @@ enum BackupError: Error, Sendable, Hashable {
     /// 利用者に見せる説明
     var message: LocalizedStringKey {
         switch self {
+        // 復元の案内は設定画面のボタン名に合わせる
         case .encodeFailed: "書き出せませんでした"
         case .exportFailed: "ファイルへ書き出せませんでした"
         case .importFailed: "ファイルを選択できませんでした"
         case .decodeFailed: "このファイルは読み込めませんでした。書き出したファイルを選んでください"
         case .unsupportedVersion: "このバックアップ形式には対応していません"
         case .restoreFailed: "メモと名簿を復元できませんでした。データを確認してください"
-        case .unreadableData: "読み込めなかったデータがあるため書き出せません。設定の「ファイルから読み込む」で復元してください"
+        case .unreadableData: "読み込めなかったデータがあるため書き出せません。設定の「バックアップを読み込む」で復元してください"
         case .rollbackFailed: "復元に失敗し、元の内容へも戻せませんでした。端末の空き容量を確かめて、書き出したファイルから読み込み直してください"
         }
     }

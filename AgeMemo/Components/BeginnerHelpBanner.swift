@@ -7,11 +7,14 @@ struct BeginnerHelpBanner: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.dynamicTypeSize) private var systemDynamicTypeSize
 
-    let message: LocalizedStringKey
+    // 呼び出し元の項目名をシートのタイトルに使う
+    let title: Text
+    let message: LocalizedStringResource
     @State private var showsHelpSheet = false
     @State private var sheetContentHeight: CGFloat = 220
 
-    init(_ message: LocalizedStringKey) {
+    init(_ message: LocalizedStringResource, title: Text) {
+        self.title = title
         self.message = message
     }
 
@@ -54,9 +57,9 @@ struct BeginnerHelpBanner: View {
         isBeginner ? .footnote.weight(.semibold) : .caption.weight(.semibold)
     }
 
-    /// 本文の高さに、ドラッグハンドルと余白（84）、閉じるボタンを置くナビゲーションバー（44）を足す
+    /// カード全体の実測値にナビゲーションバーとハンドルの高さを足す
     private var helpSheetHeight: CGFloat {
-        min(max(sheetContentHeight + 128, 180), 620)
+        min(max(sheetContentHeight + 68, 180), 620)
     }
 
     private var helpDynamicTypeSize: DynamicTypeSize {
@@ -72,6 +75,7 @@ struct BeginnerHelpBanner: View {
         NavigationStack {
             helpContent
                 .washiSheet()
+                .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -83,16 +87,8 @@ struct BeginnerHelpBanner: View {
 
     private var helpContent: some View {
         ScrollView {
-            // 見出しの疑問符アイコンは不要なので本文だけを置く
-            Text(message)
-                .font(.body)
-                .foregroundStyle(Color.primary)
-                .lineLimit(nil)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(20)
-                // onGeometryChange は iOS 18 以降のため、17 でも動く方法で高さを測る
+            HelpCards(message: message)
+                // 文字サイズや横幅が変わったときもカード全体を測り直す
                 .background {
                     GeometryReader { proxy in
                         Color.clear
@@ -103,7 +99,67 @@ struct BeginnerHelpBanner: View {
                     sheetContentHeight = height
                 }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
+    }
+}
+
+/// 和紙の上に項目ごとの説明を置き、短い案内は一枚にまとめる
+private struct HelpCards: View {
+    @Environment(\.locale) private var locale
+    let message: LocalizedStringResource
+
+    private struct Item {
+        let heading: String?
+        var lines: [String] = []
+    }
+
+    private var items: [Item] {
+        var resource = message
+        resource.locale = locale
+        var result: [Item] = []
+        // 翻訳後の独立した見出し行だけを分け、本文中の改行は残す
+        for line in String(localized: resource).components(separatedBy: "\n") {
+            let isHeading = (line.hasPrefix("【") && line.hasSuffix("】"))
+                || (line.hasPrefix("[") && line.hasSuffix("]"))
+            if isHeading && 2 < line.count {
+                result.append(Item(heading: String(line.dropFirst().dropLast())))
+            } else {
+                if result.isEmpty { result.append(Item(heading: nil)) }
+                result[result.count - 1].lines.append(line)
+            }
+        }
+        return result
+    }
+
+    var body: some View {
+        let sections = items
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(sections.indices, id: \.self) { index in
+                let item = sections[index]
+                VStack(alignment: .leading, spacing: 8) {
+                    if let heading = item.heading {
+                        Text(verbatim: heading)
+                            .font(.headline)
+                            .foregroundStyle(Color.accentColor)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    Text(verbatim: item.lines.joined(separator: "\n").trimmingCharacters(in: .newlines))
+                        .font(.body)
+                        .foregroundStyle(Color.nenrinInk)
+                        .lineSpacing(4)
+                        .textSelection(.enabled)
+                }
+                .multilineTextAlignment(.leading)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Color.nenrinPage, in: RoundedRectangle(cornerRadius: 18))
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 }
 

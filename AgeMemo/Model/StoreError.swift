@@ -11,8 +11,9 @@ enum MemoStoreError: Error, Sendable, Hashable {
     /// 利用者に見せる説明。操作の案内にあたるため訳す
     var message: LocalizedStringKey {
         switch self {
-        case .unsupportedFormat: "未対応のメモ形式です。元のデータを守るため、メモは変更できません。設定の「ファイルから読み込む」で復元できます"
-        case .loadFailed: "メモを読み込めませんでした。元のデータを守るため、メモは変更できません。設定の「ファイルから読み込む」で復元できます"
+        // 復元の案内は設定画面のボタン名に合わせる
+        case .unsupportedFormat: "未対応のメモ形式です。元のデータを守るため、メモは変更できません。設定の「バックアップを読み込む」で復元できます"
+        case .loadFailed: "メモを読み込めませんでした。元のデータを守るため、メモは変更できません。設定の「バックアップを読み込む」で復元できます"
         case .saveFailed: "メモを保存できませんでした"
         }
     }
@@ -26,8 +27,8 @@ enum PersonStoreError: Error, Sendable, Hashable {
 
     var message: LocalizedStringKey {
         switch self {
-        case .unsupportedFormat: "未対応の名簿データ形式です。元のデータを守るため、名簿は変更できません。設定の「ファイルから読み込む」で復元できます"
-        case .loadFailed: "名簿を読み込めませんでした。元のデータを守るため、名簿は変更できません。設定の「ファイルから読み込む」で復元できます"
+        case .unsupportedFormat: "未対応の名簿データ形式です。元のデータを守るため、名簿は変更できません。設定の「バックアップを読み込む」で復元できます"
+        case .loadFailed: "名簿を読み込めませんでした。元のデータを守るため、名簿は変更できません。設定の「バックアップを読み込む」で復元できます"
         case .saveFailed: "名簿を保存できませんでした"
         }
     }
@@ -43,7 +44,7 @@ enum PersonDeletionError: Error, Sendable, Hashable {
     var message: LocalizedStringKey {
         switch self {
         case .deleteFailed: "削除できませんでした。端末の空き容量を確認してください"
-        case .memosProtected: "メモを読み込めなかったため、元のデータを守るために削除を止めています。設定の「ファイルから読み込む」で復元できます"
+        case .memosProtected: "メモを読み込めなかったため、元のデータを守るために削除を止めています。設定の「バックアップを読み込む」で復元できます"
         case .rollbackFailed: "削除に失敗し、元の内容へも戻せませんでした。書き出したファイルから読み込み直してください"
         }
     }

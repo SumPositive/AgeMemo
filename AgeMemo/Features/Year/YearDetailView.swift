@@ -13,6 +13,8 @@ struct YearDetailView: View {
 
     let row: YearRow
     @State private var memoText: String
+    // 再表示時に編集中の下書きを読み直さない
+    @State private var lastSavedMemo: String?
     /// メモ欄のキーボードを閉じるために持つ
     @FocusState private var isMemoFocused: Bool
     /// 漢字語をタップしたときに開く解説
@@ -94,27 +96,39 @@ struct YearDetailView: View {
             )
         )
         .onAppear {
-            guard let memoOwner else { return }
+            guard lastSavedMemo == nil, showsMemo, let memoOwner else { return }
             memoText = memoStore.text(for: row.gregorian, owner: memoOwner) ?? ""
+            lastSavedMemo = memoText
         }
-        .onChange(of: memoText) { _, newValue in
-            // メモ欄を出していないときは空文字で既存メモを消さないようにする
-            guard showsMemo, let memoOwner else { return }
-            let limitedText = String(newValue.prefix(AppConfig.maximumMemoLength))
-            if limitedText != newValue {
-                memoText = limitedText
-                return
+        .onChange(of: memoText) { _, text in
+            // 上限を超えたときだけ入力中の文字列を書き換える
+            if AppConfig.maximumMemoLength < text.count {
+                memoText = String(text.prefix(AppConfig.maximumMemoLength))
             }
-            memoStore.update(year: row.gregorian, text: limitedText, owner: memoOwner)
+        }
+        .task(id: memoText) {
+            // 連続入力中は下書きだけを更新し、背後の年表の再描画を抑える
+            guard lastSavedMemo != nil else { return }
+            do {
+                try await Task.sleep(nanoseconds: AppConfig.memoSaveDelayNanoseconds)
+            } catch { return }
+            saveMemo()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active {
-                memoStore.flushPendingSave()
-            }
+            if phase != .active { saveMemo() }
         }
-        .onDisappear {
-            memoStore.flushPendingSave()
+        .onDisappear { saveMemo() }
+    }
+
+    /// 閉じる直前の入力も保存し、閲覧だけでは更新日時を変えない
+    private func saveMemo() {
+        guard let lastSavedMemo, let memoOwner, !memoStore.isProtectingUnreadableFile else { return }
+        let text = String(memoText.prefix(AppConfig.maximumMemoLength))
+        if text != lastSavedMemo {
+            memoStore.update(year: row.gregorian, text: text, owner: memoOwner)
+            self.lastSavedMemo = text
         }
+        memoStore.flushPendingSave()
     }
 
     /// その年に元年が始まった元号。1月1日開始（＝前年からの継続）は改元ではないので除く
@@ -475,14 +489,12 @@ struct YearDetailView: View {
 
         switch ageDisplayMode {
         case .age:
-            // 年齢が負の年はまだ生まれていないため、経過年数で表す
-            if age > 0 {
+            // 今年生まれも満0歳として、1歳以降と同じ形式で示す
+            if 0 <= age {
                 // 数え年と満年齢をひと続きの文にまとめ、最後で「生まれた年です」と結ぶ
                 return showsTraditional
                     ? String(localized: "今年の元日で数え\(traditional)歳\n今年の誕生日で満\(age)歳\nになる方が生まれた年です")
                     : String(localized: "今年の誕生日で満\(age)歳になる方が生まれた年です")
-            } else if age == 0 {
-                return String(localized: "この年に生まれた方がいます")
             } else {
                 return String(localized: "\(-age)年後に生まれる方がいます")
             }
@@ -542,26 +554,34 @@ struct YearDetailView: View {
                 }
             }
 
-            // TextEditor は空でも決め打ちの高さを取るため、1行から伸びる
-            // TextField を使う。100字なので数行で収まる
-            TextField("", text: $memoText, axis: .vertical)
-                .accessibilityLabel("この年、どんなことがありましたか？")
-                .lineLimit(1...)
-                // 入力文字の大きさを保ち、空欄の案内だけを幅に合わせて縮める
-                .background(alignment: .leading) {
-                    if memoText.isEmpty {
-                        Text("この年、どんなことがありましたか？")
-                            .foregroundStyle(Color(uiColor: .placeholderText))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
+            // 入力欄は常に同じ幅で保ち、改行や折り返しに応じて高さだけを変える
+            Text(memoText + "\u{200B}")
+                .font(.body)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .hidden()
+                .overlay(alignment: .topLeading) {
+                    // 案内文は入力欄と独立させ、入力開始時もフォーカスを維持する
+                    Text("この年、どんなことがありましたか？")
+                        .foregroundStyle(Color(uiColor: .placeholderText))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 8)
+                        .opacity(memoText.isEmpty ? 1 : 0)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    TextEditor(text: $memoText)
+                        .font(.body)
+                        .scrollContentBackground(.hidden)
+                        .focused($isMemoFocused)
+                        .disabled(memoStore.isProtectingUnreadableFile)
+                        .accessibilityLabel("この年、どんなことがありましたか？")
+                        .accessibilityIdentifier("detail.memo")
                 }
-                // メモを読めずに保護しているあいだは入力させない（理由は下に出る）
-                .disabled(memoStore.isProtectingUnreadableFile)
-                .focused($isMemoFocused)
-                .padding(8)
+                .padding(.horizontal, 3)
                 .background(Color.nenrinPage, in: RoundedRectangle(cornerRadius: 10))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10)

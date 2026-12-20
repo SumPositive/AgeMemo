@@ -108,7 +108,8 @@ struct YearCalendarView: View {
                 .font(.headline)
                 .foregroundStyle(Color.nenrinInk)
                 .accessibilityAddTraits(.isHeader)
-            BeginnerHelpBanner(calendarHelp)
+            // ヘルプを開いても対象が分かるように見出しを引き継ぐ
+            BeginnerHelpBanner(calendarHelp, title: Text("カレンダー"))
             Spacer(minLength: 0)
             Menu {
                 Toggle("六曜", isOn: $settings.showsRokuyo)
@@ -123,7 +124,7 @@ struct YearCalendarView: View {
         }
     }
 
-    private var calendarHelp: LocalizedStringKey {
+    private var calendarHelp: LocalizedStringResource {
         """
         「表示」で六曜と月の満ち欠けを個別に選べます。選んだ内容は次に開く年にも引き継がれます。
 

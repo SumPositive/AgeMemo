@@ -16,7 +16,12 @@ struct PersonSheet: View {
     // 日付を全行で共有し、日付が変わったら残り日数も更新する
     @State private var today = CalendarDay.today()
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    // 表示中の年表を優先し、未選択なら人物から開く
+    @State private var chosenKind: PersonKind?
+
+    private var activeKind: PersonKind {
+        chosenKind ?? personStore.people.first { $0.id == selectedID }?.kind ?? .birthday
+    }
 
     // 比較表は主画面の和暦データを共有し、一覧の選択状態を変えない
     @State private var showsComparison = false
@@ -25,9 +30,9 @@ struct PersonSheet: View {
     let select: (Person) -> Void
 
     /// Listは常に画面いっぱいに広がるため、行数から必要最小限の高さを見積もる
-    @ScaledMetric(relativeTo: .body) private var estimatedRowHeight: CGFloat = 86
+    @ScaledMetric(relativeTo: .body) private var estimatedRowHeight: CGFloat = 98
     @ScaledMetric(relativeTo: .body) private var estimatedChromeHeight: CGFloat = 140
-    @ScaledMetric(relativeTo: .caption) private var sectionHeight: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var tabHeight: CGFloat = 48
 
     /// 登録が増えても伸ばし続けず、この高さで止めてスクロールさせる
     @ScaledMetric(relativeTo: .body) private var maximumFittedHeight: CGFloat = 620
@@ -42,14 +47,15 @@ struct PersonSheet: View {
     }
 
     private var fittedHeight: CGFloat {
-        let rowCount = max(personStore.people.count, 1)
-        // 空の種類には見出しを出さない
-        let groupCount = Set(personStore.people.map(\.kind)).count
-        let natural = estimatedChromeHeight + sectionHeight * CGFloat(groupCount) + estimatedRowHeight * CGFloat(rowCount)
-        return min(natural + 68, maximumFittedHeight)
+        // タブを切り替えてもシートが跳ねないよう、多い側の件数で高さを決める
+        let people = personStore.people.filter { $0.kind == .birthday }.count
+        let anniversaries = personStore.people.count - people
+        let content = max(CGFloat(max(people, 1)) * estimatedRowHeight + 68,
+                          CGFloat(anniversaries) * estimatedRowHeight)
+        return min(estimatedChromeHeight + tabHeight + content, maximumFittedHeight)
     }
 
-    private var personSheetHelp: LocalizedStringKey {
+    private var personSheetHelp: LocalizedStringResource {
         """
         家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると、その方の生年月日を基準に各年に何歳になるかを確認できます。
 
@@ -62,10 +68,10 @@ struct PersonSheet: View {
         今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。
 
         【追加】
-        右上の＋を押し、「誕生日」か「記念日」を選んでから、名前（記念日は名称）と日付を入力して保存します。
+        「人物」か「記念日」を選んで右上の＋を押し、名前（記念日は名称）と日付を入力して保存します。
 
         【変更】
-        行の右端にある変更ボタンを押すと、内容を編集できます。行を左へスワイプして「変更」を選ぶこともできます。
+        名前の右にある変更ボタンから、内容や種類を変更できます。行を左へスワイプして「変更」を選ぶこともできます。
 
         【削除】
         行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。
@@ -84,9 +90,12 @@ struct PersonSheet: View {
 
     var body: some View {
         NavigationStack {
+            // 表示対象はタブごとに一度だけ抽出する
+            let kind = activeKind
+            let visiblePeople = personStore.people.filter { $0.kind == kind }
             List {
                 // 人数が足りない場合も登録方法をその場で案内する
-                if !personStore.isProtectingUnreadableFile {
+                if activeKind == .birthday && !personStore.isProtectingUnreadableFile {
                     Section {
                         if 2 <= comparisonMembers.count {
                             Button {
@@ -105,16 +114,21 @@ struct PersonSheet: View {
                         }
                     }
                 }
-                if personStore.people.isEmpty && !personStore.isProtectingUnreadableFile {
-                    // 読み込み失敗時に新規登録を案内しない
+                // 空のタブだけ追加方法を案内し、読み込み失敗時はエラーを優先する
+                if !visiblePeople.isEmpty {
+                    rosterSection(visiblePeople, kind: kind)
+                } else if !personStore.isProtectingUnreadableFile {
                     Section {
-                        Text("名簿が空です。右上の＋から追加してください。")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        Group {
+                            if activeKind == .birthday {
+                                Text("人物が未登録です。右上の＋から追加してください。")
+                            } else {
+                                Text("記念日が未登録です。右上の＋から追加してください。")
+                            }
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     }
-                } else {
-                    rosterSection(.birthday, title: "人物")
-                    rosterSection(.anniversary, title: "記念日")
                 }
 
                 if let error = personStore.lastError {
@@ -133,6 +147,17 @@ struct PersonSheet: View {
                     }
                 }
             }
+            // スクロール中も種類の切り替えを上部に固定する
+            .id(activeKind)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                PersonKindTabs(selection: Binding(
+                    get: { activeKind },
+                    set: { chosenKind = $0 }
+                ), people: personStore.people)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+                .background(WashiBackground(colorScheme: colorScheme))
+            }
             .navigationTitle("名簿")
             .washiSheet()
             .navigationBarTitleDisplayMode(.inline)
@@ -141,12 +166,13 @@ struct PersonSheet: View {
                     // 説明はタイトルの右に添える
                     HStack(alignment: .center, spacing: 4) {
                         NenrinHeading(title: Text("名簿"))
-                        BeginnerHelpBanner(personSheetHelp)
+                        // ヘルプを開いても対象が分かるように見出しを引き継ぐ
+                        BeginnerHelpBanner(personSheetHelp, title: Text("名簿"))
                     }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        editorTarget = .add
+                        editorTarget = .add(activeKind)
                     } label: {
                         Label("追加", systemImage: "plus")
                     }
@@ -163,7 +189,8 @@ struct PersonSheet: View {
                     .appAppearance(colorScheme: sheetColorScheme)
             }
             .sheet(item: $editorTarget) { target in
-                PersonEditorSheet(target: target)
+                // 保存に成功したときだけ、保存先のタブへ移る
+                PersonEditorSheet(target: target) { chosenKind = $0 }
                     .appAppearance(colorScheme: sheetColorScheme)
             }
             .alert("削除しますか？", isPresented: deletionBinding, presenting: pendingDeletion) { person in
@@ -192,6 +219,10 @@ struct PersonSheet: View {
         // 行数に応じた高さから始め、ハンドルで最大化もできるようにする
         .presentationDetents([.height(fittedHeight), .large])
         .presentationDragIndicator(.visible)
+        .onAppear {
+            // 選択中の項目を削除しても、開いているタブは維持する
+            if chosenKind == nil { chosenKind = activeKind }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             today = .today()
         }
@@ -208,42 +239,30 @@ struct PersonSheet: View {
     }
 
     /// 表示を種類別に分けても、保存済みの順序はグループ内で引き継ぐ
-    @ViewBuilder
-    private func rosterSection(_ kind: PersonKind, title: LocalizedStringKey) -> some View {
-        let people = personStore.people.filter { $0.kind == kind }
-        if !people.isEmpty {
-            Section {
-                ForEach(people) { person in
-                    row(for: person)
-                        // 選択中の行だけ紙に薄く藍を重ねる
-                        .listRowBackground(
-                            Color.nenrinPage.overlay(selectedID == person.id ? Color.accentColor.opacity(0.09) : Color.clear)
-                        )
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
-                                pendingDeletion = person
-                            } label: {
-                                Label("削除", systemImage: "trash")
-                            }
-                            Button {
-                                editorTarget = .edit(person)
-                            } label: {
-                                Label("変更", systemImage: "pencil")
-                            }
-                            .tint(Color.nenrinIndigo)
+    private func rosterSection(_ people: [Person], kind: PersonKind) -> some View {
+        Section {
+            ForEach(people) { person in
+                row(for: person)
+                    // 選択中の行だけ紙に薄く藍を重ねる
+                    .listRowBackground(
+                        Color.nenrinPage.overlay(selectedID == person.id ? Color.accentColor.opacity(0.09) : Color.clear)
+                    )
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            pendingDeletion = person
+                        } label: {
+                            Label("削除", systemImage: "trash")
                         }
-                }
-                .onMove { source, destination in
-                    personStore.move(from: source, to: destination, within: kind)
-                }
-            } header: {
-                HStack {
-                    Text(title)
-                    Text(verbatim: String(people.count)).monospacedDigit()
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.accentColor)
-                .textCase(nil)
+                        Button {
+                            editorTarget = .edit(person)
+                        } label: {
+                            Label("変更", systemImage: "pencil")
+                        }
+                        .tint(Color.nenrinIndigo)
+                    }
+            }
+            .onMove { source, destination in
+                personStore.move(from: source, to: destination, within: kind)
             }
         }
     }
@@ -308,49 +327,33 @@ struct PersonSheet: View {
         }
     }
 
-    /// 頭文字と暦の印を使い分け、選択中はチェックマークを優先する
-    private func icon(for person: Person) -> some View {
-        let tint = person.kind == .birthday ? Color.accentColor : Color.nenrinGold
-        return ZStack {
-            Circle().fill(tint.opacity(0.12))
-            if selectedID == person.id {
-                Image(systemName: "checkmark")
-            } else if person.kind == .anniversary {
-                Image(systemName: "calendar")
-            } else {
-                Text(verbatim: String(person.name.prefix(1)))
-            }
-        }
-        .font(.system(size: 16, weight: .semibold))
-        .foregroundStyle(tint)
-        .frame(width: 34, height: 34)
-        .accessibilityHidden(true)
-    }
-
     private func row(for person: Person) -> some View {
         let date = person.birthDate
-        return HStack(spacing: 4) {
-            // 年表の選択と編集は独立したボタンにして、タップ領域を重ねない
+        return ZStack(alignment: .topTrailing) {
+            // 名前の行だけ編集ボタンの幅を空け、日付と残り日数には全幅を使う
             Button {
                 select(person)
                 dismiss()
             } label: {
-                HStack(spacing: 10) {
-                    if !dynamicTypeSize.isAccessibilitySize || selectedID == person.id {
-                        icon(for: person)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 4) {
                         nameAndAge(for: person)
-                        Text("\(String(date.year))年\(String(date.month))月\(String(date.day))日")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        reminder(for: person)
-                            .font(.caption.monospacedDigit())
+                        if selectedID == person.id {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(Color.accentColor)
+                                .accessibilityHidden(true)
+                        }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.trailing, 48)
+                    Text("\(String(date.year))年\(String(date.month))月\(String(date.day))日")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    reminder(for: person)
+                        .font(.caption.monospacedDigit())
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.vertical, 4)
+                .padding(.bottom, 4)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -369,13 +372,35 @@ struct PersonSheet: View {
     }
 }
 
+/// 名簿と入力画面で同じ種類を同じ位置に置き、名簿だけ件数を添える
+private struct PersonKindTabs: View {
+    @Binding var selection: PersonKind
+    var people: [Person]? = nil
+
+    var body: some View {
+        Picker("種類", selection: $selection) {
+            if let people {
+                let count = people.filter { $0.kind == .birthday }.count
+                Text("人物（\(String(count))）").tag(PersonKind.birthday)
+                Text("記念日（\(String(people.count - count))）").tag(PersonKind.anniversary)
+            } else {
+                ForEach(PersonKind.allCases) { kind in
+                    Text(kind.title).tag(kind)
+                }
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+}
+
 enum PersonEditorTarget: Identifiable {
-    case add
+    // 追加時は選択中のタブを初期値にする
+    case add(PersonKind)
     case edit(Person)
 
     var id: String {
         switch self {
-        case .add: "add"
+        case .add(let kind): "add-\(kind.rawValue)"
         case .edit(let person): person.id.uuidString
         }
     }
@@ -387,20 +412,23 @@ private struct PersonEditorSheet: View {
     @State private var name: String
     @State private var gender: Gender
     @State private var kind: PersonKind
-    /// 開いているプルダウン。同時に開くのは1つだけにする
-    @State private var expandedDropdown: PersonEditorDropdownKind?
+    // 性別の候補を開いている間は名前のキーボードを閉じる
+    @State private var showsGenderOptions = false
     /// 追加のときは名前が未入力なので、開いた直後に入力を始められるようにする
     @FocusState private var isNameFocused: Bool
 
     let target: PersonEditorTarget
 
-    init(target: PersonEditorTarget) {
+    let didSave: (PersonKind) -> Void
+
+    init(target: PersonEditorTarget, didSave: @escaping (PersonKind) -> Void) {
+        self.didSave = didSave
         self.target = target
         switch target {
-        case .add:
+        case .add(let kind):
             _name = State(initialValue: "")
             _gender = State(initialValue: .unspecified)
-            _kind = State(initialValue: .birthday)
+            _kind = State(initialValue: kind)
         case .edit(let person):
             _name = State(initialValue: person.name)
             _gender = State(initialValue: person.gender)
@@ -408,18 +436,19 @@ private struct PersonEditorSheet: View {
         }
     }
 
-    private var personKindHelp: LocalizedStringKey {
+    private var personKindHelp: LocalizedStringResource {
         """
-        「誕生日」は人の生年月日を登録し、一覧にその方の年齢を表示します。
+        「人物」では生年月日を登録し、年表に各年の年齢を表示します。
 
         「記念日」は結婚記念日など、年ごとに区切りを数えたい日を登録します。一覧には年齢の代わりに、その年で何回目（何周年）にあたるかを表示します。月日は経過に関係なく、その年のうちは同じ周年数のままです。
         """
     }
 
-    private var personGenderHelp: LocalizedStringKey {
+    private var personGenderHelp: LocalizedStringResource {
         """
         厄年を表示するために使います。「未指定」を選ぶと、この方の厄年は表示されません。
 
+        【厄年の数え方】
         厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。
 
         男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。
@@ -428,29 +457,16 @@ private struct PersonEditorSheet: View {
         """
     }
 
-    private func dropdownBinding(_ kind: PersonEditorDropdownKind) -> Binding<Bool> {
-        Binding(
-            get: { expandedDropdown == kind },
-            set: { isExpanded in
-                if isExpanded {
-                    // 候補を選ぶあいだはキーボードを閉じておく
-                    isNameFocused = false
-                    expandedDropdown = kind
-                } else if expandedDropdown == kind {
-                    expandedDropdown = nil
-                }
-            }
-        )
-    }
-
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var title: String {
         switch target {
-        case .add: "名簿に追加"
-        case .edit: "名簿を変更"
+        case .add:
+            kind == .birthday ? String(localized: "人物を追加") : String(localized: "記念日を追加")
+        case .edit:
+            kind == .birthday ? String(localized: "人物を変更") : String(localized: "記念日を変更")
         }
     }
 
@@ -469,12 +485,17 @@ private struct PersonEditorSheet: View {
             isBirthDate: kind == .birthday,
             onContentInteraction: { isNameFocused = false }
         ) { birthDate in
+            // 種類の切り替えだけでは入力を破棄せず、記念日の保存時に性別を除く
+            let savedGender: Gender = kind.showsGenderPicker ? gender : .unspecified
+            let saved: Bool
             switch target {
             case .add:
-                return personStore.add(name: trimmedName, birthDate: birthDate, gender: gender, kind: kind)
+                saved = personStore.add(name: trimmedName, birthDate: birthDate, gender: savedGender, kind: kind)
             case .edit(let person):
-                return personStore.update(id: person.id, name: trimmedName, birthDate: birthDate, gender: gender, kind: kind)
+                saved = personStore.update(id: person.id, name: trimmedName, birthDate: birthDate, gender: savedGender, kind: kind)
             }
+            if saved { didSave(kind) }
+            return saved
         } header: {
             VStack(alignment: .leading, spacing: 8) {
                 if let error = personStore.lastError {
@@ -484,26 +505,13 @@ private struct PersonEditorSheet: View {
                         .foregroundStyle(.red)
                 }
 
-                // 種別で名前欄・性別欄・日付の単位が変わるため、名前より上に置く
-                AZAdaptiveControlRow {
-                    HStack(alignment: .center, spacing: 4) {
-                        Text("種類")
-                        BeginnerHelpBanner(personKindHelp)
-                    }
-                } control: {
-                    // 幅は設定画面のプルダウンとそろえる
-                    AZDropdownPicker(
-                        options: PersonKind.allCases,
-                        selection: $kind,
-                        isExpanded: dropdownBinding(.kind),
-                        minWidth: 130
-                    ) { option in
-                        Text(option.title)
-                    }
+                // 選択した種類に合わせて名前・性別・日付の入力欄を切り替える
+                HStack(spacing: 4) {
+                    PersonKindTabs(selection: $kind)
+                    BeginnerHelpBanner(personKindHelp, title: Text("種類"))
                 }
-                // 記念日には厄年の概念が無いため、種類を切り替えたら未指定へ戻す
-                .onChange(of: kind) { _, newValue in
-                    if !newValue.showsGenderPicker { gender = .unspecified }
+                .onChange(of: kind) { _, _ in
+                    showsGenderOptions = false
                 }
 
                 TextField(kind.nameFieldLabel, text: $name)
@@ -520,7 +528,7 @@ private struct PersonEditorSheet: View {
                         isNameFocused = true
                     }
                     .onChange(of: name) { _, newValue in
-                        if newValue.count > AppConfig.maximumPersonNameLength {
+                        if AppConfig.maximumPersonNameLength < newValue.count {
                             name = String(newValue.prefix(AppConfig.maximumPersonNameLength))
                         }
                     }
@@ -530,25 +538,23 @@ private struct PersonEditorSheet: View {
                     AZAdaptiveControlRow {
                         HStack(alignment: .center, spacing: 4) {
                             Text("性別")
-                            BeginnerHelpBanner(personGenderHelp)
+                            BeginnerHelpBanner(personGenderHelp, title: Text("性別"))
                         }
                     } control: {
                         AZDropdownPicker(
                             options: Gender.allCases,
                             selection: $gender,
-                            isExpanded: dropdownBinding(.gender),
+                            isExpanded: $showsGenderOptions,
                             minWidth: 130
                         ) { option in
                             Text(option.title)
+                        }
+                        .onChange(of: showsGenderOptions) { _, expanded in
+                            if expanded { isNameFocused = false }
                         }
                     }
                 }
             }
         }
     }
-}
-
-private enum PersonEditorDropdownKind {
-    case kind
-    case gender
 }

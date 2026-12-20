@@ -14,13 +14,36 @@ struct BackupSection: View {
     @State private var lastError: BackupError?
     @State private var completionMessage: LocalizedStringKey?
 
+    /// 操作名の下に説明を添え、矢印の向きでバックアップと読み込みを区別する
+    private func backupAction(_ title: LocalizedStringKey, icon: String, note: LocalizedStringKey,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 36, height: 36)
+                    .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.body.weight(.semibold)).foregroundStyle(Color.nenrinInk)
+                    Text(note).font(.footnote).foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         Section {
-            Button("ファイルへ書き出す") {
-                export()
-            }
-
-            Button("ファイルから読み込む") {
+            backupAction("バックアップする", icon: "square.and.arrow.up",
+                         note: "すべてのメモと名簿を1つのファイルに保存します", action: export)
+            backupAction("バックアップを読み込む", icon: "square.and.arrow.down",
+                         note: "現在のメモと名簿はすべて置き換わります") {
                 isImporting = true
             }
 
@@ -38,8 +61,15 @@ struct BackupSection: View {
         } header: {
             // 説明は他の設定項目と同じく見出しの右に添える
             HStack(alignment: .center, spacing: 4) {
-                Text("メモと名簿の保存")
-                BeginnerHelpBanner("メモと名簿をまとめて1つのファイルへ書き出します。「ファイル」アプリやiCloud Driveへ保存しておくと、機種変更のときに新しい端末で読み込んで元へ戻せます。読み込むと、いま入っているメモと名簿はすべて置き換わります。")
+                Text("バックアップ")
+                // ヘルプを開いても対象が分かるように見出しを引き継ぐ
+                BeginnerHelpBanner("""
+                    【バックアップする】
+                    メモと名簿を1つのファイルにまとめます。「ファイル」アプリで端末内やiCloud Driveなどの保存先を選びます。
+
+                    【読み込む】
+                    機種変更のときは、新しい端末で保存済みのファイルを選びます。件数を確認して「読み込む」を押すと、現在のメモと名簿はすべて置き換わります。今のデータも残したい場合は、読み込む前に別のファイルに書き出してください。
+                    """, title: Text("バックアップ"))
             }
         }
         .fileExporter(
@@ -51,7 +81,7 @@ struct BackupSection: View {
             switch result {
             case .success:
                 lastError = nil
-                completionMessage = "書き出しました"
+                completionMessage = "バックアップを保存しました"
             case .failure(let error):
                 // 利用者のキャンセルだけを通知対象から外す
                 if !BackupFileOperation.isCancellation(error) {
@@ -66,7 +96,7 @@ struct BackupSection: View {
         ) { result in
             handleImportResult(result)
         }
-        .alert("読み込みますか？", isPresented: importConfirmationBinding, presenting: pendingImport) { document in
+        .alert("このバックアップを読み込みますか？", isPresented: importConfirmationBinding, presenting: pendingImport) { document in
             Button("読み込む", role: .destructive) {
                 apply(document)
             }
