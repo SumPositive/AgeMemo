@@ -314,7 +314,6 @@ final class AppSettings {
         static let lastJumpInput = "lastJumpInput"
         static let jumpSelectionUseCounts = "jumpSelectionUseCounts"
         static let comparisonSelection = "comparison.selectedIDs"
-        static let legacyComparisonExclusions = "comparison.excludedIDs"
         static let showsMemo = "showsMemo"
         static let showsRokuyo = "showsRokuyo"
         static let showsMoonPhase = "showsMoonPhase"
@@ -334,13 +333,8 @@ final class AppSettings {
     /// テストでは専用のUserDefaultsを渡し、実データと分離する
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        // 全員のチェックを外した場合は空の選択を維持し、旧設定の自分のオフも引き継ぐ
-        if let saved = defaults.stringArray(forKey: Key.comparisonSelection) {
-            comparisonSelection = Set(saved)
-        } else {
-            let excluded = defaults.stringArray(forKey: Key.legacyComparisonExclusions) ?? []
-            comparisonSelection = excluded.contains("myself") ? [] : ["myself"]
-        }
+        // 全員のチェックを外した場合は空の選択を維持し、未設定なら自分だけを選ぶ
+        comparisonSelection = defaults.stringArray(forKey: Key.comparisonSelection).map { Set($0) } ?? ["myself"]
         let initialFontScale = AppFontScale(rawValue: defaults.integer(forKey: Key.fontScale)) ?? .system
         fontScale = initialFontScale
         keepsFontScaleChoices = initialFontScale != .system

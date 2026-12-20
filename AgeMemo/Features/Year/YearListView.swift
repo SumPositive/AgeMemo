@@ -312,7 +312,7 @@ struct YearListView: View {
     var body: some View {
         VStack(spacing: 0) {
             // ステータスバー直下に固定し、タイトルや一覧の切り替えから独立させる
-            if plans.showsAds && !isLandscape {
+            if plans.reservesAdSpace && !isLandscape {
                 HeaderBannerView()
             }
             listNavigation

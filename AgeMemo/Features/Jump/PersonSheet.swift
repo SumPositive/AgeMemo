@@ -67,7 +67,7 @@ struct PersonSheet: View {
         結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。
 
         【選ぶ】
-        名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。
+        名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。チェックの付いた方をもう一度タップすると、年表の今年へ戻ります。
 
         【比較一覧】
         変更ボタンの下の丸を押して、比較する人にチェックを付けます。パネル右側の「自分」も選べます。2人以上を選んだら、左側の「比較一覧」を押してください。
@@ -153,7 +153,8 @@ struct PersonSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, showsComparisonControls ? 2 : 8)
-                .background(WashiBackground(colorScheme: colorScheme))
+                // シートの地と同じ無地にする
+                .background(WashiBackground.paperColor(colorScheme))
             }
             .navigationTitle("名簿")
             .washiSheet()
@@ -170,7 +171,7 @@ struct PersonSheet: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         // 上限に達したときは名簿から直接プランを確認できる
-                        if plans.plan.allowsAdding(count: personStore.people.count) {
+                        if plans.allowsAdding(count: personStore.people.count) {
                             editorTarget = .add(activeKind)
                         } else {
                             showsPlans = true
@@ -188,7 +189,7 @@ struct PersonSheet: View {
             }
             // 上限を引き上げたら、もう一度＋を押さずに追加できるようにする
             .sheet(isPresented: $showsPlans, onDismiss: {
-                if !personStore.isProtectingUnreadableFile, plans.plan.allowsAdding(count: personStore.people.count) {
+                if !personStore.isProtectingUnreadableFile, plans.allowsAdding(count: personStore.people.count) {
                     editorTarget = .add(activeKind)
                 }
             }) {
@@ -613,7 +614,8 @@ private struct PersonEditorSheet: View {
             switch target {
             case .add:
                 // 別ウインドウでの追加や購入状態の変更も保存時に再確認する
-                guard plans.plan.allowsAdding(count: personStore.people.count) else { return false }
+                // 確認中はまだ上限が決まらないため、終わるまで保存を待ってもらう
+                guard !plans.isChecking, plans.plan.allowsAdding(count: personStore.people.count) else { return false }
                 saved = personStore.add(name: trimmedName, birthDate: birthDate, gender: savedGender, kind: kind)
             case .edit(let person):
                 saved = personStore.update(id: person.id, name: trimmedName, birthDate: birthDate, gender: savedGender, kind: kind)
@@ -629,7 +631,11 @@ private struct PersonEditorSheet: View {
                         .foregroundStyle(.red)
                 }
 
-                if case .add = target, !plans.plan.allowsAdding(count: personStore.people.count) {
+                if case .add = target, plans.isChecking {
+                    Text("購入状態を確認しています。少し待ってから保存してください")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else if case .add = target, !plans.plan.allowsAdding(count: personStore.people.count) {
                     Text("名簿の上限に達しました。設定の「利用プラン」をご確認ください。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

@@ -53,8 +53,15 @@ final class UsagePlanStore {
 
     var plan: UsagePlan { entitlement == .plus ? .plus : freePlan }
     var showsAds: Bool { entitlement == .none && plan == .advertising }
+    /// 広告付きを選んでいる人は、購入状態の確認中から帯の枠を取っておく。
+    /// 確認が終わってから枠を差し込むと、起動直後に一覧が下へずれる
+    var reservesAdSpace: Bool { plan == .advertising && (entitlement == .none || entitlement == .checking) }
     var isChecking: Bool { entitlement == .checking }
     var needsVerification: Bool { entitlement == .unverified }
+
+    /// 名簿の＋で入力画面を開けるか。確認中は判定を保留し、
+    /// プレミアムの人を無料プランの上限で止めない（保存時に改めて確かめる）
+    func allowsAdding(count: Int) -> Bool { isChecking || plan.allowsAdding(count: count) }
 
     // 既存データの読み込みや復元には制限をかけず、明示的な変更時だけ確認する
     func choose(_ option: UsagePlan, rosterCount: Int) {

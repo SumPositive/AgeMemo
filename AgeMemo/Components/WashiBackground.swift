@@ -25,13 +25,38 @@ struct WashiBackground: View {
     /// 繊維を描けない場所（ナビゲーションバーの地など）で
     /// 紙と同じ色を使うための地色
     static func paperColor(_ colorScheme: ColorScheme, recess: Double = 0) -> Color {
+        let (r, g, b) = paperComponents(colorScheme, recess: recess)
+        return Color(red: r, green: g, blue: b)
+    }
+
+    private static func paperComponents(_ colorScheme: ColorScheme, recess: Double) -> (Double, Double, Double) {
         let (r, g, b) = colorScheme == .dark
             ? (0.16, 0.15, 0.13)
             : (0.98, 0.96, 0.92)
         // 沈める量。ダークは元が暗いので浅く、ライトは影として分かる程度に落とす
         let amount = recess * (colorScheme == .dark ? 0.35 : 0.055)
-        return Color(red: r * (1 - amount), green: g * (1 - amount), blue: b * (1 - amount))
+        return (r * (1 - amount), g * (1 - amount), b * (1 - amount))
     }
+
+    /// シート上端の境目を示すグラデーション。背後の一覧と地続きに見えないよう、
+    /// 線は引かず、上端に藍を差して下へ透明まで薄める
+    /// （Sokone のシートと同じ考え方。ダークは明るい藍、ライトは濃い藍を重ねる）。
+    ///
+    /// ナビゲーションバーと、その直下の見出し（名簿の切り替えタブや比較一覧の名前の行）に
+    /// またがって1本でつながるよう、地の上に半透明で重ねる
+    static func sheetTopGradient(_ colorScheme: ColorScheme) -> LinearGradient {
+        // アクセントカラー（藍）と同じ値
+        let edge = colorScheme == .dark
+            ? Color(red: 0.553, green: 0.765, blue: 0.898)
+            : Color(red: 0.125, green: 0.333, blue: 0.475)
+        let strength: (top: Double, middle: Double) = colorScheme == .dark ? (0.42, 0.14) : (0.16, 0.05)
+        return LinearGradient(colors: [edge.opacity(strength.top), edge.opacity(strength.middle), .clear],
+                              startPoint: .top, endPoint: .bottom)
+    }
+
+    /// 境目のグラデーションの高さ。シートの上端から測る。
+    /// ナビゲーションバー（約56pt）を越えて見出しの途中で消えるようにする
+    static let sheetTopGradientHeight: CGFloat = 96
 
     /// 繊維の色。地より少しだけ濃くして、透かしたときの繊維に見せる
     private var fiberColor: Color {
@@ -150,7 +175,10 @@ struct NenrinHeading: View {
     }
 }
 
-/// シートの上端と本文の間で和紙の地色をそろえる
+/// シートの上端と本文の間で地色をそろえる。
+/// シートには繊維を描かず、和紙の地色だけの無地にする。背後の一覧（繊維のない紙の色）とは
+/// 一段違う色になり（ライトは沈み、ダークは明るい）、上端の藍のグラデーションと合わせて境目が分かる。
+/// 文字や入力欄の後ろで模様が目立たず、大きいシートで繊維を描き直す負担もなくなる
 private struct WashiSheet: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -158,16 +186,26 @@ private struct WashiSheet: ViewModifier {
         content
             .scrollContentBackground(.hidden)
             .background {
-                WashiBackground(colorScheme: colorScheme)
+                WashiBackground.paperColor(colorScheme)
                     .ignoresSafeArea()
             }
-            .toolbarBackground(WashiBackground.paperColor(colorScheme), for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            // 上端だけ藍を差し、背後の一覧との境目を示す。
+            // 本文の上に重ねるので、バー直下に固定した見出しが自前の地を持っていても
+            // グラデーションが途切れない。ナビゲーションバーの地は既定（スクロール前は透明）に任せ、
+            // バーの部分と本文の部分で継ぎ目を作らない
+            .overlay(alignment: .top) {
+                WashiBackground.sheetTopGradient(colorScheme)
+                    .frame(height: WashiBackground.sheetTopGradientHeight)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .ignoresSafeArea(edges: .top)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
     }
 }
 
 extension View {
-    /// スクロールの外側に紙を固定し、文字や入力欄だけを動かす
+    /// シートの地を無地の紙の色にし、上端に境目のグラデーションを付ける
     func washiSheet() -> some View {
         modifier(WashiSheet())
     }

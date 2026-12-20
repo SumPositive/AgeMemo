@@ -3,6 +3,7 @@
 import CryptoKit
 import Foundation
 import Observation
+import UIKit
 
 @MainActor
 @Observable
@@ -23,8 +24,18 @@ final class AutomaticBackup {
         self.defaults = defaults
         enabled = defaults.bool(forKey: "cloudBackup.enabled")
         lastSaved = defaults.object(forKey: "cloudBackup.date") as? Date
-        owner = defaults.string(forKey: "cloudBackup.owner").flatMap(UUID.init(uuidString:)) ?? UUID()
-        defaults.set(owner.uuidString, forKey: "cloudBackup.owner")
+        owner = Self.deviceOwner(defaults: defaults)
+    }
+
+    /// 世代を整理する範囲を端末ごとに分けるための識別子。
+    /// UserDefaults は端末の復元や移行で新しい端末へ引き継がれ、2台が同じ持ち主として
+    /// 互いの世代を消し合うため、端末ごとに変わる identifierForVendor を使う。
+    /// 取得できないとき（端末の再起動直後など）だけ、保存しておいた値で代用する
+    private static func deviceOwner(defaults: UserDefaults) -> UUID {
+        if let vendor = UIDevice.current.identifierForVendor { return vendor }
+        let stored = defaults.string(forKey: "cloudBackup.owner").flatMap(UUID.init(uuidString:)) ?? UUID()
+        defaults.set(stored.uuidString, forKey: "cloudBackup.owner")
+        return stored
     }
 
     // 起動時と利用中に確認し、保存できなかった場合も再試行する
@@ -54,8 +65,16 @@ final class AutomaticBackup {
         defer { isSaving = false }
         let previous = defaults.data(forKey: "cloudBackup.digest")
         let source = owner
+        // 要約はこの端末の識別子で保存したときのものだけを信用する。
+        // 端末の移行で引き継いだ要約や、識別子を替える前の要約では、
+        // この端末の世代がまだ無くても書き込みを省いてしまう
+        let skipsUnchanged = defaults.string(forKey: "cloudBackup.digestOwner") == source.uuidString
         do {
-            let digest = try await Task.detached(priority: .utility) {
+            let digest = try await Task.detached(priority: .utility) { () throws -> Data? in
+                // 内容が前回の保存と同じなら、iCloud のフォルダには触れずに終える。
+                // 最後の保存から24時間を過ぎると5分ごとに呼ばれるため、
+                // 変更のない間はコンテナの解決やフォルダの一覧取得を繰り返さない
+                if skipsUnchanged, try AutomaticBackupFiles.digest(of: document) == previous { return nil }
                 try BackupValidator.validate(document)
                 guard let folder = FileManager.default.url(forUbiquityContainerIdentifier: "iCloud.com.azukid.agememo")?
                     .appendingPathComponent("Documents", isDirectory: true) else {
@@ -68,6 +87,10 @@ final class AutomaticBackup {
                 lastSaved = now
                 defaults.set(now, forKey: "cloudBackup.date")
                 defaults.set(digest, forKey: "cloudBackup.digest")
+                defaults.set(source.uuidString, forKey: "cloudBackup.digestOwner")
+            } else if previous != nil {
+                // この端末の世代に前回と同じ内容があると確かめられた
+                defaults.set(source.uuidString, forKey: "cloudBackup.digestOwner")
             }
             failed = false
         } catch {
@@ -80,13 +103,18 @@ enum AutomaticBackupFiles {
     static let directoryName = "Nenrin_Automatic_Backups"
 
     // 書き出し日時を除いて比較し、変更のない日は同じ世代を使う
+    /// 書き出し日時を除いた内容の要約。内容が同じかどうかの比較に使う
+    static func digest(of backup: BackupDocument) throws -> Data {
+        let content = BackupDocument(memos: backup.memos, people: backup.people, exportedAt: .distantPast)
+        return Data(SHA256.hash(data: try BackupCoder.encode(content)))
+    }
+
     static func save(_ backup: BackupDocument, in folder: URL, owner: UUID,
                      previousDigest: Data?) throws -> Data? {
-        let content = BackupDocument(memos: backup.memos, people: backup.people, exportedAt: .distantPast)
-        let digest = Data(SHA256.hash(data: try BackupCoder.encode(content)))
+        let digest = try Self.digest(of: backup)
         var coordinationError: NSError?
         var fileError: Error?
-        var wroteBackup = false
+        var written: URL?
         let manager = FileManager.default
         NSFileCoordinator().coordinate(writingItemAt: folder, options: [], error: &coordinationError) { base in
             do {
@@ -101,17 +129,17 @@ enum AutomaticBackupFiles {
                     let filename = backupName(date: backup.exportedAt, owner: owner)
                     let url = directory.appendingPathComponent(filename)
                     try BackupCoder.encode(backup).write(to: url, options: .atomic)
-                    wroteBackup = true
+                    written = url
                 }
                 // 書き出しが失敗した場合は、既存の世代をそのまま残す
-                try? prune(in: directory, owner: owner, keeping: 5, manager: manager)
+                try? prune(in: directory, owner: owner, keeping: 5, justWritten: written, manager: manager)
             } catch {
                 fileError = error
             }
         }
         if let coordinationError { throw coordinationError }
         if let fileError { throw fileError }
-        return wroteBackup ? digest : nil
+        return written != nil ? digest : nil
     }
 
     private static func nameParts(of url: URL) -> (date: String, owner: UUID)? {
@@ -150,11 +178,14 @@ enum AutomaticBackupFiles {
         }.sorted { $1.lastPathComponent < $0.lastPathComponent }
     }
 
-    private static func prune(in folder: URL, owner: UUID, keeping count: Int, manager: FileManager) throws {
+    private static func prune(in folder: URL, owner: UUID, keeping count: Int, justWritten: URL?,
+                              manager: FileManager) throws {
         let generations = try backups(in: folder, owner: owner, manager: manager)
         guard count < generations.count else { return }
-        // iCloudへの送信待ちがあれば、以前の世代を残して次回に整理する
-        for url in generations.prefix(count) {
+        // iCloudへの送信待ちがあれば、以前の世代を残して次回に整理する。
+        // 書いた直後の世代はまだ送信されていないのが普通なので、待つ対象から外す
+        // （外さないと、毎日書き込む使い方では整理が一度も行われない）
+        for url in generations.prefix(count) where url.lastPathComponent != justWritten?.lastPathComponent {
             let values = try url.resourceValues(forKeys: itemKeys)
             if values.isUbiquitousItem == true, values.ubiquitousItemIsUploaded != true { return }
         }

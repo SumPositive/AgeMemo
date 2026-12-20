@@ -68,9 +68,35 @@ struct AgeMemoApp: App {
                 .onChange(of: phase) { _, newPhase in
                     // 短時間の利用でも編集後に保存する機会を作る
                     if newPhase == .background {
-                        Task { await backup.saveIfNeeded(plans: plans, memos: memoStore, people: personStore) }
+                        // 保存は iCloud の準備や書き込みで時間がかかるため、
+                        // 終わるまでバックグラウンドでの実行時間を確保する
+                        let activity = BackgroundActivity(name: "AutomaticBackup")
+                        Task {
+                            await backup.saveIfNeeded(plans: plans, memos: memoStore, people: personStore)
+                            activity.end()
+                        }
                     }
                 }
         }
+    }
+}
+
+/// バックグラウンドへ移った後も、処理が終わるまで実行時間をもらう。
+/// 期限が来たときと処理が終わったときの、先に来たほうで1度だけ返す
+@MainActor
+private final class BackgroundActivity {
+    private var identifier = UIBackgroundTaskIdentifier.invalid
+
+    init(name: String) {
+        identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            // 期限切れの通知はメインスレッドで届く
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard identifier != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(identifier)
+        identifier = .invalid
     }
 }
