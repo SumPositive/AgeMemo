@@ -71,6 +71,7 @@ struct BeginnerHelpBanner: View {
         // ほかのシートとそろえて左上に閉じるボタンを置く
         NavigationStack {
             helpContent
+                .washiSheet()
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

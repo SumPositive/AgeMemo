@@ -33,6 +33,8 @@ struct AgeMemoApp: App {
     var body: some Scene {
         WindowGroup {
             YearListView()
+                // 操作色は外観に合わせた藍色を全画面で共有する
+                .tint(Color.accentColor)
                 // 画面内の日付表示も西暦を基準にする
                 .environment(\.calendar, AppConfig.gregorianCalendar)
                 .environment(settings)

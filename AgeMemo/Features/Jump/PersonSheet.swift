@@ -13,30 +13,53 @@ struct PersonSheet: View {
     @State private var pendingDeletion: Person?
     @State private var deletionError: PersonDeletionError?
 
+    // 日付を全行で共有し、日付が変わったら残り日数も更新する
+    @State private var today = CalendarDay.today()
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    // 比較表は主画面の和暦データを共有し、一覧の選択状態を変えない
+    @State private var showsComparison = false
+    let rows: [YearRow]
+    let selectedID: UUID?
     let select: (Person) -> Void
 
     /// Listは常に画面いっぱいに広がるため、行数から必要最小限の高さを見積もる
-    @ScaledMetric(relativeTo: .body) private var estimatedRowHeight: CGFloat = 58
+    @ScaledMetric(relativeTo: .body) private var estimatedRowHeight: CGFloat = 86
     @ScaledMetric(relativeTo: .body) private var estimatedChromeHeight: CGFloat = 140
-    @ScaledMetric(relativeTo: .caption) private var summaryFontSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .caption) private var sectionHeight: CGFloat = 44
 
     /// 登録が増えても伸ばし続けず、この高さで止めてスクロールさせる
-    @ScaledMetric(relativeTo: .body) private var maximumFittedHeight: CGFloat = 480
+    @ScaledMetric(relativeTo: .body) private var maximumFittedHeight: CGFloat = 620
+
+    /// 未確認の日付は比較に使わず、名簿で確定してから対象にする
+    private var comparisonMembers: [FamilyMember] {
+        FamilyMember.members(
+            ownBirthday: settings.birthDateNeedsConfirmation ? nil : settings.birthDate,
+            people: personStore.people,
+            selectedID: selectedID
+        )
+    }
 
     private var fittedHeight: CGFloat {
         let rowCount = max(personStore.people.count, 1)
-        let natural = estimatedChromeHeight + estimatedRowHeight * CGFloat(rowCount)
-        return min(natural, maximumFittedHeight)
+        // 空の種類には見出しを出さない
+        let groupCount = Set(personStore.people.map(\.kind)).count
+        let natural = estimatedChromeHeight + sectionHeight * CGFloat(groupCount) + estimatedRowHeight * CGFloat(rowCount)
+        return min(natural + 68, maximumFittedHeight)
     }
 
     private var personSheetHelp: LocalizedStringKey {
         """
-        家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると一覧がその方の生年月日を基準になり、各年に何歳になるかを確認できます。
+        家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると、その方の生年月日を基準に各年に何歳になるかを確認できます。
 
         結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。
 
         【選ぶ】
-        名前の行をタップすると、その方を基準にした一覧へ切り替わります。
+        名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。
+
+        【次の誕生日・記念日】
+        今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。
 
         【追加】
         右上の＋を押し、「誕生日」か「記念日」を選んでから、名前（記念日は名称）と日付を入力して保存します。
@@ -48,7 +71,7 @@ struct PersonSheet: View {
         行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。
 
         【並べ替え】
-        行を長押ししたまま上下へドラッグすると、好きな順序に並べ替えられます。並び順は保存され、追加や変更をしても崩れません。
+        行を長押ししたまま上下へドラッグすると、人物・記念日それぞれの中で並べ替えられます。並び順は保存されます。
 
         【周年の数え方】
         周年は月日を見ず、その年のうちは同じ数のままです。登録した年が0周年で、翌年から1周年になります。
@@ -62,42 +85,36 @@ struct PersonSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if personStore.people.isEmpty {
+                // 人数が足りない場合も登録方法をその場で案内する
+                if !personStore.isProtectingUnreadableFile {
+                    Section {
+                        if 2 <= comparisonMembers.count {
+                            Button {
+                                showsComparison = true
+                            } label: {
+                                Label("家族の年齢を比較", systemImage: "person.2.fill")
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .accessibilityIdentifier("roster.compare")
+                        } else {
+                            Text("年齢を比較するには、2人以上の生年月日を登録してください。設定の「自分」も含められます。")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if personStore.people.isEmpty && !personStore.isProtectingUnreadableFile {
+                    // 読み込み失敗時に新規登録を案内しない
                     Section {
                         Text("名簿が空です。右上の＋から追加してください。")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Section {
-                        ForEach(personStore.people) { person in
-                            Button {
-                                select(person)
-                                dismiss()
-                            } label: {
-                                row(for: person)
-                            }
-                            .buttonStyle(.plain)
-                            // 端までスワイプしただけで消えないよう、必ずボタンを押させる
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) {
-                                    pendingDeletion = person
-                                } label: {
-                                    Label("削除", systemImage: "trash")
-                                }
-
-                                Button {
-                                    editorTarget = .edit(person)
-                                } label: {
-                                    Label("変更", systemImage: "pencil")
-                                }
-                                .tint(.accentColor)
-                            }
-                        }
-                        .onMove { source, destination in
-                            personStore.move(from: source, to: destination)
-                        }
-                    }
+                    rosterSection(.birthday, title: "人物")
+                    rosterSection(.anniversary, title: "記念日")
                 }
 
                 if let error = personStore.lastError {
@@ -117,13 +134,13 @@ struct PersonSheet: View {
                 }
             }
             .navigationTitle("名簿")
+            .washiSheet()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     // 説明はタイトルの右に添える
                     HStack(alignment: .center, spacing: 4) {
-                        Text("名簿")
-                            .font(.headline)
+                        NenrinHeading(title: Text("名簿"))
                         BeginnerHelpBanner(personSheetHelp)
                     }
                 }
@@ -140,6 +157,10 @@ struct PersonSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     SheetCloseButton { dismiss() }
                 }
+            }
+            .sheet(isPresented: $showsComparison) {
+                FamilyComparisonView(rows: rows, members: comparisonMembers)
+                    .appAppearance(colorScheme: sheetColorScheme)
             }
             .sheet(item: $editorTarget) { target in
                 PersonEditorSheet(target: target)
@@ -171,6 +192,12 @@ struct PersonSheet: View {
         // 行数に応じた高さから始め、ハンドルで最大化もできるようにする
         .presentationDetents([.height(fittedHeight), .large])
         .presentationDragIndicator(.visible)
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            today = .today()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = .today() }
+        }
     }
 
     private var deletionBinding: Binding<Bool> {
@@ -180,105 +207,165 @@ struct PersonSheet: View {
         )
     }
 
-    /// 1行表示と日付後で改行する2行表示を用意する
-    private struct PersonDateSummary {
-        let singleLine: String
-        let twoLines: String
-    }
-
-    private func birthDateSummary(for person: Person) -> PersonDateSummary {
-        let monthDay = person.birthMonthDay
-        let year = String(person.birthYear)
-        let month = String(monthDay.month)
-        let day = String(monthDay.day)
-
-        switch person.kind {
-        case .birthday:
-            // 満年齢は誕生日を迎えたかどうかで変わるので、月日まで見て求める
-            let actual = String(AgeCalculator.currentActualAge(birthDate: person.birthDate))
-            if settings.showsTraditionalAge {
-                // 数え年は元日ごとに増えるため、誕生日は見ずに年の差へ1を足す
-                let currentYear = AppConfig.gregorianCalendar.component(.year, from: .now)
-                let traditional = String(currentYear - person.birthYear + 1)
-                return PersonDateSummary(
-                    singleLine: String(localized: "誕生日：\(year)年\(month)月\(day)日・満\(actual)歳・数え\(traditional)歳"),
-                    twoLines: String(localized: "誕生日：\(year)年\(month)月\(day)日\n・満\(actual)歳・数え\(traditional)歳")
-                )
-            }
-            return PersonDateSummary(
-                singleLine: String(localized: "誕生日：\(year)年\(month)月\(day)日・満\(actual)歳"),
-                twoLines: String(localized: "誕生日：\(year)年\(month)月\(day)日\n・満\(actual)歳")
-            )
-        case .anniversary:
-            let currentYear = AppConfig.gregorianCalendar.component(.year, from: .now)
-            let count = String(AgeCalculator.anniversaryCount(for: currentYear, startDate: person.birthDate))
-            return PersonDateSummary(
-                singleLine: String(localized: "記念日：\(year)年\(month)月\(day)日・\(count)周年"),
-                twoLines: String(localized: "記念日：\(year)年\(month)月\(day)日\n・\(count)周年")
-            )
-        }
-    }
-
-    /// 1行、2行、2行縮小の順で収まる表示を選ぶ
-    private func fittedSummary(_ summary: PersonDateSummary) -> some View {
-        ViewThatFits(in: .horizontal) {
-            summaryText(summary.singleLine, lineLimit: 1, scale: 1)
-
-            ForEach(summaryScales, id: \.self) { scale in
-                summaryText(summary.twoLines, lineLimit: 2, scale: scale)
+    /// 表示を種類別に分けても、保存済みの順序はグループ内で引き継ぐ
+    @ViewBuilder
+    private func rosterSection(_ kind: PersonKind, title: LocalizedStringKey) -> some View {
+        let people = personStore.people.filter { $0.kind == kind }
+        if !people.isEmpty {
+            Section {
+                ForEach(people) { person in
+                    row(for: person)
+                        // 選択中の行だけ紙に薄く藍を重ねる
+                        .listRowBackground(
+                            Color.nenrinPage.overlay(selectedID == person.id ? Color.accentColor.opacity(0.09) : Color.clear)
+                        )
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                pendingDeletion = person
+                            } label: {
+                                Label("削除", systemImage: "trash")
+                            }
+                            Button {
+                                editorTarget = .edit(person)
+                            } label: {
+                                Label("変更", systemImage: "pencil")
+                            }
+                            .tint(Color.nenrinIndigo)
+                        }
+                }
+                .onMove { source, destination in
+                    personStore.move(from: source, to: destination, within: kind)
+                }
+            } header: {
+                HStack {
+                    Text(title)
+                    Text(verbatim: String(people.count)).monospacedDigit()
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+                .textCase(nil)
             }
         }
     }
 
-    private func summaryText(_ text: String, lineLimit: Int, scale: CGFloat) -> some View {
-        Text(verbatim: text)
-            .font(.system(size: summaryFontSize * scale))
-            .monospacedDigit()
-            .lineLimit(lineLimit)
-            .fixedSize(horizontal: true, vertical: true)
+    /// 人物は今日の満年齢、記念日は年表と同じ今年の周年数を示す
+    private func ageLabel(for person: Person) -> Text? {
+        guard person.birthDate <= today, !person.needsBirthDateConfirmation else { return nil }
+        if person.kind == .anniversary {
+            let count = AgeCalculator.anniversaryCount(for: today.year, startDate: person.birthDate)
+            return Text("今年で\(String(count))周年")
+        }
+        let actual = AgeCalculator.currentActualAge(birthDate: person.birthDate, today: today)
+        if settings.showsTraditionalAge {
+            return Text("満\(String(actual))歳・数え\(String(today.year - person.birthYear + 1))歳")
+        }
+        return Text("満\(String(actual))歳")
     }
 
-    /// 2行でも収まらない場合の縮小倍率
-    private var summaryScales: [CGFloat] {
-        [1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4]
+    /// 名前と年齢が並ばない場合は、文字を縮めず上下に分ける
+    private func nameAndAge(for person: Person) -> some View {
+        let name = Text(verbatim: person.name).font(.headline).foregroundStyle(Color.nenrinInk)
+        let age = ageLabel(for: person)?.font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                name.fixedSize()
+                Spacer(minLength: 0)
+                age?.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                name
+                age
+            }
+        }
+    }
+
+    /// 次の誕生日が賀寿なら、年表と同じ数え方で祝い名を添える
+    private func occasion(for person: Person, year: Int) -> String {
+        if person.kind == .anniversary {
+            let count = year - person.birthYear
+            return count == 0 ? String(localized: "記念日") : String(localized: "\(String(count))周年の記念日")
+        }
+        if let celebration = Longevity.forActualAge(year - person.birthYear) {
+            return String(localized: "\(celebration.name)の誕生日")
+        }
+        return String(localized: "誕生日")
+    }
+
+    /// 日付が未確定のときは残り日数より確認の案内を優先する
+    @ViewBuilder
+    private func reminder(for person: Person) -> some View {
+        if person.needsBirthDateConfirmation {
+            Label("日付を確認してください", systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+        } else if let next = person.birthDate.nextOccurrence(from: today) {
+            let event = occasion(for: person, year: next.year)
+            if next.days == 0 {
+                Text("今日は\(event)").bold().foregroundStyle(Color.accentColor)
+            } else {
+                Text("\(event)まであと\(String(next.days))日")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// 頭文字と暦の印を使い分け、選択中はチェックマークを優先する
+    private func icon(for person: Person) -> some View {
+        let tint = person.kind == .birthday ? Color.accentColor : Color.nenrinGold
+        return ZStack {
+            Circle().fill(tint.opacity(0.12))
+            if selectedID == person.id {
+                Image(systemName: "checkmark")
+            } else if person.kind == .anniversary {
+                Image(systemName: "calendar")
+            } else {
+                Text(verbatim: String(person.name.prefix(1)))
+            }
+        }
+        .font(.system(size: 16, weight: .semibold))
+        .foregroundStyle(tint)
+        .frame(width: 34, height: 34)
+        .accessibilityHidden(true)
     }
 
     private func row(for person: Person) -> some View {
-        HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(person.name)
-                    .font(.body)
-                fittedSummary(birthDateSummary(for: person))
-                    .foregroundStyle(.secondary)
-                if person.needsBirthDateConfirmation {
-                    // 以前の版の日時から年月日を言い切れなかった。変更ボタンから保存し直すと確定する
-                    Label("日付を確認してください", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+        let date = person.birthDate
+        return HStack(spacing: 4) {
+            // 年表の選択と編集は独立したボタンにして、タップ領域を重ねない
+            Button {
+                select(person)
+                dismiss()
+            } label: {
+                HStack(spacing: 10) {
+                    if !dynamicTypeSize.isAccessibilitySize || selectedID == person.id {
+                        icon(for: person)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        nameAndAge(for: person)
+                        Text("\(String(date.year))年\(String(date.month))月\(String(date.day))日")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        reminder(for: person)
+                            .font(.caption.monospacedDigit())
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
             }
-            // 編集ボタンを除いた残り幅を表示判定へ渡す
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .layoutPriority(1)
-
-            Spacer(minLength: 8)
-
-            // 行のタップは一覧の切り替えに使うため、変更は独立したボタンにする。
-            // スワイプでも変更・削除できるが気づきにくいので、常に見える導線を置く
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selectedID == person.id ? [.isSelected] : [])
             Button {
                 editorTarget = .edit(person)
             } label: {
                 Image(systemName: "square.and.pencil")
-                    .font(.body)
                     .foregroundStyle(Color.accentColor)
-                    .padding(.vertical, 6)
-                    .padding(.leading, 12)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("\(person.name)を変更"))
         }
-        .contentShape(Rectangle())
     }
 }
 

@@ -33,9 +33,12 @@ enum SnapshotSetup {
         settings.displayMode = .expert
         // 撮影ではメモ欄を出す。持ち主のいない「年齢」タブには元から出ない
         settings.showsMemo = true
+        // 撮影前の表示選択にかかわらず、暦の補足を両方載せる
+        settings.showsRokuyo = true
+        settings.showsMoonPhase = true
 
         // 年齢一覧は補助表示なしで撮影するため、起動時はすべてOFFにする
-        settings.showsZodiac = false
+        settings.zodiacDisplay = .hidden
         settings.showsNineStar = false
         settings.showsSchoolAge = false
         settings.showsLongevity = false
@@ -59,7 +62,7 @@ enum SnapshotSetup {
     @MainActor
     static func enableAuxiliaryDisplaysIfNeeded(settings: AppSettings) {
         guard isActive else { return }
-        settings.showsZodiac = true
+        settings.zodiacDisplay = .both
         settings.showsNineStar = true
         settings.showsSchoolAge = true
         settings.showsLongevity = true

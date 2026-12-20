@@ -99,6 +99,28 @@ struct CalendarDay: Hashable, Comparable, Sendable {
         return formatter.date(from: text)
     }
 
+    /// 名簿とカレンダーで同じ日に印を付ける。平年の2月29日は2月末とする
+    static func observedDay(year: Int, month: Int, day: Int) -> Int {
+        min(day, numberOfDays(year: year, month: month))
+    }
+
+    /// 今日を含む次の誕生日・記念日までを数える。登録日より前には繰り返さない
+    func nextOccurrence(from today: CalendarDay) -> (year: Int, days: Int)? {
+        var nextYear = max(year, today.year)
+        let thisDay = Self.observedDay(year: nextYear, month: month, day: day)
+        if (nextYear, month, thisDay) < (today.year, today.month, today.day) {
+            nextYear += 1
+        }
+        // 端末の今日を確定した後は、夏時間の影響を受けない時刻帯で差を求める
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        let nextDay = Self.observedDay(year: nextYear, month: month, day: day)
+        guard let start = calendar.date(from: DateComponents(year: today.year, month: today.month, day: today.day)),
+              let end = calendar.date(from: DateComponents(year: nextYear, month: month, day: nextDay)),
+              let days = calendar.dateComponents([.day], from: start, to: end).day else { return nil }
+        return (nextYear, days)
+    }
+
     private static func numberOfDays(year: Int, month: Int) -> Int {
         switch month {
         case 2:

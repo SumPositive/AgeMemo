@@ -40,6 +40,33 @@ final class MemoStoreTests: XCTestCase {
         XCTAssertEqual(store.text(for: 2026, owner: .myself)?.count, AppConfig.maximumMemoLength)
     }
 
+    /// 自分と名簿を分け、空白・改行だけの年と表示範囲外の年を除外する
+    func testYearsWithMemosByOwner() {
+        let store = MemoStore(fileURL: fileURL)
+        let person = MemoOwner.person(UUID())
+        let anniversary = MemoOwner.person(UUID())
+        XCTAssertTrue(store.yearsWithMemos(for: .myself).isEmpty)
+        store.update(year: 1989, text: "進学", owner: .myself)
+        store.update(year: 2020, text: "　 \n\t", owner: .myself)
+        store.update(year: 2026, text: "夏休み\n京都旅行", owner: .myself)
+        store.update(year: AppConfig.yearRange.upperBound + 1, text: "範囲外", owner: .myself)
+        store.update(year: 2026, text: "誕生日", owner: person)
+        store.update(year: 2000, text: "結婚", owner: anniversary)
+
+        XCTAssertEqual(store.yearsWithMemos(for: .myself), [1989, 2026])
+        XCTAssertEqual(store.yearsWithMemos(for: person), [2026])
+        XCTAssertEqual(store.yearsWithMemos(for: anniversary), [2000])
+
+        // 最後のメモを消した直後と再読み込み後の両方で件数を確かめる
+        store.update(year: 2026, text: "", owner: person)
+        XCTAssertTrue(store.yearsWithMemos(for: person).isEmpty)
+        store.flushPendingSave()
+        let loaded = MemoStore(fileURL: fileURL)
+        XCTAssertTrue(loaded.yearsWithMemos(for: person).isEmpty)
+        XCTAssertEqual(loaded.yearsWithMemos(for: .myself), [1989, 2026])
+        XCTAssertEqual(loaded.yearsWithMemos(for: anniversary), [2000])
+    }
+
     /// 同じ年でも持ち主が違えば別のメモとして保存される
     func testMemosAreSeparatePerOwner() {
         let first = UUID()
@@ -169,6 +196,23 @@ final class PersonStoreTests: XCTestCase {
 
         loaded.delete(id: personID)
         XCTAssertTrue(PersonStore(fileURL: fileURL).people.isEmpty)
+    }
+
+    /// 人物と記念日が混在しても、動かした側の順序だけを保存する
+    func testMoveWithinRosterGroup() throws {
+        let store = PersonStore(fileURL: fileURL)
+        let date = try XCTUnwrap(CalendarDay(isoString: "2000-02-29"))
+        store.add(name: "母", birthDate: date)
+        store.add(name: "開店", birthDate: date, kind: .anniversary)
+        store.add(name: "父", birthDate: date)
+        store.add(name: "創立", birthDate: date, kind: .anniversary)
+        let ids = store.people.map(\.id)
+        guard ids.count == 4 else { return XCTFail("名簿の準備に失敗") }
+
+        XCTAssertTrue(store.move(from: IndexSet(integer: 0), to: 2, within: .birthday))
+        XCTAssertEqual(store.people.map(\.id), [ids[2], ids[1], ids[0], ids[3]])
+        XCTAssertTrue(store.move(from: IndexSet(integer: 1), to: 0, within: .anniversary))
+        XCTAssertEqual(PersonStore(fileURL: fileURL).people.map(\.id), [ids[2], ids[3], ids[0], ids[1]])
     }
 
     /// 記念日の種別が保存後の再読込でも維持される

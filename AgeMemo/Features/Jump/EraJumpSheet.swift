@@ -47,6 +47,8 @@ struct EraJumpSheet: View {
 
     let rows: [YearRow]
     let ageDisplayMode: AgeDisplayMode
+    /// 複数人の比較では年齢から逆算する基準の名前を明示する
+    let ageReferenceName: String?
     /// 自分または名簿人物の年齢換算に使う生年月日
     let birthDate: CalendarDay?
     /// 名簿で記念日を選んでいる場合は、年齢ではなく周年として扱う
@@ -62,6 +64,7 @@ struct EraJumpSheet: View {
         ageDisplayMode: AgeDisplayMode,
         birthDate: CalendarDay?,
         isAnniversary: Bool = false,
+        ageReferenceName: String? = nil,
         initialSelectionID: String?,
         initialInput: Int?,
         jump: @escaping (Int) -> Void
@@ -70,6 +73,7 @@ struct EraJumpSheet: View {
         self.ageDisplayMode = ageDisplayMode
         self.birthDate = birthDate
         self.isAnniversary = isAnniversary
+        self.ageReferenceName = ageReferenceName
         self.jump = jump
         let eraChoices = JapaneseEra.eraChoices(from: rows)
         // 保存値がなければ対象範囲の最新元号を初期表示にする
@@ -197,9 +201,8 @@ struct EraJumpSheet: View {
     private var pickerStyle: AZPickerStyle {
         var style = AZPickerStyle.form
         style.optionFont = .title2
-        // 「数え年齢」のような長い選択肢が省略されないよう、
-        // インジケータの分の幅を文字へ回す
-        style.dropdownIndicator = .none
+        // 入力種別を変更できることを山形の印で伝える
+        style.dropdownIndicator = .chevron
         style.dropdownTextFitMode = .scale(minimumScaleFactor: 0.6)
         style.dropdownOptionHorizontalPadding = 12
         return style
@@ -283,26 +286,51 @@ struct EraJumpSheet: View {
         }
     }
 
+    /// 比較表での検索条件を通常の年表へ持ち込まない
+    private func rememberInput(_ input: Int?) {
+        guard ageReferenceName == nil else { return }
+        settings.lastJumpSelectionID = selection.id
+        settings.lastJumpInput = input
+    }
+
+    private var searchHint: LocalizedStringKey {
+        if let ageReferenceName {
+            return "\(ageReferenceName)の年齢・西暦・和暦から検索"
+        }
+        return isAnniversary ? "周年・西暦・和暦から検索" : "年齢・西暦・和暦から検索"
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
+                    // 記念日では年齢の代わりに周年を使う
+                    Text(searchHint)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
                     if !frequentSelections.isEmpty {
                         frequentSelectionRow
                     }
 
                     inputRow
 
-                    // 出したり消したりするとシートの高さが変わってしまうため、
-                    // 該当しないときも同じ1行分を空けたまま置いておく
-                    Text("表示範囲外のため \(String(boundedYear))年へ移動します")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .opacity(convertedYear == boundedYear ? 0 : 1)
-                        // 見えていないあいだは読み上げの対象からも外す
-                        .accessibilityHidden(convertedYear == boundedYear)
+                    // 入力中も実際の移動先を表示し、改元年は両方の元号を残す
+                    Group {
+                        if convertedYear == boundedYear,
+                           let row = rows.first(where: { $0.gregorian == convertedYear }) {
+                            Text(verbatim: "\(row.gregorian)年　\(row.eraDisplayText)")
+                                .accessibilityIdentifier("search.result")
+                        } else {
+                            Text("表示範囲外のため \(String(boundedYear))年へ移動します")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.title2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(Color.nenrinInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                    .frame(maxWidth: .infinity, minHeight: displayLineHeight)
 
                     NumericKeypad(trailingKey: .sign) { key in
                         handle(key)
@@ -310,26 +338,29 @@ struct EraJumpSheet: View {
 
                     Button {
                         // よく使う種別をすぐ選べるよう、実行したものだけ数える
-                        settings.recordJumpSelectionUse(id: selection.id)
+                        if ageReferenceName == nil {
+                            settings.recordJumpSelectionUse(id: selection.id)
+                        }
                         jump(boundedYear)
                         dismiss()
                     } label: {
-                        Label("移動", systemImage: "arrow.up.forward")
+                        Label("一覧で見る", systemImage: "list.bullet")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                     }
                     .buttonStyle(.borderedProminent)
-                    // 移動先行と同じ緑系にして操作と結果を対応させる
-                    .tint(Color.moveAction)
+                    // 検索結果の左線と同じ藍で、確定操作を強調する
+                    .tint(Color.nenrinIndigo)
+                    .foregroundStyle(.white)
                 }
                 .padding()
                 .measuredSheetContent()
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
-            .navigationTitle("移動")
-            .navigationBarTitleDisplayMode(.inline)
+            .washiSheet()
+            .nenrinTitle(Text("年を探す"))
             .toolbar {
                 // 閉じるボタンは全シートで左上にそろえる
                 ToolbarItem(placement: .cancellationAction) {
@@ -421,19 +452,6 @@ struct EraJumpSheet: View {
                 // 連続で押すと転がる演出が追いつかず、入力を取りこぼしたように見える
                 .animation(nil, value: digits)
                 .frame(maxWidth: .infinity, alignment: .center)
-
-            if case .gregorian = selection {
-                // 西暦選択時も中央列の位置を保つ
-                Color.clear
-                    .frame(maxWidth: .infinity)
-            } else {
-                Text(verbatim: "\(convertedYear)年")
-                    .font(.title2.monospacedDigit().weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .accessibilityLabel(Text("移動先 西暦\(convertedYear)年"))
-            }
         }
         // 桁数によって文字の縮小率が変わると行の高さも変わり、
         // 入力するたびにシートの高さが動いてしまう。
@@ -447,8 +465,7 @@ struct EraJumpSheet: View {
             digits = ""
             isNegative = false
             retainedInput = boundedInput(convertedInput, for: newSelection)
-            settings.lastJumpSelectionID = newSelection.id
-            settings.lastJumpInput = retainedInput
+            rememberInput(retainedInput)
         }
     }
 
@@ -481,8 +498,7 @@ struct EraJumpSheet: View {
             if digits != "0" { isNegative.toggle() }
         }
         // 閉じた後も直前の選択と入力を復元できるよう随時保存する
-        settings.lastJumpSelectionID = selection.id
-        settings.lastJumpInput = signedInput ?? retainedInput
+        rememberInput(signedInput ?? retainedInput)
     }
 
     private func append(_ digit: Int) {

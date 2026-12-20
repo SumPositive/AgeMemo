@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "古い年から、年齢の高い順" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earliest birth year first, oldest to youngest"
+          }
+        }
+      }
+    },
+    "新しい年から、年齢の低い順" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest birth year first, youngest to oldest"
+          }
+        }
+      }
+    },
     "[設定アプリ](app-settings:)で変更できます" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -30,6 +52,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” will be deleted. This cannot be undone."
+          }
+        }
+      }
+    },
+    "「すべての年」に戻り、メモを書きたい年をタップしてください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select “All years” and tap a year to add a note."
           }
         }
       }
@@ -177,6 +210,17 @@
         }
       }
     },
+    "「表示」で六曜と月の満ち欠けを個別に選べます。選んだ内容は次に開く年にも引き継がれます。\n\n【六曜】\n先勝・友引・先負・仏滅・大安・赤口の6日周期で、旧暦の月日から求めます。日取りを選ぶときに探すことの多い大安は赤色で示します。\n\n旧暦は現在の方式で計算しています。1843年以前は当時の暦（宣明暦・貞享暦など）と方式が違うため、その頃の六曜は参考値です。\n\n【月の満ち欠け】\nパーセントは輝面率といい、月の光っている部分の面積の割合です。新月が0％、満月が100％になります。\n\nこの値は、天文計算で求めたその日の正午（日本時間）のものです。夜に見上げる月は、満ちていく時期ならこれより少し多く、欠けていく時期なら少し少なくなります。\n\n満月（100％）は満月の瞬間がある日に黄色で示し、一般的なカレンダーの満月の日と一致します。\n\n【改元】\n改元があった年は、元号が変わる日に区切り線と新しい元号を表示します。\n\n【今日・誕生日・記念日】\n今日の日付は色付きの丸で示します。「自分」と名簿から開いたときは、誕生日や記念日の枠を桃色で示します。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Display to choose whether to show 六曜 (rokuyo) and moon phases. Your choices apply to all years.\n\n[六曜 rokuyo]\nA six-day cycle — 先勝 senshō, 友引 tomobiki, 先負 senbu, 仏滅 butsumetsu, 大安 taian, 赤口 shakkō — derived from the lunisolar calendar. 大安, the day most often sought when choosing a date, is marked in red.\n\nThe lunisolar dates are calculated with today's method. Before 1844 Japan used calendars computed in other ways (Senmyō, Jōkyō and others), so rokuyo for those years are for reference only.\n\n[The moon]\nThe percentage is the illuminated fraction: how much of the moon's face is lit. A new moon is 0% and a full moon is 100%.\n\nThe percentage is the value at noon (Japan time) on that day, calculated astronomically. The moon you see that night is slightly fuller while waxing and slightly thinner while waning.\n\nThe full moon (100%) is marked in yellow on the day the moon is exactly full, matching the full-moon day in ordinary Japanese calendars.\n\n[Era changes]\nIn a year when the era changed, the day it changed is marked with a rule and the new era name.\n\n[Today, birthdays and anniversaries]\nToday's date is shown on a colored circle. When opened from Myself or Roster, the birthday or anniversary is outlined in pink."
+          }
+        }
+      }
+    },
     "「誕生日」は人の生年月日を登録し、一覧にその方の年齢を表示します。\n\n「記念日」は結婚記念日など、年ごとに区切りを数えたい日を登録します。一覧には年齢の代わりに、その年で何回目（何周年）にあたるかを表示します。月日は経過に関係なく、その年のうちは同じ周年数のままです。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -188,13 +232,42 @@
         }
       }
     },
-    "%@ %@" : {
-      "comment" : "干支の絵文字と漢字",
-      "shouldTranslate" : false
-    },
     "%@%%" : {
       "comment" : "月の輝面比。記号のみ",
       "shouldTranslate" : false
+    },
+    "%@のメモ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes for %@"
+          }
+        }
+      }
+    },
+    "%@の年表" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@’s timeline"
+          }
+        }
+      }
+    },
+    "%@の年齢・西暦・和暦から検索" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by %@’s age, year, or Japanese era"
+          }
+        }
+      }
     },
     "%@の早見表" : {
       "comment" : "名簿で選んだ方または記念日の名前が入る",
@@ -204,6 +277,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@'s year → age chart"
+          }
+        }
+      }
+    },
+    "%@の誕生日" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ birthday"
+          }
+        }
+      }
+    },
+    "%@まであと%@日" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Days left: %@"
           }
         }
       }
@@ -223,6 +318,72 @@
       "comment" : "周年の単位。歳と同じく桁揃えに影響するため訳さない",
       "shouldTranslate" : false
     },
+    "%@周年の記念日" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anniversary (year %@)"
+          }
+        }
+      }
+    },
+    "%@年%@月%@日" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@/%3$@"
+          }
+        }
+      }
+    },
+    "%@年から・今年で%@周年" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since %@ · %@ years this year"
+          }
+        }
+      }
+    },
+    "%@年からの周年" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anniversaries since %@"
+          }
+        }
+      }
+    },
+    "%@年生まれ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Born in %@"
+          }
+        }
+      }
+    },
+    "%@年生まれ・今年の誕生日で%@歳" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Born in %@ · Turns %@ this year"
+          }
+        }
+      }
+    },
     "%@文字" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -230,6 +391,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ characters left"
+          }
+        }
+      }
+    },
+    "%@月%@日" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@"
           }
         }
       }
@@ -810,6 +982,17 @@
         }
       }
     },
+    "カレンダー" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar"
+          }
+        }
+      }
+    },
     "キャンセル" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -850,6 +1033,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This file could not be read. Please choose a file exported from this app."
+          }
+        }
+      }
+    },
+    "この年、どんなことがありましたか？" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened that year?"
           }
         }
       }
@@ -953,13 +1147,13 @@
         }
       }
     },
-    "その年のカレンダーです。日付の下に六曜と月の満ち欠けを添えています。\n\n【六曜】\n先勝・友引・先負・仏滅・大安・赤口の6日周期で、旧暦の月日から求めます。日取りを選ぶときに探すことの多い大安は赤色で示します。\n\n旧暦は現在の方式で計算しています。1843年以前は当時の暦（宣明暦・貞享暦など）と方式が違うため、その頃の六曜は参考値です。\n\n【月の満ち欠け】\nパーセントは輝面率といい、月の光っている部分の面積の割合です。新月が0％、満月が100％になります。\n\nこの値は、天文計算で求めたその日の正午（日本時間）のものです。夜に見上げる月は、満ちていく時期ならこれより少し多く、欠けていく時期なら少し少なくなります。\n\n満月（100％）は満月の瞬間がある日に黄色で示し、一般的なカレンダーの満月の日と一致します。\n\n【改元】\n改元があった年は、元号が変わる日に区切り線と新しい元号を表示します。\n\n【今日・誕生日・記念日】\n今日の日付は色付きの丸で示します。「自分」と名簿から開いたときは、誕生日や記念日の枠を桃色で示します。" : {
+    "すべての年" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The calendar for that year. Under each date you will find the rokuyo and the phase of the moon.\n\n[六曜 rokuyo]\nA six-day cycle — 先勝 senshō, 友引 tomobiki, 先負 senbu, 仏滅 butsumetsu, 大安 taian, 赤口 shakkō — derived from the lunisolar calendar. 大安, the day most often sought when choosing a date, is marked in red.\n\nThe lunisolar dates are calculated with today's method. Before 1844 Japan used calendars computed in other ways (Senmyō, Jōkyō and others), so rokuyo for those years are for reference only.\n\n[The moon]\nThe percentage is the illuminated fraction: how much of the moon's face is lit. A new moon is 0% and a full moon is 100%.\n\nThe percentage is the value at noon (Japan time) on that day, calculated astronomically. The moon you see that night is slightly fuller while waxing and slightly thinner while waning.\n\nThe full moon (100%) is marked in yellow on the day the moon is exactly full, matching the full-moon day in ordinary Japanese calendars.\n\n[Era changes]\nIn a year when the era changed, the day it changed is marked with a rule and the new era name.\n\n[Today, birthdays and anniversaries]\nToday's date is shown on a colored circle. When opened from Myself or Roster, the birthday or anniversary is outlined in pink."
+            "value" : "All years"
           }
         }
       }
@@ -1052,6 +1246,17 @@
         }
       }
     },
+    "マイナスの年齢・周年" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negative ages and anniversaries"
+          }
+        }
+      }
+    },
     "メモ" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1081,6 +1286,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This will import %lld notes and %lld roster entries. All the notes and roster entries currently in the app will be replaced, and this cannot be undone."
+          }
+        }
+      }
+    },
+    "メモあり（%@件）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With notes (%@)"
           }
         }
       }
@@ -1118,6 +1334,17 @@
         }
       }
     },
+    "メモはまだありません" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notes yet"
+          }
+        }
+      }
+    },
     "メモを保存できませんでした" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1140,6 +1367,17 @@
         }
       }
     },
+    "メモを読み込めなかったため、元のデータを守るために削除を止めています。設定の「ファイルから読み込む」で復元できます" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion is paused to protect your notes, which could not be loaded. You can restore from a backup with “Import from a file” in Settings."
+          }
+        }
+      }
+    },
     "メモを読み込めませんでした。元のデータを守るため、メモは変更できません。設定の「ファイルから読み込む」で復元できます" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1158,6 +1396,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
+          }
+        }
+      }
+    },
+    "一覧で見る" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in list"
           }
         }
       }
@@ -1206,17 +1455,6 @@
         }
       }
     },
-    "一覧の各年に干支を絵文字と漢字で表示します。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows the 干支 (eto) zodiac sign for each year as an emoji and kanji."
-          }
-        }
-      }
-    },
     "一覧の年齢は満年齢（誕生日ごとに1つ増える、現在ふつうに使われている数え方）で表示します。オンにすると、年の詳細などに数え年も添えます。数え年は生まれた時点で1歳とし、以後は元日ごとに1つ増える昔ながらの数え方で、年内では満年齢より1つ多くなります。還暦や喜寿などの長寿祝い、厄年は、もともと数え年で見るものです。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1235,6 +1473,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Echigoya — the shop that would become the Mitsukoshi department store — opened in Edo, pioneering fixed prices and cash sales."
+          }
+        }
+      }
+    },
+    "上段はその年の誕生日、下段は%@が生まれた日の満年齢です。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top: age on each birthday that year. Below: age on the day %@ was born."
+          }
+        }
+      }
+    },
+    "両方" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both"
           }
         }
       }
@@ -1416,6 +1676,28 @@
         }
       }
     },
+    "人物" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People"
+          }
+        }
+      }
+    },
+    "今年で%@周年" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ years this year"
+          }
+        }
+      }
+    },
     "今年の元日で数え%@歳です\n今年の誕生日で満%@歳になりました" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1504,6 +1786,28 @@
         }
       }
     },
+    "今年の誕生日に迎える年齢" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age on this year’s birthday"
+          }
+        }
+      }
+    },
+    "今年へ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This year"
+          }
+        }
+      }
+    },
     "今日" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1511,6 +1815,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        }
+      }
+    },
+    "今日は%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today · %@"
           }
         }
       }
@@ -1621,6 +1936,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "School Years"
+          }
+        }
+      }
+    },
+    "全員を表示" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show everyone"
+          }
+        }
+      }
+    },
+    "六曜" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六曜 (rokuyo)"
           }
         }
       }
@@ -2021,6 +2358,28 @@
         }
       }
     },
+    "各年の誕生日に迎える年齢" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age on each year’s birthday"
+          }
+        }
+      }
+    },
+    "各年の誕生日に迎える満年齢です。名前を押すと、生まれた日の年齢も表示します。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ages on each birthday that year. Tap a name to see everyone’s age on the day that person was born."
+          }
+        }
+      }
+    },
     "名前" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2138,6 +2497,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anniv."
+          }
+        }
+      }
+    },
+    "周年・西暦・和暦から検索" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by anniversary, year, or Japanese era"
           }
         }
       }
@@ -2363,13 +2733,35 @@
         }
       }
     },
-    "家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると一覧がその方の生年月日を基準になり、各年に何歳になるかを確認できます。\n\n結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。\n\n【選ぶ】\n名前の行をタップすると、その方を基準にした一覧へ切り替わります。\n\n【追加】\n右上の＋を押し、「誕生日」か「記念日」を選んでから、名前（記念日は名称）と日付を入力して保存します。\n\n【変更】\n行の右端にある変更ボタンを押すと、内容を編集できます。行を左へスワイプして「変更」を選ぶこともできます。\n\n【削除】\n行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。\n\n【並べ替え】\n行を長押ししたまま上下へドラッグすると、好きな順序に並べ替えられます。並び順は保存され、追加や変更をしても崩れません。\n\n【周年の数え方】\n周年は月日を見ず、その年のうちは同じ数のままです。登録した年が0周年で、翌年から1周年になります。" : {
+    "家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると、その方の生年月日を基準に各年に何歳になるかを確認できます。\n\n結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。\n\n【選ぶ】\n名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。\n\n【次の誕生日・記念日】\n今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。\n\n【追加】\n右上の＋を押し、「誕生日」か「記念日」を選んでから、名前（記念日は名称）と日付を入力して保存します。\n\n【変更】\n行の右端にある変更ボタンを押すと、内容を編集できます。行を左へスワイプして「変更」を選ぶこともできます。\n\n【削除】\n行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。\n\n【並べ替え】\n行を長押ししたまま上下へドラッグすると、人物・記念日それぞれの中で並べ替えられます。並び順は保存されます。\n\n【周年の数え方】\n周年は月日を見ず、その年のうちは同じ数のままです。登録した年が0周年で、翌年から1周年になります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A roster of people whose ages you want to look up — family, relatives, friends. Once someone is saved, the list uses their date of birth so you can see how old they are in each year.\n\nYou can also save a date you want to count in yearly milestones — a wedding anniversary, a shop's opening day — as an \"Anniversary\". Selecting one shows the 周年 (shūnen) — the number of years since that date — for each year, instead of an age.\n\n[Select]\nTap a name to switch the list to that person.\n\n[Add]\nTap + at the top right, choose \"Birthday\" or \"Anniversary\", then enter a name (a title for anniversaries) and a date, and save.\n\n[Edit]\nTap the edit button at the right of a row to change its details. You can also swipe the row left and choose Edit.\n\n[Delete]\nSwipe the row left and choose Delete. You will be asked to confirm, and deletion cannot be undone.\n\n[Reorder]\nPress and hold a row, then drag it up or down. The order is saved and is not disturbed when you add or edit someone.\n\n[How 周年 is counted]\n周年 ignores the month and day — it stays the same for the whole year. The year you register is 0周年, and the next year is 1周年."
+            "value" : "A roster of people whose ages you want to look up — family, relatives, friends. Once someone is saved, the list uses their date of birth so you can see how old they are in each year.\n\nYou can also save a date you want to count in yearly milestones — a wedding anniversary, a shop's opening day — as an \"Anniversary\". Selecting one shows the 周年 (shūnen) — the number of years since that date — for each year, instead of an age.\n\n[Select]\nTap a name to open its timeline. A checkmark identifies the current timeline.\n\n[Upcoming dates]\nThe countdown includes today as day zero. In non-leap years, February 29 is marked on February 28, just as in the calendar. The age changes on March 1.\n\n[Add]\nTap + at the top right, choose \"Birthday\" or \"Anniversary\", then enter a name (a title for anniversaries) and a date, and save.\n\n[Edit]\nTap the edit button at the right of a row to change its details. You can also swipe the row left and choose Edit.\n\n[Delete]\nSwipe the row left and choose Delete. You will be asked to confirm, and deletion cannot be undone.\n\n[Reorder]\nTouch and hold a row, then drag it within People or Anniversary. The order is saved.\n\n[How 周年 is counted]\n周年 ignores the month and day — it stays the same for the whole year. The year you register is 0周年, and the next year is 1周年."
+          }
+        }
+      }
+    },
+    "家族の年齢を比較" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare family ages"
+          }
+        }
+      }
+    },
+    "家族の年齢比較" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family ages"
           }
         }
       }
@@ -2434,6 +2826,28 @@
         }
       }
     },
+    "年を探す" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a year"
+          }
+        }
+      }
+    },
+    "年表の干支は、絵文字のみ（🐴）、漢字のみ（午）、両方（🐴 午）、非表示から選べます。年の詳細ではどの設定でも干支を確認できます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose emoji only (🐴), kanji only (午), both (🐴 午), or hide the zodiac sign in the list. Year details always show the zodiac sign."
+          }
+        }
+      }
+    },
     "年齢" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2445,6 +2859,17 @@
         }
       }
     },
+    "年齢・西暦・和暦から検索" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by age, year, or Japanese era"
+          }
+        }
+      }
+    },
     "年齢を指定すると、その年齢の方が生まれた年へ移動します。行をタップすると、その年のカレンダーが開きます。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2452,6 +2877,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter an age to jump to the year someone of that age was born. Tap a row to open that year's calendar."
+          }
+        }
+      }
+    },
+    "年齢を比較するには、2人以上の生年月日を登録してください。設定の「自分」も含められます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add at least two confirmed birth dates to compare ages. Your birth date in Settings counts too."
           }
         }
       }
@@ -2592,17 +3028,6 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
-    "日付を確認してください" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please check the date"
-          }
-        }
-      }
-    },
     "日の吉凶を表す6日周期" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2610,6 +3035,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A six-day cycle of lucky and unlucky days"
+          }
+        }
+      }
+    },
+    "日付を確認してください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please check the date"
           }
         }
       }
@@ -2673,6 +3109,17 @@
         }
       }
     },
+    "この年の情報" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this year"
+          }
+        }
+      }
+    },
     "書き出しました" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2709,6 +3156,17 @@
     "月" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
+    },
+    "月の満ち欠け" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moon phases"
+          }
+        }
+      }
     },
     "木の兄（き のえ）" : {
       "extractionState" : "manual",
@@ -2880,6 +3338,17 @@
         }
       }
     },
+    "比較する人（%@人）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People (%@)"
+          }
+        }
+      }
+    },
     "水の兄（みず のえ）" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2979,6 +3448,28 @@
         }
       }
     },
+    "満%@歳" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age %@"
+          }
+        }
+      }
+    },
+    "満%@歳・数え%@歳" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age %@ · 数え %@"
+          }
+        }
+      }
+    },
     "満年齢" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2997,6 +3488,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap any Japanese term to see what it means"
+          }
+        }
+      }
+    },
+    "漢字のみ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanji only"
           }
         }
       }
@@ -3100,6 +3602,17 @@
         }
       }
     },
+    "生まれた日の年齢を比較します" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare ages on the day this person was born"
+          }
+        }
+      }
+    },
     "生まれるまであと%lld年" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3107,6 +3620,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld years before birth"
+          }
+        }
+      }
+    },
+    "生まれる前や記念日より前の年も、年齢や周年をマイナスで表示します。オフでも年の詳細やメモは開けます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show negative values for years before a birth or event. You can still open year details and notes when this is off."
           }
         }
       }
@@ -3144,17 +3668,6 @@
         }
       }
     },
-    "生年月日を確認して、保存し直してください" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please check your date of birth and save it again"
-          }
-        }
-      }
-    },
     "生年月日をもとに、小学1年から大学4年までの学年を一覧に表示します。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3162,6 +3675,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uses the date of birth to show each grade from elementary school year 1 through university year 4."
+          }
+        }
+      }
+    },
+    "生年月日を確認して、保存し直してください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please check your date of birth and save it again"
           }
         }
       }
@@ -3321,6 +3845,17 @@
         }
       }
     },
+    "絵文字のみ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji only"
+          }
+        }
+      }
+    },
     "羊" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3339,6 +3874,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Myself"
+          }
+        }
+      }
+    },
+    "自分のメモ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My notes"
+          }
+        }
+      }
+    },
+    "自分の年表" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My timeline"
           }
         }
       }
@@ -3427,6 +3984,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snake"
+          }
+        }
+      }
+    },
+    "表示" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        }
+      }
+    },
+    "表示する年" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Years to show"
           }
         }
       }
@@ -3530,6 +4109,17 @@
         }
       }
     },
+    "誕生前" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet born"
+          }
+        }
+      }
+    },
     "誕生日" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3614,6 +4204,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import"
+          }
+        }
+      }
+    },
+    "読み込めなかったデータがあるため書き出せません。設定の「ファイルから読み込む」で復元してください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some data could not be loaded, so it can't be exported. Restore from a backup with “Import from a file” in Settings."
           }
         }
       }
@@ -3784,6 +4385,17 @@
         }
       }
     },
+    "非表示" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        }
+      }
+    },
     "馬" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3824,28 +4436,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dragon"
-          }
-        }
-      }
-    },
-    "メモを読み込めなかったため、元のデータを守るために削除を止めています。設定の「ファイルから読み込む」で復元できます" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletion is paused to protect your notes, which could not be loaded. You can restore from a backup with “Import from a file” in Settings."
-          }
-        }
-      }
-    },
-    "読み込めなかったデータがあるため書き出せません。設定の「ファイルから読み込む」で復元してください" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some data could not be loaded, so it can't be exported. Restore from a backup with “Import from a file” in Settings."
           }
         }
       }

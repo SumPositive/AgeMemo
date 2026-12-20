@@ -16,6 +16,7 @@ struct CalendarTermSheet: View {
         // ほかのシートとそろえて左上に閉じるボタンを置く
         NavigationStack {
             content
+                .washiSheet()
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -82,7 +83,9 @@ struct CalendarTermSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             // 用語そのものは暦の言葉なので訳さず、読みだけ言語に合わせる
             Text(verbatim: term.kanji)
-                .font(.largeTitle.bold())
+                // 年詳細と同じ明朝体で暦の用語を示す
+                .font(.custom("HiraMinProN-W6", size: 34, relativeTo: .largeTitle))
+                .foregroundStyle(Color.nenrinInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
 

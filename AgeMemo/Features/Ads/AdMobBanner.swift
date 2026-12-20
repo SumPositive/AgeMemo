@@ -38,30 +38,35 @@ struct HeaderBannerView: View {
     @State private var adReady = AdReadyState.shared
 
     var body: some View {
-        if hidesBannerForSnapshot {
-            // App Store用スクリーンショットには広告枠を含めない
-            Color.clear.frame(height: 0)
-        } else if !AdMobConfig.bannerUnitID.isEmpty {
-            Group {
-                // 初期化が済むまでは枠だけ確保し、レイアウトが後から動かないようにする
-                if adReady.isReady {
-                    AdMobBannerRepresentable(adUnitID: AdMobConfig.bannerUnitID)
-                } else {
-                    Color.clear
-                }
+        if !hidesBannerForSnapshot, !AdMobConfig.bannerUnitID.isEmpty {
+            ViewThatFits(in: .horizontal) {
+                // 分割表示などで広告が収まらない場合は帯ごと省く
+                banner
+                Color.clear.frame(height: 0)
             }
-                .frame(width: 320, height: 50)
-                .frame(maxWidth: .infinity)
-                // 上下のタップできる要素（ヘルプの(?)・列見出し）との間を空ける。
-                // 誤タップを防ぐだけでなく、広告がアプリの操作面と地続きに
-                // 見えないようにするためにも要る
-                .padding(.vertical, 16)
-                // 広告の載る面だけ地を一段沈め、アプリのUIではないと分かるようにする。
-                // 背景を共有したままだと広告が画面の一部に見えてしまう
-                .background(WashiBackground(colorScheme: colorScheme, recess: 1))
-        } else {
-            // ユニットID未設定時にEmptyViewを返すとsafeAreaInsetが破綻するため高さ0の実体を返す
-            Color.clear.frame(height: 0)
+        }
+    }
+
+    private var banner: some View {
+        Group {
+            // 読み込み前から枠を確保し、一覧の位置を保つ
+            if adReady.isReady {
+                AdMobBannerRepresentable(adUnitID: AdMobConfig.bannerUnitID)
+            } else {
+                Color.clear
+            }
+        }
+        .frame(width: 320, height: 50)
+        .frame(maxWidth: .infinity)
+        // 下のナビゲーションボタンとの間に誤タップ防止の余白を残す
+        .padding(.bottom, 16)
+        .background {
+            // 広告本体は安全領域内に置き、和紙だけをステータスバーの背後まで延ばす
+            WashiBackground(colorScheme: colorScheme, recess: 1)
+                .ignoresSafeArea(edges: .top)
+        }
+        .overlay(alignment: .bottom) {
+            Divider().accessibilityHidden(true)
         }
     }
 
@@ -100,8 +105,7 @@ private struct AdMobBannerRepresentable: UIViewControllerRepresentable {
 
 #else
 struct HeaderBannerView: View {
-    // safeAreaInset に EmptyView を渡すとレイアウトが確定できず
-    // インセットが画面全体に膨張して一覧が隠れるため、高さ0の実体を返す
-    var body: some View { Color.clear.frame(height: 0) }
+    // 広告 SDK がない構成では帯の高さを取らない
+    var body: some View { EmptyView() }
 }
 #endif

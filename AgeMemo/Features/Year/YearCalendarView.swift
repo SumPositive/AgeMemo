@@ -21,14 +21,14 @@ struct CalendarMarkedDay: Equatable {
 
     /// 2月29日は閏年でない年に巡ってこないため、その年は2月28日に付ける
     init(year: Int, month: Int, day: Int, kind: PersonKind) {
-        let isLeapYear = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
         self.month = month
-        self.day = (month == 2 && day == 29 && !isLeapYear) ? 28 : day
+        self.day = CalendarDay.observedDay(year: year, month: month, day: day)
         self.kind = kind
     }
 }
 
 struct YearCalendarView: View {
+    @Environment(AppSettings.self) private var settings
     let row: YearRow
     /// 自分／名簿から開いたときの誕生日・記念日
     let markedDay: CalendarMarkedDay?
@@ -74,14 +74,17 @@ struct YearCalendarView: View {
     }
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 6) {
+            calendarHeader
             monthSwitcher
 
             MonthCalendarView(
                 year: row.gregorian,
                 month: month,
                 markedDay: markedDay?.month == month ? markedDay?.day : nil,
-                markedKind: markedDay?.kind ?? .birthday
+                markedKind: markedDay?.kind ?? .birthday,
+                showsRokuyo: settings.showsRokuyo,
+                showsMoonPhase: settings.showsMoonPhase
             )
                 // 月をまたぐたびに切り替わりが分かるようにする
                 .id(month)
@@ -91,15 +94,38 @@ struct YearCalendarView: View {
         .gesture(
             DragGesture(minimumDistance: 24)
                 .onEnded { value in
-                    guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                    guard abs(value.translation.height) < abs(value.translation.width) else { return }
                     move(by: value.translation.width < 0 ? 1 : -1)
                 }
         )
     }
 
+    /// 月を変えずに六曜と月の満ち欠けを個別に切り替える
+    private var calendarHeader: some View {
+        @Bindable var settings = settings
+        return HStack(spacing: 4) {
+            Text("カレンダー")
+                .font(.headline)
+                .foregroundStyle(Color.nenrinInk)
+                .accessibilityAddTraits(.isHeader)
+            BeginnerHelpBanner(calendarHelp)
+            Spacer(minLength: 0)
+            Menu {
+                Toggle("六曜", isOn: $settings.showsRokuyo)
+                Toggle("月の満ち欠け", isOn: $settings.showsMoonPhase)
+            } label: {
+                Label("表示", systemImage: "slider.horizontal.3")
+                    .font(.subheadline)
+                    .frame(minHeight: 44)
+            }
+            .menuActionDismissBehavior(.disabled)
+            .accessibilityIdentifier("calendar.display")
+        }
+    }
+
     private var calendarHelp: LocalizedStringKey {
         """
-        その年のカレンダーです。日付の下に六曜と月の満ち欠けを添えています。
+        「表示」で六曜と月の満ち欠けを個別に選べます。選んだ内容は次に開く年にも引き継がれます。
 
         【六曜】
         先勝・友引・先負・仏滅・大安・赤口の6日周期で、旧暦の月日から求めます。日取りを選ぶときに探すことの多い大安は赤色で示します。
@@ -146,10 +172,8 @@ struct YearCalendarView: View {
             ) { option in
                 Text(option.title)
             }
-            // 幅が足りないときに削られるのはヘルプ側であって月ではない
+            // 英語の月名を併記した場合も月の表示幅を優先する
             .layoutPriority(1)
-
-            BeginnerHelpBanner(calendarHelp)
 
             Spacer(minLength: 0)
 
@@ -180,14 +204,13 @@ private struct MonthCalendarView: View {
     /// 誕生日・記念日にあたる日。この月に無ければ nil
     let markedDay: Int?
     let markedKind: PersonKind
+    let showsRokuyo: Bool
+    let showsMoonPhase: Bool
 
     @ScaledMetric(relativeTo: .caption2) private var scaledEraFontSize: CGFloat = 9
     @ScaledMetric(relativeTo: .caption2) private var scaledRokuyoFontSize: CGFloat = 9
     @ScaledMetric(relativeTo: .caption2) private var scaledMoonFontSize: CGFloat = 8
     @ScaledMetric(relativeTo: .caption2) private var scaledWeekdayEnglishFontSize: CGFloat = 9
-    // 1か月表示になり余裕ができたので日付を大きくする。六曜と月の満ち欠けの行の分だけ高くする
-    @ScaledMetric(relativeTo: .body) private var scaledDayHeight: CGFloat = 64
-
     /// 漢字語をタップしたときに開く解説
     @State private var selectedTerm: CalendarTerm?
 
@@ -257,15 +280,16 @@ private struct MonthCalendarView: View {
                     if let day {
                         dayCell(day)
                     } else {
-                        Color.clear
-                            .frame(height: scaledDayHeight)
+                        // 月初の空欄は週の高さに影響させない
+                        Color.clear.frame(height: 0)
                     }
                 }
             }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(.background, in: RoundedRectangle(cornerRadius: 12))
+        // 日付の細かな文字には繊維のない紙を敷く
+        .background(Color.nenrinPage, in: RoundedRectangle(cornerRadius: 12))
         .overlay {
             RoundedRectangle(cornerRadius: 12)
                 .stroke(Color(uiColor: .separator), lineWidth: 0.5)
@@ -277,8 +301,9 @@ private struct MonthCalendarView: View {
 
     private func dayCell(_ day: Int) -> some View {
         let era = eraTransitions[day]
-        let rokuyo = rokuyo(for: day)
-        let moon = moonPhase(for: day)
+        // 非表示の項目は計算と読み上げの両方から外す
+        let rokuyo = showsRokuyo ? Rokuyo(year: year, month: month, day: day) : nil
+        let moon = showsMoonPhase ? MoonPhase(year: year, month: month, day: day) : nil
         let isToday = day == today
         let isMarked = day == markedDay
         return VStack(spacing: 0) {
@@ -296,7 +321,7 @@ private struct MonthCalendarView: View {
                 .background {
                     if isToday {
                         Capsule()
-                            .fill(Color.accentColor)
+                            .fill(Color.nenrinIndigo)
                             .frame(minWidth: 22)
                     }
                 }
@@ -328,7 +353,9 @@ private struct MonthCalendarView: View {
                     .minimumScaleFactor(0.6)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: scaledDayHeight)
+        // 六曜・月齢・改元の表示に応じて週の高さを決める
+        .padding(.vertical, 3)
+        .frame(maxWidth: .infinity)
         .background {
             if isMarked {
                 RoundedRectangle(cornerRadius: 6)
@@ -356,14 +383,6 @@ private struct MonthCalendarView: View {
         Color(uiColor: UIColor { traits in
             traits.userInterfaceStyle == .dark ? .systemYellow : .systemOrange
         })
-    }
-
-    private func moonPhase(for day: Int) -> MoonPhase? {
-        MoonPhase(year: year, month: month, day: day)
-    }
-
-    private func rokuyo(for day: Int) -> Rokuyo? {
-        Rokuyo(year: year, month: month, day: day)
     }
 
     private func accessibilityLabel(

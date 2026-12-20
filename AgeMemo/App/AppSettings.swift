@@ -17,6 +17,35 @@ enum DisplayMode: Int, CaseIterable, Identifiable {
     }
 }
 
+/// 年表の干支欄は十二支の絵文字と漢字を選べる。年詳細の解説は常に残す
+enum ZodiacDisplay: String, CaseIterable, Identifiable {
+    case emoji
+    case kanji
+    case both
+    case hidden
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .emoji: "絵文字のみ"
+        case .kanji: "漢字のみ"
+        case .both: "両方"
+        case .hidden: "非表示"
+        }
+    }
+
+    /// 干支の表記は言語にかかわらず同じ文字を使う
+    func text(for branch: EarthlyBranch) -> String? {
+        switch self {
+        case .emoji: branch.emoji
+        case .kanji: branch.kanji
+        case .both: "\(branch.emoji) \(branch.kanji)"
+        case .hidden: nil
+        }
+    }
+}
+
 enum AppFontScale: Int, CaseIterable, Identifiable {
     case system
     case standard
@@ -145,6 +174,20 @@ final class AppSettings {
         }
     }
 
+    /// 年詳細で選んだ暦の表示をすべての年で共有する
+    var showsRokuyo: Bool {
+        didSet { defaults.set(showsRokuyo, forKey: Key.showsRokuyo) }
+    }
+
+    var showsMoonPhase: Bool {
+        didSet { defaults.set(showsMoonPhase, forKey: Key.showsMoonPhase) }
+    }
+
+    /// 負の年齢と周年は一覧だけで表示を切り替える
+    var showsNegativeAges: Bool {
+        didSet { defaults.set(showsNegativeAges, forKey: Key.showsNegativeAges) }
+    }
+
     /// 数え年を補足として表示するか。一覧の年齢列は常に満年齢
     var showsTraditionalAge: Bool {
         didSet { defaults.set(showsTraditionalAge, forKey: Key.showsTraditionalAge) }
@@ -155,9 +198,9 @@ final class AppSettings {
         didSet { defaults.set(gender.rawValue, forKey: Key.gender) }
     }
 
-    /// 干支を一覧に表示する
-    var showsZodiac: Bool {
-        didSet { defaults.set(showsZodiac, forKey: Key.showsZodiac) }
+    /// 選択肢の並びを変えても表示設定を保てるよう文字列で保存する
+    var zodiacDisplay: ZodiacDisplay {
+        didSet { defaults.set(zodiacDisplay.rawValue, forKey: Key.zodiacDisplay) }
     }
 
     /// 還暦などの長寿祝いを一覧に表示する
@@ -264,9 +307,13 @@ final class AppSettings {
         static let lastJumpInput = "lastJumpInput"
         static let jumpSelectionUseCounts = "jumpSelectionUseCounts"
         static let showsMemo = "showsMemo"
+        static let showsRokuyo = "showsRokuyo"
+        static let showsMoonPhase = "showsMoonPhase"
+        static let showsNegativeAges = "showsNegativeAges"
         static let showsTraditionalAge = "showsTraditionalAge"
         static let gender = "gender"
-        static let showsZodiac = "showsZodiac"
+        static let zodiacDisplay = "zodiacDisplay"
+        static let legacyShowsZodiac = "showsZodiac"
         static let showsLongevity = "showsLongevity"
         static let showsUnluckyYear = "showsUnluckyYear"
         static let showsSchoolAge = "showsSchoolAge"
@@ -284,8 +331,10 @@ final class AppSettings {
         keepsFontScaleChoices = initialFontScale != .system
         appearanceMode = AppearanceMode(rawValue: defaults.integer(forKey: Key.appearanceMode)) ?? .system
         gender = Gender(rawValue: defaults.integer(forKey: Key.gender)) ?? .unspecified
-        // 補助表示はすべて既定OFF。未設定なら false を返す読み出しを使う
-        showsZodiac = defaults.bool(forKey: Key.showsZodiac)
+        // 旧版のオンは絵文字と漢字の両方、オフと未設定は非表示を引き継ぐ
+        zodiacDisplay = defaults.string(forKey: Key.zodiacDisplay).flatMap(ZodiacDisplay.init(rawValue:))
+            ?? (defaults.bool(forKey: Key.legacyShowsZodiac) ? .both : .hidden)
+        // 他の補助表示は既定でオフ
         showsLongevity = defaults.bool(forKey: Key.showsLongevity)
         showsUnluckyYear = defaults.bool(forKey: Key.showsUnluckyYear)
         showsSchoolAge = defaults.bool(forKey: Key.showsSchoolAge)
@@ -303,6 +352,10 @@ final class AppSettings {
         // 既定ONのものは bool(forKey:) だと未設定でも false になるため、
         // object(forKey:) で「未設定」を見分ける
         showsMemo = defaults.object(forKey: Key.showsMemo) as? Bool ?? true
+        // 初回と旧版からの移行時は従来どおり両方を表示する
+        showsRokuyo = defaults.object(forKey: Key.showsRokuyo) as? Bool ?? true
+        showsMoonPhase = defaults.object(forKey: Key.showsMoonPhase) as? Bool ?? true
+        showsNegativeAges = defaults.bool(forKey: Key.showsNegativeAges)
         showsTraditionalAge = defaults.bool(forKey: Key.showsTraditionalAge)
     }
 }

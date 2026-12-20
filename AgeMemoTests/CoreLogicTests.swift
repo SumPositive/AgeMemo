@@ -4,6 +4,53 @@ import XCTest
 @testable import AgeMemo
 
 final class CoreLogicTests: XCTestCase {
+    /// 自分の誕生日時点と、その年の誕生日に迎える年齢は別に求める
+    func testFamilyAgeOnBirthDate() throws {
+        let mother = FamilyMember(id: .person(UUID()), name: "母", birthday: try XCTUnwrap(CalendarDay(isoString: "1962-10-05")))
+        let birthday = try XCTUnwrap(CalendarDay(isoString: "1990-04-01"))
+        XCTAssertEqual(mother.age(in: 1990, showsNegativeAges: false), 28)
+        XCTAssertEqual(mother.age(on: birthday), 27)
+        XCTAssertEqual(mother.age(on: try XCTUnwrap(CalendarDay(isoString: "1990-10-05"))), 28)
+        XCTAssertEqual(mother.age(on: mother.birthday), 0)
+        XCTAssertNil(mother.age(on: try XCTUnwrap(CalendarDay(isoString: "1962-10-04"))))
+        XCTAssertNil(mother.age(in: 1961, showsNegativeAges: false))
+        XCTAssertEqual(mother.age(in: 1961, showsNegativeAges: true), -1)
+    }
+
+    /// 同じ名前でもIDで区別し、記念日や日付の確認待ちは含めない
+    func testFamilyComparisonMembers() throws {
+        let date = try XCTUnwrap(CalendarDay(isoString: "2000-02-29"))
+        let first = Person(name: "葵", birthDate: date)
+        let second = Person(name: "葵", birthDate: date)
+        let anniversary = Person(name: "結婚", birthDate: date, kind: .anniversary)
+        var pending = Person(name: "確認待ち", birthDate: date)
+        pending.unconfirmedLegacyBirthDate = Date()
+        let people = [first, anniversary, pending, second]
+        let family = FamilyMember.members(ownBirthday: date, people: people, selectedID: second.id)
+        XCTAssertEqual(family.map(\.id), [.myself, .person(second.id), .person(first.id)])
+        let roster = FamilyMember.members(ownBirthday: nil, people: people, selectedID: anniversary.id)
+        XCTAssertEqual(roster.map(\.id), [.person(first.id), .person(second.id)])
+        XCTAssertEqual(roster.first?.age(on: try XCTUnwrap(CalendarDay(isoString: "2025-02-28"))), 24)
+        XCTAssertEqual(roster.first?.age(on: try XCTUnwrap(CalendarDay(isoString: "2025-03-01"))), 25)
+    }
+
+    /// 当日・年越し・未来の登録日・うるう日の残り日数を確かめる
+    func testRosterCountdown() throws {
+        let today = try XCTUnwrap(CalendarDay(isoString: "2026-12-31"))
+        XCTAssertEqual(today.nextOccurrence(from: today)?.days, 0)
+        let newYear = try XCTUnwrap(CalendarDay(isoString: "1990-01-01"))
+        XCTAssertEqual(newYear.nextOccurrence(from: today)?.days, 1)
+        XCTAssertEqual(newYear.nextOccurrence(from: today)?.year, 2027)
+        let future = try XCTUnwrap(CalendarDay(isoString: "2028-01-01"))
+        XCTAssertEqual(future.nextOccurrence(from: today)?.days, 366)
+
+        let leapDay = try XCTUnwrap(CalendarDay(isoString: "2000-02-29"))
+        let february = try XCTUnwrap(CalendarDay(isoString: "2027-02-28"))
+        XCTAssertEqual(leapDay.nextOccurrence(from: february)?.days, 0)
+        let march = try XCTUnwrap(CalendarDay(isoString: "2027-03-01"))
+        XCTAssertEqual(leapDay.nextOccurrence(from: march)?.days, 365)
+    }
+
     func testMonthCalendarFollowsWeekStart() {
         // 2026年10月1日は木曜日。開始曜日を変えても見出しと空欄を揃える
         XCTAssertEqual(MonthCalendarWeekLayout.weekdayIndices(firstWeekday: 1), [0, 1, 2, 3, 4, 5, 6])
@@ -214,6 +261,24 @@ final class CoreLogicTests: XCTestCase {
 
 @MainActor
 final class AppSettingsTests: XCTestCase {
+    /// 旧版の表示設定を引き継ぎ、新しい選択を再起動後も優先する
+    func testZodiacDisplayMigrationAndPersistence() throws {
+        let suiteName = "AppSettingsTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        XCTAssertEqual(AppSettings(defaults: defaults).zodiacDisplay, .hidden)
+        defaults.set(false, forKey: "showsZodiac")
+        XCTAssertEqual(AppSettings(defaults: defaults).zodiacDisplay, .hidden)
+        defaults.set(true, forKey: "showsZodiac")
+        let settings = AppSettings(defaults: defaults)
+        XCTAssertEqual(settings.zodiacDisplay, .both)
+        for mode in ZodiacDisplay.allCases {
+            settings.zodiacDisplay = mode
+            XCTAssertEqual(AppSettings(defaults: defaults).zodiacDisplay, mode)
+        }
+    }
+
     /// 新規利用時は補助的な数え年を表示しない
     func testTraditionalAgeDefaultsToOff() throws {
         let suiteName = "AppSettingsTests.\(UUID().uuidString)"
@@ -222,6 +287,44 @@ final class AppSettingsTests: XCTestCase {
 
         let settings = AppSettings(defaults: defaults)
         XCTAssertFalse(settings.showsTraditionalAge)
+    }
+
+    /// カレンダーは従来の表示で始まり、項目ごとに選択を記憶する
+    func testCalendarDisplayPreferences() throws {
+        let suiteName = "AppSettingsTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settings = AppSettings(defaults: defaults)
+        XCTAssertTrue(settings.showsRokuyo)
+        XCTAssertTrue(settings.showsMoonPhase)
+
+        settings.showsRokuyo = false
+        let moonOnly = AppSettings(defaults: defaults)
+        XCTAssertFalse(moonOnly.showsRokuyo)
+        XCTAssertTrue(moonOnly.showsMoonPhase)
+
+        moonOnly.showsMoonPhase = false
+        let datesOnly = AppSettings(defaults: defaults)
+        XCTAssertFalse(datesOnly.showsRokuyo)
+        XCTAssertFalse(datesOnly.showsMoonPhase)
+
+        datesOnly.showsRokuyo = true
+        let rokuyoOnly = AppSettings(defaults: defaults)
+        XCTAssertTrue(rokuyoOnly.showsRokuyo)
+        XCTAssertFalse(rokuyoOnly.showsMoonPhase)
+    }
+
+    /// 負の値は初期状態で隠し、表示の選択を次回も引き継ぐ
+    func testNegativeAgePreference() throws {
+        let suiteName = "AppSettingsTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settings = AppSettings(defaults: defaults)
+        XCTAssertFalse(settings.showsNegativeAges)
+        settings.showsNegativeAges = true
+        XCTAssertTrue(AppSettings(defaults: defaults).showsNegativeAges)
     }
 
     /// 生まれ年一覧と自分・名簿一覧は別々に並び順を保持する
@@ -243,12 +346,40 @@ final class AppSettingsTests: XCTestCase {
 }
 
 final class YearColumnMetricsTests: XCTestCase {
+    /// 一覧には十干を含めず、選んだ十二支の表記だけを出す
+    func testZodiacDisplayText() {
+        XCTAssertEqual(ZodiacDisplay.emoji.text(for: .horse), "🐴")
+        XCTAssertEqual(ZodiacDisplay.kanji.text(for: .horse), "午")
+        XCTAssertEqual(ZodiacDisplay.both.text(for: .horse), "🐴 午")
+        XCTAssertNil(ZodiacDisplay.hidden.text(for: .horse))
+    }
+
+    /// 干支が非表示でも九星は残し、単独の干支は両方表示より幅を詰める
+    func testZodiacColumnWidths() {
+        for mode in ZodiacDisplay.allCases {
+            let layout = YearColumnMetrics.layout(
+                availableWidth: 375, fontSize: 17, zodiacDisplay: mode,
+                wantsNineStar: true, wantsBadgeColumn: false
+            )
+            XCTAssertEqual(layout.columns.zodiacDisplay, mode)
+            XCTAssertTrue(layout.columns.showsZodiacColumn)
+            XCTAssertEqual(layout.columns.stacksNineStar, mode != .hidden)
+            XCTAssertEqual(layout.columns.zodiacWidth(fontSize: 17), 17 * 0.7 * 4, accuracy: 0.001)
+        }
+
+        let widths = ZodiacDisplay.allCases.map { mode in
+            YearColumnMetrics.Columns(zodiacDisplay: mode, showsNineStar: false, reservesBadgeColumn: false)
+                .zodiacWidth(fontSize: 20)
+        }
+        XCTAssertEqual(widths, [30, 30, 52, 0])
+    }
+
     /// 広い幅では文字を縮めず、指定した補助列も維持する
     func testWideLayoutKeepsFullScaleAndColumns() {
         let layout = YearColumnMetrics.layout(
             availableWidth: 440,
             fontSize: 17,
-            wantsZodiac: true,
+            zodiacDisplay: .both,
             wantsNineStar: true,
             wantsBadgeColumn: true
         )
@@ -265,7 +396,7 @@ final class YearColumnMetricsTests: XCTestCase {
         let layout = YearColumnMetrics.layout(
             availableWidth: availableWidth,
             fontSize: fontSize,
-            wantsZodiac: true,
+            zodiacDisplay: .both,
             wantsNineStar: true,
             wantsBadgeColumn: true
         )

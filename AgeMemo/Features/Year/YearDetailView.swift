@@ -42,19 +42,13 @@ struct YearDetailView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    if isBeginner {
-                        // 漢字がタップできることは見た目では分からないため案内する
-                        Text("漢字（熟語）をタップすると解説を表示します")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                    }
-
                     summary
                     if showsMemo {
                         memoEditor
                     }
+                    milestones
+                    // 年単位の情報を月別カレンダーの前にまとめる
+                    calendarAttributes
                     YearCalendarView(row: row, markedDay: markedDay)
                 }
                 // 縦スクロールでは、幅を超えた子が左右へはみ出して切れる。
@@ -74,6 +68,7 @@ struct YearDetailView: View {
             .scrollDismissesKeyboard(.interactively)
             .scrollIndicators(.hidden)
             // 年は本文の見出しに出るため、シートのタイトルには置かない
+            .washiSheet()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 // 閉じるボタンは全シートで左上にそろえる
@@ -165,6 +160,7 @@ struct YearDetailView: View {
             // 改元年は元号を並べず、年初の元号だけを見出しに置く。
             // 元号の名だけを切り出してタップできるようにする
             HStack(spacing: 0) {
+                NenrinRings().padding(.trailing, 7)
                 Text(verbatim: "\(String(row.gregorian))年  ")
                 if let headlineEra = headlineEraSpan {
                     Text(verbatim: headlineEra.eraName)
@@ -174,7 +170,9 @@ struct YearDetailView: View {
                     Text(verbatim: headlineEraText)
                 }
             }
-            .font(.title2.bold())
+            // 年の見出しだけ明朝体にし、暦の数値や本文は標準書体を保つ
+            .font(.custom("HiraMinProN-W6", size: 22, relativeTo: .title2))
+            .foregroundStyle(Color.nenrinInk)
             // 特大では「1988年 昭和63年」が幅を超えるため、1行のまま縮小する
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -224,33 +222,66 @@ struct YearDetailView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background(
-                    Color(.secondarySystemFill),
+                    Color.accentColor.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: 10, style: .continuous)
                 )
             }
+        }
+    }
 
-            if let longevity {
-                HStack(spacing: 0) {
-                    Text(verbatim: "🎉 ")
-                    Text(verbatim: "\(longevity.name)（\(longevity.kana)）")
-                        .calendarTermTappable(longevity.term, selection: $selectedTerm)
+    /// 見出しの書体と読み上げ時の区切りをそろえる
+    private func sectionHeading(_ title: Text) -> some View {
+        title
+            .font(.headline)
+            .foregroundStyle(Color.nenrinInk)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 該当する節目がない年は見出しも余白も作らない
+    @ViewBuilder
+    private var milestones: some View {
+        let longevity = self.longevity
+        let unluckyYear = self.unluckyYear
+        let schoolMilestone = self.schoolMilestone
+        if longevity != nil || unluckyYear != nil || schoolMilestone != nil {
+            VStack(alignment: .leading, spacing: 8) {
+                sectionHeading(Text("節目"))
+                if let longevity {
+                    HStack(spacing: 0) {
+                        Text(verbatim: "🎉 ")
+                        Text(verbatim: "\(longevity.name)（\(longevity.kana)）")
+                            .calendarTermTappable(longevity.term, selection: $selectedTerm)
+                    }
+                    .foregroundStyle(.tint)
                 }
-                .foregroundStyle(.tint)
-            }
 
-            if let unluckyYear {
-                Text(verbatim: unluckyYear.isMajor ? "\(unluckyYear.name)（大厄）" : unluckyYear.name)
-                    .foregroundStyle(.red)
-                    .calendarTermTappable(unluckyYear.term, selection: $selectedTerm)
-            }
-
-            if let schoolMilestone {
-                HStack(spacing: 0) {
-                    Text(verbatim: "🎓 ")
-                    Text(schoolMilestone.name)
-                        .calendarTermTappable(CalendarTermGlossary.schoolYear, selection: $selectedTerm)
+                if let unluckyYear {
+                    Text(verbatim: unluckyYear.isMajor ? "\(unluckyYear.name)（大厄）" : unluckyYear.name)
+                        .foregroundStyle(.red)
+                        .calendarTermTappable(unluckyYear.term, selection: $selectedTerm)
                 }
-                .foregroundStyle(.secondary)
+
+                if let schoolMilestone {
+                    HStack(spacing: 0) {
+                        Text(verbatim: "🎓 ")
+                        Text(schoolMilestone.name)
+                            .calendarTermTappable(CalendarTermGlossary.schoolYear, selection: $selectedTerm)
+                    }
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    /// 暦の用語と解説の案内はカレンダーの下にまとめる
+    private var calendarAttributes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionHeading(Text("この年の情報"))
+            if isBeginner {
+                Text("漢字（熟語）をタップすると解説を表示します")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // 暦の属性はラベルの幅を揃えて、値の先頭を縦にそろえる。
@@ -283,11 +314,6 @@ struct YearDetailView: View {
                 }
             }
         }
-        // 改元年は元号が2つ並んで長くなるため、まず縮小で1行に収める。
-        // en の読み（ローマ字）＋特大では縮小だけでは足りないので、
-        // 2行までの折り返しを許して端が切れないようにする
-        .lineLimit(2)
-        .minimumScaleFactor(0.4)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -302,8 +328,10 @@ struct YearDetailView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(width: attributeLabelWidth, alignment: .leading)
+            // 長い読みは小さくしすぎず、値の列で折り返す
             value()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.nenrinInk)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -498,18 +526,43 @@ struct YearDetailView: View {
 
     private var memoEditor: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("メモ")
-                .font(.headline)
+            // 名簿のメモは書き込む相手が分かるようにする
+            HStack(alignment: .firstTextBaseline) {
+                if ageDisplayMode == .person, let name = selectedPerson?.name {
+                    sectionHeading(Text("\(name)のメモ"))
+                } else {
+                    sectionHeading(Text("自分のメモ"))
+                }
+                if isMemoFocused {
+                    Spacer(minLength: 8)
+                    Text(verbatim: "\(memoText.count) / \(AppConfig.maximumMemoLength)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
+            }
 
             // TextEditor は空でも決め打ちの高さを取るため、1行から伸びる
             // TextField を使う。100字なので数行で収まる
-            TextField("この年の出来事", text: $memoText, axis: .vertical)
+            TextField("", text: $memoText, axis: .vertical)
+                .accessibilityLabel("この年、どんなことがありましたか？")
                 .lineLimit(1...)
+                // 入力文字の大きさを保ち、空欄の案内だけを幅に合わせて縮める
+                .background(alignment: .leading) {
+                    if memoText.isEmpty {
+                        Text("この年、どんなことがありましたか？")
+                            .foregroundStyle(Color(uiColor: .placeholderText))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
                 // メモを読めずに保護しているあいだは入力させない（理由は下に出る）
                 .disabled(memoStore.isProtectingUnreadableFile)
                 .focused($isMemoFocused)
                 .padding(8)
-                .background(.background, in: RoundedRectangle(cornerRadius: 10))
+                .background(Color.nenrinPage, in: RoundedRectangle(cornerRadius: 10))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10)
                         .stroke(Color(uiColor: .separator), lineWidth: 0.5)

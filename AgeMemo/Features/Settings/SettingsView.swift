@@ -205,13 +205,25 @@ struct SettingsView: View {
                 }
 
                 Section("一覧に表示する") {
-                    Toggle(isOn: $settings.showsZodiac) {
-                        HStack(alignment: .center, spacing: 4) {
-                            Text("干支")
-                            BeginnerHelpBanner("一覧の各年に干支を絵文字と漢字で表示します。")
+                    // 年の行を残したまま、負の値だけを表示対象に戻す
+                    Toggle(isOn: $settings.showsNegativeAges) {
+                        HStack(spacing: 4) {
+                            Text("マイナスの年齢・周年")
+                            BeginnerHelpBanner("生まれる前や記念日より前の年も、年齢や周年をマイナスで表示します。オフでも年の詳細やメモは開けます。")
                         }
                     }
-                    .accessibilityIdentifier("toggle.zodiac")
+                    .accessibilityIdentifier("toggle.negativeAges")
+
+                    // 一覧に出す十二支の表記を他の表示設定と同じ操作で選ぶ
+                    dropdownRow(
+                        "干支",
+                        help: "年表の干支は、絵文字のみ（🐴）、漢字のみ（午）、両方（🐴 午）、非表示から選べます。年の詳細ではどの設定でも干支を確認できます。",
+                        kind: .zodiac,
+                        selection: $settings.zodiacDisplay
+                    ) { display in
+                        Text(display.title)
+                    }
+                    .accessibilityIdentifier("picker.zodiac")
 
                     Toggle(isOn: $settings.showsNineStar) {
                         HStack(alignment: .center, spacing: 4) {
@@ -286,8 +298,8 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle("設定")
-            .navigationBarTitleDisplayMode(.inline)
+            .washiSheet()
+            .nenrinTitle(Text("設定"))
             .toolbar {
                 // 閉じるボタンは全シートで左上にそろえる
                 ToolbarItem(placement: .cancellationAction) {
@@ -314,4 +326,5 @@ private enum SettingsDropdownKind {
     case fontScale
     case appearance
     case gender
+    case zodiac
 }

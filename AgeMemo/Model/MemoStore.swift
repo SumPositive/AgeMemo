@@ -51,6 +51,16 @@ final class MemoStore {
         memos[owner]?[year]?.text
     }
 
+    /// 自動保存を待つ間も、空白だけのメモや年表の範囲外の年は件数に含めない
+    func yearsWithMemos(for owner: MemoOwner) -> Set<Int> {
+        guard let entries = memos[owner] else { return [] }
+        return Set(entries.compactMap { year, memo in
+            guard AppConfig.yearRange.contains(year),
+                  !memo.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            return year
+        })
+    }
+
     /// その持ち主がメモを1件でも持っているか。人を消すときの確認に使う
     func hasMemos(for owner: MemoOwner) -> Bool {
         !(memos[owner]?.isEmpty ?? true)

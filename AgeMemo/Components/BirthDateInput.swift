@@ -511,6 +511,7 @@ struct BirthDateInputSheet<Header: View>: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
             .navigationTitle(title)
+            .washiSheet()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

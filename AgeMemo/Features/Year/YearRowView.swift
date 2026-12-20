@@ -20,18 +20,11 @@ enum YearColumnMetrics {
 
     /// 干支と九星を積むときの九星の縮小率。列幅もこれを基準に決まる
     static let nineStarScale: CGFloat = 0.70
-    /// 干支だけのときの列幅倍率
-    static let zodiacOnlyWidthRatio: CGFloat = 2.6
     /// 学齢・賀寿・厄年の縮小率
     static let badgeScale: CGFloat = 0.66
 
     /// 文字を縮められる下限。これ以上小さくすると一覧として読めなくなる
     static let minimumTextScale: CGFloat = 0.5
-
-    /// 干支・九星列の幅。九星を出すかどうかで基準が変わる
-    static func zodiacWidth(fontSize: CGFloat, showsNineStar: Bool) -> CGFloat {
-        showsNineStar ? fontSize * nineStarScale * 4 : fontSize * zodiacOnlyWidthRatio
-    }
 
     /// 学齢・賀寿・厄年の列幅。最長の「大還暦」（3文字）に合わせる
     static func badgeWidth(fontSize: CGFloat) -> CGFloat {
@@ -40,9 +33,21 @@ enum YearColumnMetrics {
 
     /// 出す列の構成。行と見出しで同じ値を使う
     struct Columns: Equatable {
-        var showsZodiac: Bool
+        var zodiacDisplay: ZodiacDisplay
         var showsNineStar: Bool
         var reservesBadgeColumn: Bool
+
+        var showsZodiac: Bool { zodiacDisplay != .hidden }
+
+        /// 一文字でも見出しの「干支」が入る幅を確保し、九星は四文字に合わせる
+        func zodiacWidth(fontSize: CGFloat) -> CGFloat {
+            if showsNineStar { return fontSize * YearColumnMetrics.nineStarScale * 4 }
+            switch zodiacDisplay {
+            case .emoji, .kanji: return fontSize * 1.5
+            case .both: return fontSize * 2.6
+            case .hidden: return 0
+            }
+        }
 
         /// 干支・九星をまとめた1列を出すか
         var showsZodiacColumn: Bool { showsZodiac || showsNineStar }
@@ -85,7 +90,7 @@ enum YearColumnMetrics {
         width += fontSize * eraWidthRatio
         width += fontSize * ageMinWidthRatio
         if columns.showsZodiacColumn {
-            width += zodiacWidth(fontSize: fontSize, showsNineStar: columns.stacksNineStar)
+            width += columns.zodiacWidth(fontSize: fontSize)
         }
         if columns.reservesBadgeColumn {
             width += badgeWidth(fontSize: fontSize)
@@ -105,12 +110,12 @@ enum YearColumnMetrics {
     static func layout(
         availableWidth: CGFloat,
         fontSize: CGFloat,
-        wantsZodiac: Bool,
+        zodiacDisplay: ZodiacDisplay,
         wantsNineStar: Bool,
         wantsBadgeColumn: Bool
     ) -> Layout {
         let wanted = Columns(
-            showsZodiac: wantsZodiac,
+            zodiacDisplay: zodiacDisplay,
             showsNineStar: wantsNineStar,
             reservesBadgeColumn: wantsBadgeColumn
         )
@@ -144,7 +149,7 @@ enum YearColumnMetrics {
         }
 
         // 基本3列を最小の文字で置く。これ以上は削れない
-        let basic = Columns(showsZodiac: false, showsNineStar: false, reservesBadgeColumn: false)
+        let basic = Columns(zodiacDisplay: .hidden, showsNineStar: false, reservesBadgeColumn: false)
         return Layout(scale: minimumTextScale, columnSpacing: minimumColumnSpacing, columns: basic)
     }
 
@@ -153,17 +158,17 @@ enum YearColumnMetrics {
         var candidates = [wanted]
         if wanted.reservesBadgeColumn {
             candidates.append(Columns(
-                showsZodiac: wanted.showsZodiac,
+                zodiacDisplay: wanted.zodiacDisplay,
                 showsNineStar: wanted.showsNineStar,
                 reservesBadgeColumn: false
             ))
         }
         if wanted.stacksNineStar {
             // 干支と九星を積んでいたら、まず九星だけ下ろす
-            candidates.append(Columns(showsZodiac: true, showsNineStar: false, reservesBadgeColumn: false))
+            candidates.append(Columns(zodiacDisplay: wanted.zodiacDisplay, showsNineStar: false, reservesBadgeColumn: false))
         }
         if wanted.showsZodiacColumn {
-            candidates.append(Columns(showsZodiac: false, showsNineStar: false, reservesBadgeColumn: false))
+            candidates.append(Columns(zodiacDisplay: .hidden, showsNineStar: false, reservesBadgeColumn: false))
         }
         return candidates
     }
@@ -198,11 +203,13 @@ struct YearRowView: View {
     let row: YearRow
     let age: Int?
     let memo: String?
+    /// 絞り込み中は年詳細を開かなくてもメモを読み通せるようにする
+    var showsFullMemo = false
     let isCurrentYear: Bool
     let isBirthYear: Bool
-    /// シートから移動した行。背景色で移動先を示す
+    /// 検索先は左端に藍色の線を引く
     var isSelected: Bool = false
-    /// 一覧でタップした行。青系・緑系と区別できる色で示す
+    /// 詳細を開いた行には細い枠を残す
     var isTapped: Bool = false
     /// 還暦・喜寿などの節目。該当しない年は nil
     var longevity: Longevity?
@@ -225,7 +232,7 @@ struct YearRowView: View {
         scale: 1,
         columnSpacing: YearColumnMetrics.columnSpacing,
         columns: YearColumnMetrics.Columns(
-            showsZodiac: false,
+            zodiacDisplay: .hidden,
             showsNineStar: false,
             reservesBadgeColumn: false
         )
@@ -235,13 +242,6 @@ struct YearRowView: View {
 
     /// 行の左右端に空ける幅
     private let edgeInset = YearColumnMetrics.edgeInset
-
-    private var hasMemo: Bool {
-        !(memo?.isEmpty ?? true)
-    }
-
-    /// 2行目はメモのためだけに使う
-    private var hasSecondaryLine: Bool { hasMemo }
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 2 : 5) {
@@ -261,26 +261,43 @@ struct YearRowView: View {
             // 行はそれをそのまま置くだけで、幅の判断はしない
             primaryLine
 
-            if hasSecondaryLine {
-                HStack(spacing: 6) {
-                    if let memo, !memo.isEmpty {
-                        Text(memo)
+            if let memo, !memo.isEmpty {
+                if showsFullMemo {
+                    // 年と本文を区別し、入力した改行もそのまま見せる
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "note.text")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .foregroundStyle(Color.accentColor)
+                            .accessibilityHidden(true)
+                        Text(verbatim: memo)
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 6)
+                    .padding(.horizontal, edgeInset)
+                    .padding(.vertical, 4)
+                } else {
+                    Text(verbatim: memo)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .padding(.leading, 66)
+                        .padding(.trailing, edgeInset)
                 }
-                .padding(.horizontal, 6)
-                .padding(.leading, 60)
             }
         }
-        .foregroundStyle(rowTextColor)
+        .foregroundStyle(Color.nenrinInk)
         .padding(.vertical, compact ? 6 : 10)
         // VStack は中身の自然幅で決まるため、先に親の幅いっぱいへ広げてから
         // 背景を敷く。こうしないとカプセルなど長い中身が行からはみ出す
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(rowBackground)
+        .overlay(alignment: .leading) {
+            ZStack(alignment: .leading) {
+                rowMarks
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -291,29 +308,45 @@ struct YearRowView: View {
         [1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4]
     }
 
-    /// ダークモードの純白は一覧が明滅して見えるため、少し落ち着かせる
-    private var rowTextColor: Color {
-        Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(white: 0.86, alpha: 1)
-                : UIColor.label
-        })
-    }
-
+    /// 当年は藍、生年や記念日の起点は金茶で紙を薄く染める
     private var rowBackground: Color {
-        // タップ行はオレンジ系にして、当年・生年・移動先と区別する
-        if isTapped {
-            Color(uiColor: .systemOrange).opacity(0.30)
-        } else if isSelected {
-            // 移動先は緑系にして、自分／名簿の生年行と区別する
-            Color(uiColor: .systemGreen).opacity(0.30)
+        if isCurrentYear {
+            Color.accentColor.opacity(0.15)
         } else if isBirthYear {
-            Color.accentColor.opacity(0.30)
-        } else if isCurrentYear {
-            // 当年も生年と同じ濃さにしてダークモードでの視認性を保つ
-            Color.accentColor.opacity(0.30)
+            Color.nenrinGold.opacity(0.14)
+        } else if isSelected {
+            Color.accentColor.opacity(0.09)
         } else {
             Color.clear
+        }
+    }
+
+    /// 左端の余白に印を重ね、同じ年に検索とタップが重なっても区別する
+    @ViewBuilder
+    private var rowMarks: some View {
+        if isSelected {
+            Rectangle()
+                .fill(Color.accentColor)
+                .frame(width: 3)
+        }
+        if isCurrentYear {
+            Circle()
+                .fill(Color.accentColor)
+                .frame(width: 6, height: 6)
+                .padding(.leading, 5)
+        }
+        if isBirthYear {
+            // 当年と重なるときは右端に出し、丸印を隠さない
+            Rectangle()
+                .fill(Color.nenrinGold)
+                .frame(width: 5, height: 5)
+                .rotationEffect(.degrees(45))
+                .padding(.horizontal, 5)
+                .frame(maxWidth: .infinity, alignment: isCurrentYear ? .trailing : .leading)
+        }
+        if isTapped {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(Color.accentColor.opacity(0.8), lineWidth: 1.5)
         }
     }
 
@@ -406,33 +439,19 @@ struct YearRowView: View {
             .frame(width: fontSize * YearColumnMetrics.gregorianWidthRatio, alignment: .trailing)
     }
 
-    @ViewBuilder
+    /// 狭い画面で九星だけ省かれても、選択した干支の表記を保つ
     private func zodiacColumn(fontSize: CGFloat, columns: YearColumnMetrics.Columns) -> some View {
-        // 干支と九星も常に縦積み。幅は九星の「一白水星」（4文字）に合わせて
-        // 固定し、行ごとに列位置がずれないようにする。
-        // 何を出すかは layout が決めており、行はそれに従うだけ
-        let width = YearColumnMetrics.zodiacWidth(fontSize: fontSize, showsNineStar: columns.stacksNineStar)
-
-        if columns.stacksNineStar, let nineStar {
-            VStack(alignment: .leading, spacing: 0) {
-                zodiacText(size: fontSize * 0.82)
+        VStack(alignment: .leading, spacing: 0) {
+            if let text = columns.zodiacDisplay.text(for: row.stemBranch.branch) {
+                Text(verbatim: text)
+                    .font(.system(size: columns.stacksNineStar ? fontSize * 0.82 : fontSize))
+                    .lineLimit(1)
+            }
+            if columns.showsNineStar, let nineStar {
                 nineStarText(nineStar, size: fontSize * YearColumnMetrics.nineStarScale)
             }
-            .frame(width: width, alignment: .leading)
-        } else if columns.showsZodiac {
-            // 絵文字＋漢字1文字ぶん
-            zodiacText(size: fontSize)
-                .frame(width: width, alignment: .leading)
-        } else if let nineStar {
-            nineStarText(nineStar, size: fontSize * 0.72)
-                .frame(width: width, alignment: .leading)
         }
-    }
-
-    private func zodiacText(size: CGFloat) -> some View {
-        Text("\(row.stemBranch.branch.emoji) \(row.stemBranch.branch.kanji)")
-            .font(.system(size: size))
-            .lineLimit(1)
+        .frame(width: columns.zodiacWidth(fontSize: fontSize), alignment: .leading)
     }
 
     private func nineStarText(_ nineStar: NineStar, size: CGFloat) -> some View {
@@ -445,10 +464,6 @@ struct YearRowView: View {
 
     /// 行の先頭に置く説明カプセル
     private func alternateAgeHintCapsule(_ hint: AlternateAgeHint) -> some View {
-        // カプセルは説明対象の行そのものに付くので、その行の背景色に合わせる
-        // （移動先は緑、当年はアクセントカラー）
-        let tintColor = alternateAgeHintColor(hint)
-
         // 明示した改行だけを残し、各行が収まる倍率まで全体を縮小する
         return ViewThatFits(in: .horizontal) {
             ForEach(hintScales, id: \.self) { scale in
@@ -458,8 +473,8 @@ struct YearRowView: View {
                     .fixedSize(horizontal: true, vertical: true)
             }
         }
-            // 背景の色は薄く保ちつつ、文字は本文と同じ濃さにしてコントラストを確保する
-            .foregroundStyle(Color.primary)
+            // 補足の文字も一覧と同じ墨色にする
+            .foregroundStyle(Color.nenrinInk)
             // 行ごとに長さが違うので、行頭をそろえて読みやすくする
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 10)
@@ -468,24 +483,13 @@ struct YearRowView: View {
             // 行そのものが色付きの背景なので、カプセルは地の色で抜いて
             // 枠線だけを行の色に合わせる。同系色を重ねると境界が消えてしまう
             .background(
-                Color(.systemBackground).opacity(0.75),
+                Color.nenrinPage,
                 in: RoundedRectangle(cornerRadius: 10, style: .continuous)
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(tintColor.opacity(0.7), lineWidth: 1)
+                    .strokeBorder(Color.accentColor.opacity(0.45), lineWidth: 1)
             }
-    }
-
-    /// 指す先の行の背景色に揃える。rowBackground の isSelected／isCurrentYear と対応させる
-    private func alternateAgeHintColor(_ hint: AlternateAgeHint) -> Color {
-        switch hint.kind {
-        case .ageJump:
-            Color(uiColor: .systemGreen)
-        case .beforeBirthdayToday, .afterBirthdayToday, .anniversaryThisYear:
-            // いずれも当年行を指すので、当年行の背景と同じ色にする
-            Color.accentColor
-        }
     }
 
     private func alternateAgeHintText(_ hint: AlternateAgeHint) -> LocalizedStringKey {
@@ -518,7 +522,7 @@ struct YearRowView: View {
         if let age {
             let ageText = (showsAnniversaryUnit ? Text("\(String(age))周年") : Text("\(String(age))歳"))
                 .font(.system(size: fontSize, design: .monospaced))
-                .foregroundStyle(age < 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(rowTextColor))
+                .foregroundStyle(age < 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.nenrinInk))
                 .lineLimit(1)
 
             // 「99歳」の幅を原則とし、必要な行だけ広げる

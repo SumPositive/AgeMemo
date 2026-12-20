@@ -109,3 +109,77 @@ private struct SeededGenerator: RandomNumberGenerator {
         return z ^ (z >> 31)
     }
 }
+
+/// アイコンの三重の年輪を、中心が少しずれた金茶の細線で描く
+struct NenrinRings: View {
+    var body: some View {
+        ZStack {
+            ForEach(0..<3) { index in
+                let step = CGFloat(index)
+                Ellipse()
+                    .strokeBorder(Color.nenrinGold.opacity(1 - Double(index) * 0.14), lineWidth: 1.4)
+                    .padding(.horizontal, step * 3.1)
+                    .padding(.vertical, 0.8 + step * 3)
+                    .offset(x: -step * 0.45, y: step * 0.3)
+            }
+        }
+        .frame(width: 22, height: 22)
+        .rotationEffect(.degrees(-28))
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
+
+/// 名前の長い年表では年輪を先に省き、タイトルの幅を確保する
+struct NenrinHeading: View {
+    let title: Text
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                NenrinRings()
+                title
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            title.minimumScaleFactor(0.8)
+        }
+        .lineLimit(1)
+        .font(.custom("HiraMinProN-W6", size: 17, relativeTo: .headline))
+        .foregroundStyle(Color.nenrinInk)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// シートの上端と本文の間で和紙の地色をそろえる
+private struct WashiSheet: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background {
+                WashiBackground(colorScheme: colorScheme)
+                    .ignoresSafeArea()
+            }
+            .toolbarBackground(WashiBackground.paperColor(colorScheme), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+}
+
+extension View {
+    /// スクロールの外側に紙を固定し、文字や入力欄だけを動かす
+    func washiSheet() -> some View {
+        modifier(WashiSheet())
+    }
+
+    /// 標準の画面名を保ちながら、表示用の見出しに年輪を添える
+    func nenrinTitle(_ title: Text) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    NenrinHeading(title: title)
+                }
+            }
+    }
+}

@@ -3,11 +3,28 @@
 import SwiftUI
 
 extension Color {
-    /// ダークモードでは発光して見えないよう、移動操作の緑を落ち着かせる
-    static let moveAction = Color(uiColor: UIColor { traits in
+    /// 明るい藍色の文字と区別し、白抜きの背景には夜間も濃い藍を使う
+    static let nenrinIndigo = Color(red: 0.125, green: 0.333, blue: 0.475)
+
+    /// 一覧の数字を追いやすい、色味を抑えた墨色
+    static let nenrinInk = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.12, green: 0.42, blue: 0.20, alpha: 1)
-            : UIColor.systemGreen
+            ? UIColor(red: 0.88, green: 0.87, blue: 0.84, alpha: 1)
+            : UIColor(red: 0.14, green: 0.17, blue: 0.19, alpha: 1)
+    })
+
+    /// 罫線の多い一覧には繊維を入れず、紙の地色だけを薄く残す
+    static let nenrinPage = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.105, green: 0.11, blue: 0.115, alpha: 1)
+            : UIColor(red: 1, green: 0.995, blue: 0.98, alpha: 1)
+    })
+
+    /// 年輪と生年・記念日の目印を同じ金茶で結ぶ
+    static let nenrinGold = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.87, green: 0.74, blue: 0.47, alpha: 1)
+            : UIColor(red: 0.59, green: 0.41, blue: 0.16, alpha: 1)
     })
 }
 

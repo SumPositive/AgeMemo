@@ -36,7 +36,6 @@ enum MainToolbarAction: CaseIterable, Identifiable {
 }
 
 struct BottomToolbar: View {
-    let displayMode: DisplayMode
     let selection: MainToolbarAction
     let action: (MainToolbarAction) -> Void
 
@@ -51,16 +50,22 @@ struct BottomToolbar: View {
                     VStack(spacing: 3) {
                         Image(systemName: item.symbol)
                             .font(.body)
-                        if displayMode == .beginner {
-                            Text(item.title)
-                                .font(.caption2)
-                                .lineLimit(1)
-                                // 3等分した枠に「生まれ年」が入らない文字サイズでは
-                                // 端が切れるため、枠の中で縮める
-                                .minimumScaleFactor(0.6)
-                        }
+                        // 達人モードや横向きでも一覧の種類を明示する
+                        Text(item.title)
+                            .font(.caption2)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                     }
                     .frame(maxWidth: .infinity, minHeight: 42)
+                    // 選択中は文字の太さと薄い藍の面でも知らせる
+                    .fontWeight(selection == item ? .semibold : .regular)
+                    .background {
+                        if selection == item {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color.accentColor.opacity(0.11))
+                                .padding(.horizontal, 4)
+                        }
+                    }
                     .foregroundStyle(selection == item ? Color.accentColor : Color.secondary)
                 }
                 .buttonStyle(.plain)

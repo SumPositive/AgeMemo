@@ -77,11 +77,6 @@ struct Person: Identifiable, Codable, Equatable, Sendable {
     var birthYear: Int {
         birthDate.year
     }
-
-    /// 生年月日の月と日。名簿シートの表示用
-    var birthMonthDay: (month: Int, day: Int) {
-        (birthDate.month, birthDate.day)
-    }
 }
 
 struct PersonDocument: Codable {
@@ -155,11 +150,18 @@ final class PersonStore {
         return commit(replacement)
     }
 
-    /// ドラッグで並べ替える
+    /// 種類別に表示しているときは、同じ種類の保存位置だけを入れ替える
     @discardableResult
-    func move(from source: IndexSet, to destination: Int) -> Bool {
+    func move(from source: IndexSet, to destination: Int, within kind: PersonKind? = nil) -> Bool {
+        let slots = people.indices.filter { kind == nil || people[$0].kind == kind }
+        guard (0...slots.count).contains(destination),
+              source.allSatisfy({ slots.indices.contains($0) }) else { return false }
+        var group = slots.map { people[$0] }
+        group.move(fromOffsets: source, toOffset: destination)
         var replacement = people
-        replacement.move(fromOffsets: source, toOffset: destination)
+        for (slot, person) in zip(slots, group) {
+            replacement[slot] = person
+        }
         return commit(replacement)
     }
 
