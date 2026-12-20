@@ -282,4 +282,17 @@ fastlane upload_screenshots
 　満N歳・数えN歳　を生年月日の右に配置、同じサイズで1行に収まるようにしたい、記念日も同様に
 　名簿の年表もサブタイトルを　N年生まれ　だけにしたい
 
+----------------------------------------------------------
+1.3.0 新機能と更新内容を抽出して fastlane/release_notes.txt を更新して
+fastlane メタデータをブラッシュアップして更新して
+Nenrin 1.3.0 準備中、公開アプリパネル、README.mdの開発ガイド、取扱説明を更新して
+-----
+cd /Volumes/usb256/GitWork/AgeMemo
+fastlane upload_metadata
+---
+fastlane screenshots
+fastlane upload_screenshots
+-----
+/ Nenrin 1.3.0 公開、README.mdの開発ガイド、公開アプリパネル、取扱説明を更新して
+------------------------------------------------
 

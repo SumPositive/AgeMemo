@@ -1,5 +1,6 @@
 // 持ち主ごとに、年ごとのメモをJSONへ自動保存する
 
+import CryptoKit
 import Foundation
 import Observation
 
@@ -29,7 +30,7 @@ final class MemoStore {
     /// メモファイルを読めなかったときの理由。nil でないあいだは保護中で、
     /// 入力・削除・自動保存ではファイルへ書かない。
     /// 画面上は空のメモになるため、そのまま保存すると元のデータを
-    /// 新しい内容だけで上書きしてしまう。解除は復元（`replaceAll(with:replacingUnreadableFile:)`）だけ
+    /// 新しい内容だけで上書きしてしまう。解除は復元が完了したときだけ
     private var unreadableFileError: MemoStoreError?
 
     /// 読めなかったメモファイルを守るため、変更を止めているか
@@ -38,6 +39,8 @@ final class MemoStore {
     /// 持ち主ごとのメモ。空になった持ち主はキーごと捨てる
     private(set) var memos: [MemoOwner: [Int: YearMemo]] = [:]
 
+    // 復元中は通常の書き込みを止め、両方のファイルが揃ってから画面に反映する
+    private(set) var isRestoring = false
     private let fileURL: URL
     private var pendingSaveTask: Task<Void, Never>?
     private var hasUnsavedChanges = false
@@ -66,18 +69,28 @@ final class MemoStore {
         !(memos[owner]?.isEmpty ?? true)
     }
 
-    func update(year: Int, text: String, owner: MemoOwner) {
+    /// 旧版の長いメモは400文字まで編集でき、それを超える既存の本文も保持する
+    static func editingLimit(for text: String) -> Int {
+        let count = text.count
+        return AppConfig.maximumMemoLength < count ? max(400, count) : AppConfig.maximumMemoLength
+    }
+
+    func update(year: Int, text: String, owner: MemoOwner, editingLimit: Int? = nil) {
+        guard !isRestoring else { return }
         // 保護中は画面上にも反映しない。保存されないメモが残っているように見せないため
         if let unreadableFileError {
             lastError = unreadableFileError
             return
         }
-        let limitedText = String(text.prefix(AppConfig.maximumMemoLength))
         var ownerMemos = memos[owner] ?? [:]
-        if limitedText.isEmpty {
+        // 自動保存で一時的に短くなっても、編集開始時の上限を優先する
+        let limit = editingLimit ?? Self.editingLimit(for: ownerMemos[year]?.text ?? "")
+        // 画面以外からの更新でも上限超過時は本文と更新日時を変えない
+        guard text.count <= limit else { return }
+        if text.isEmpty {
             ownerMemos.removeValue(forKey: year)
         } else {
-            ownerMemos[year] = YearMemo(text: limitedText, updatedAt: .now)
+            ownerMemos[year] = YearMemo(text: text, updatedAt: .now)
         }
         setMemos(ownerMemos, for: owner)
         hasUnsavedChanges = true
@@ -111,8 +124,12 @@ final class MemoStore {
     /// 書き出し用に、保存しているものと同じ形を渡す。
     ///
     /// ここも正規化を通すので `replaceAll(with: snapshot())` は
-    /// 元の状態へ戻す操作になる。復元の巻き戻しがこれに依存している
+    /// 元の状態へ戻す操作になる。名簿の削除時にも同じ形式を使う
     func snapshot() -> MemoBackup {
+        Self.snapshot(of: memos)
+    }
+
+    nonisolated static func snapshot(of memos: [MemoOwner: [Int: YearMemo]]) -> MemoBackup {
         let source = Self.normalized(memos)
         var people: [String: [Int: YearMemo]] = [:]
         for (owner, ownerMemos) in source {
@@ -122,36 +139,80 @@ final class MemoStore {
         return MemoBackup(myself: source[.myself] ?? [:], people: people)
     }
 
-    /// 読み込んだ内容を保存できた場合だけ、現在のメモと置き換える。
-    ///
-    /// メモファイルを読めずに保護しているあいだは、`replacingUnreadableFile` が
-    /// true のとき（書き出したファイルからの復元）だけ書く。そのときも
-    /// 読めなかったファイルは別名で残してから書く
-    func replaceAll(with backup: MemoBackup, replacingUnreadableFile: Bool = false) throws {
-        var replacement: [MemoOwner: [Int: YearMemo]] = [:]
-        replacement[.myself] = backup.myself
-        for (identifier, ownerMemos) in backup.people {
-            guard let id = UUID(uuidString: identifier) else { continue }
-            replacement[.person(id)] = ownerMemos
-        }
-        // 読み込んだメモも保存前と同じ形にそろえる。
-        // 通さないと空白付きのメモや空のメモがそのまま残り、
-        // 手で入力したメモと扱いが変わってしまう
-        replacement = Self.normalized(replacement)
+    /// 名簿にない持ち主のメモは端末に別途残し、書き出すコピーだけから除く
+    func backupSnapshot(for people: [Person]) throws -> MemoBackup {
+        try Self.archiveOrphans(in: snapshot(), for: people, fileURL: fileURL)
+    }
 
-        if let unreadableFileError {
-            guard replacingUnreadableFile else {
-                lastError = unreadableFileError
-                throw unreadableFileError
-            }
-            do {
-                try UnreadableStoreFile.setAside(fileURL)
-            } catch {
-                lastError = .saveFailed
-                throw MemoStoreError.saveFailed
-            }
-            self.unreadableFileError = nil
+    // 復元時にも同じ退避処理をバックグラウンドで使う
+    nonisolated static func archiveOrphans(in backup: MemoBackup, for people: [Person], fileURL: URL) throws -> MemoBackup {
+        var copy = backup
+        let ids = Set(people.map { $0.id.uuidString })
+        let orphans = copy.people.filter { !ids.contains($0.key) }
+        guard !orphans.isEmpty else { return copy }
+
+        // 持ち主のID・年・本文・更新日時を保ち、同じ内容の退避ファイルを増やさない
+        let archive = MemoDocument(version: 2, myself: [:], people: orphans)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        let data = try encoder.encode(archive)
+        let name = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let folder = fileURL.deletingLastPathComponent().appendingPathComponent("OrphanedMemos", isDirectory: true)
+        let destination = folder.appendingPathComponent(name + ".json")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if (try? Data(contentsOf: destination)) != data {
+            try data.write(to: destination, options: .atomic)
         }
+        for id in orphans.keys { copy.people.removeValue(forKey: id) }
+        return copy
+    }
+
+    /// 退避対象があるときは設定画面で書き出し範囲を知らせる
+    func hasOrphanedMemos(for people: [Person]) -> Bool {
+        let ids = Set(people.map(\.id))
+        return memos.keys.contains { owner in
+            guard case .person(let id) = owner else { return false }
+            return !ids.contains(id)
+        }
+    }
+
+    /// 不正なIDや表記違いの重複を見つけた場合は、一部だけ読み込まず原本を守る
+    nonisolated static func decodedMemos(_ backup: MemoBackup) throws -> [MemoOwner: [Int: YearMemo]] {
+        var result: [MemoOwner: [Int: YearMemo]] = [.myself: backup.myself]
+        for (identifier, entries) in backup.people {
+            guard let id = UUID(uuidString: identifier), result[.person(id)] == nil else {
+                throw BackupError.decodeFailed
+            }
+            result[.person(id)] = entries
+        }
+        return result
+    }
+
+    /// 保存待ちのメモは復元失敗時だけ再度保存する
+    func beginRestore() -> URL {
+        isRestoring = true
+        pendingSaveTask?.cancel()
+        pendingSaveTask = nil
+        return fileURL
+    }
+
+    func finishRestore(_ replacement: [MemoOwner: [Int: YearMemo]]?) {
+        isRestoring = false
+        guard let replacement else {
+            if hasUnsavedChanges { scheduleSave() }
+            return
+        }
+        memos = replacement
+        hasUnsavedChanges = false
+        unreadableFileError = nil
+        lastError = nil
+    }
+
+    /// 通常の置き換えでは読み込み保護を解除しない
+    func replaceAll(with backup: MemoBackup) throws {
+        guard !isRestoring else { throw MemoStoreError.saveFailed }
+        let replacement = Self.normalized(try Self.decodedMemos(backup))
 
         // 保存できたときだけ差し替えるので、待機中の保存は先に止める
         pendingSaveTask?.cancel()
@@ -204,20 +265,15 @@ final class MemoStore {
     /// 判定や一覧の表示が保存経路と食い違う。
     /// `snapshot()` が返す形もこの形なので、`replaceAll(snapshot())` は
     /// 元に戻す操作として使える
-    static func normalized(
+    nonisolated static func normalized(
         _ source: [MemoOwner: [Int: YearMemo]]
     ) -> [MemoOwner: [Int: YearMemo]] {
         var result: [MemoOwner: [Int: YearMemo]] = [:]
         for (owner, ownerMemos) in source {
             var trimmedMemos: [Int: YearMemo] = [:]
             for (year, memo) in ownerMemos {
-                // 前の版は上限が長かったため、読み込んだメモが今の上限を
-                // 超えていることがある。入力時と同じ長さへそろえておかないと、
-                // あとで編集したときに黙って切り詰められる
-                let normalizedText = String(
-                    memo.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                        .prefix(AppConfig.maximumMemoLength)
-                )
+                // 文字数制限は入力時だけ適用し、移行・復元・書き出しで本文を切らない
+                let normalizedText = memo.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !normalizedText.isEmpty else { continue }
                 trimmedMemos[year] = normalizedText == memo.text
                     ? memo
@@ -261,14 +317,8 @@ final class MemoStore {
                 needsRewrite = true
             case 2:
                 let document = try decoder.decode(MemoDocument.self, from: data)
-                loaded[.myself] = document.myself
-                for (identifier, ownerMemos) in document.people {
-                    guard let id = UUID(uuidString: identifier) else {
-                        needsRewrite = true
-                        continue
-                    }
-                    loaded[.person(id)] = ownerMemos
-                }
+                // 変換できない持ち主があれば読み込み保護に移り、元ファイルは書き直さない
+                loaded = try Self.decodedMemos(MemoBackup(myself: document.myself, people: document.people))
             default:
                 // 新しい版のアプリで保存したメモなど。上書きしないよう保護する
                 lastError = .unsupportedFormat
@@ -278,7 +328,7 @@ final class MemoStore {
 
             let normalized = Self.normalized(loaded)
             memos = normalized
-            // 旧形式や現在の入力制限と異なる内容は読み込み時に整える
+            // 全件を読み込めた場合に限り旧形式や前後の空白を整える
             if needsRewrite || normalized != loaded {
                 do {
                     try write(normalized)
@@ -294,7 +344,7 @@ final class MemoStore {
     }
 
     private func saveIfNeeded() {
-        guard hasUnsavedChanges else { return }
+        guard !isRestoring, hasUnsavedChanges else { return }
         // 入力中のtrimは打鍵の邪魔になるため、書き出す直前に整形する
         trimAll()
         do {
@@ -307,9 +357,14 @@ final class MemoStore {
     }
 
     /// 指定された内容を端末へ原子的に保存する。
-    /// 読めなかったファイルを保護しているあいだは書かない（すべての保存がここを通る）
+    /// 通常の保存と復元の書き込みが重ならないようにする
     private func write(_ source: [MemoOwner: [Int: YearMemo]]) throws {
+        guard !isRestoring else { throw MemoStoreError.saveFailed }
         if let unreadableFileError { throw unreadableFileError }
+        try Self.persist(source, to: fileURL)
+    }
+
+    nonisolated static func persist(_ source: [MemoOwner: [Int: YearMemo]], to fileURL: URL) throws {
         try FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(),
             withIntermediateDirectories: true
@@ -322,7 +377,7 @@ final class MemoStore {
     }
 
     /// 保存用の持ち主別辞書をJSON形式へ組み立てる
-    private func document(from source: [MemoOwner: [Int: YearMemo]]) -> MemoDocument {
+    nonisolated private static func document(from source: [MemoOwner: [Int: YearMemo]]) -> MemoDocument {
         var people: [String: [Int: YearMemo]] = [:]
         for (owner, ownerMemos) in source {
             guard case .person(let id) = owner else { continue }

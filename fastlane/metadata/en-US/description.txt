@@ -12,35 +12,50 @@ Note: the app's interface is available in English, but the calendar data it show
 ・For Myself and birthday entries, the current year clearly distinguishes the age reached on the birthday from the age today
 
 ■ Three ways to read it
-・Age — how old someone born in each year is today. No birth date needed
+・Birth year — the age someone born in each year turns this year
 ・Myself — how old you are in each year, from your date of birth
-・Roster — ages for saved birthdays, or year-by-year counts for wedding anniversaries, company founding dates and other milestones
+・Roster — ages for saved people, or year-by-year counts for wedding anniversaries, company founding dates and other milestones. Switch between the People and Anniversary tabs
 
-■ Jump
+■ Compare Ages
+Select two or more people in the Roster to see their ages side by side. Tap a name to see how old everyone was on the day that person was born.
+
+■ Notes
+Tap Notes on your timeline or a roster entry’s timeline to see only years with notes and read them in full. Tap again to show all years.
+
+■ Plans and backups
+People and anniversaries count towards the roster limit. Your own entry is separate.
+・Ad-free is the default free plan and includes up to 3 entries
+・With ads is free and includes up to 12 entries
+・Premium is a one-time in-app purchase with unlimited entries and no ads
+
+All plans let you back up your notes and roster to a file and restore them. Premium also offers optional automatic backups to iCloud Drive. When enabled, Nenrin saves changes while the app is in use, up to once every 24 hours, and keeps the five most recent backups per device.
+
+■ Find a year
 ・Jump by age, Western year, or era year
 ・Converts era years that never existed, such as Showa 100 or Reiwa -20
 ・The converted year appears as you type, so you get the answer without jumping
 
 ■ Any year in detail
-・A full calendar, month by month
+・Zodiac, nine star and more gathered under About this year, above a month-by-month calendar
 ・Today, and the birthdays and anniversaries of you and your roster, are highlighted in the calendar
 ・Rokuyo, the six-day luck cycle used to choose wedding and funeral dates
 ・The moon phase for each day
-・The moon's lit fraction at noon each day; 大安 taian is marked in red and full moons in yellow
+・The percentage of the moon lit at noon. 大安 taian appears in red and full moons in orange or yellow
 ・Era transition days are marked in place
 ・Tap any term — an era name, zodiac sign, rokuyo, nine-star sign, yakudoshi or gaju — to read what it means and where it came from
 ・Write a note of up to 100 characters for any year, separately for yourself and each roster entry
 
 ■ Optional columns
-・干支 eto — the zodiac animal, with its full sixty-cycle name
+・干支 eto — show the zodiac animal as an emoji, kanji or both
 ・九星 kyusei — your nine-star sign
 ・School entry and graduation years
 ・賀寿 gaju — longevity celebrations such as 還暦 kanreki at 60
 ・厄年 yakudoshi — the unlucky years people visit a shrine for
+・Negative ages and anniversaries for years before a birth or anniversary
 
 ■ Made to be readable
 ・Ages use the modern birthday-based count, with optional 数え年 kazoedoshi guidance
-・Tap the question mark for help
+・Tap the question mark on each screen for help
 ・Follows your iPhone's text size setting
 ・Light and dark appearance
 ・iPhone and iPad, portrait and landscape
@@ -49,5 +64,3 @@ Note: the app's interface is available in English, but the calendar data it show
 ・Anyone reading Japanese documents, licences or family registers
 ・Students of Japanese language, history or genealogy
 ・Residents of Japan filling in official forms
-・Anyone who wants to understand how Japanese culture marks time — eras, zodiac cycles, lucky days
-・Anyone curious about how Japan counts its years

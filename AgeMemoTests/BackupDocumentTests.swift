@@ -23,8 +23,123 @@ final class BackupDocumentTests: XCTestCase {
         super.tearDown()
     }
 
+    /// 退避を経ていない不正なファイルは引き続き拒否する
+    func testUnfilteredOrphanMemoFailsValidation() throws {
+        let id = UUID()
+        let memo = YearMemo(text: "残っているメモ", updatedAt: .now)
+        let memos = MemoBackup(myself: [:], people: [id.uuidString: [2026: memo]])
+        let document = BackupDocument(memos: memos, people: [])
+        XCTAssertThrowsError(try BackupCoder.encode(document)) { error in
+            XCTAssertEqual(error as? BackupError, .inconsistentData)
+        }
+        let folder = memoURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        XCTAssertThrowsError(try AutomaticBackupFiles.save(document, in: folder, owner: UUID(),
+                                                           previousDigest: nil, previousDate: nil)) { error in
+            XCTAssertEqual(error as? BackupError, .inconsistentData)
+        }
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+    }
+
+    /// 孤立メモだけを端末に保管し、正常なメモを手動・自動の両方で保存できる
+    func testOrphanArchiveAllowsBackups() async throws {
+        let store = MemoStore(fileURL: memoURL)
+        let people = PersonStore(fileURL: personURL)
+        let date = try XCTUnwrap(CalendarDay(year: 1990, month: 1, day: 1))
+        let person = Person(name: "家族", birthDate: date)
+        try people.replaceAll(with: [person])
+        let missing = UUID()
+        store.update(year: 2024, text: "自分", owner: .myself)
+        store.update(year: 2025, text: "家族", owner: .person(person.id))
+        store.update(year: 2026, text: "退避", owner: .person(missing))
+        store.flushPendingSave()
+        let original = store.snapshot()
+        let copy = try store.backupSnapshot(for: people.people)
+        XCTAssertEqual(store.snapshot(), original)
+        XCTAssertNil(copy.people[missing.uuidString])
+        XCTAssertEqual(copy.people[person.id.uuidString]?[2025]?.text, "家族")
+        XCTAssertEqual(copy.myself[2024]?.text, "自分")
+        let document = BackupDocument(memos: copy, people: people.people)
+        let restored = try BackupCoder.decode(BackupCoder.encode(document))
+        try BackupValidator.validate(restored)
+        let folder = memoURL.deletingLastPathComponent()
+        XCTAssertNotNil(try AutomaticBackupFiles.save(document, in: folder, owner: UUID(),
+                                                      previousDigest: nil, previousDate: nil))
+
+        // 復元時にも同じ記録を重複させず、元のIDと本文を後から確認できる
+        try await BackupRestorer.apply(restored, memoStore: store, personStore: people)
+        let directory = folder.appendingPathComponent("OrphanedMemos")
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        XCTAssertEqual(files.count, 1)
+        let archived = MemoStore(fileURL: try XCTUnwrap(files.first))
+        XCTAssertEqual(archived.text(for: 2026, owner: .person(missing)), "退避")
+        XCTAssertNil(archived.text(for: 2024, owner: .myself))
+        XCTAssertNil(archived.text(for: 2025, owner: .person(person.id)))
+        XCTAssertEqual(store.snapshot(), restored.memos)
+    }
+
+    /// 退避先が使えないときは復元で元のメモを消さない
+    func testArchiveFailurePreservesOrphanBeforeRestore() async throws {
+        let store = MemoStore(fileURL: memoURL)
+        let people = PersonStore(fileURL: personURL)
+        let owner = MemoOwner.person(UUID())
+        store.update(year: 2026, text: "残す", owner: owner)
+        store.flushPendingSave()
+        let folder = memoURL.deletingLastPathComponent()
+        try Data().write(to: folder.appendingPathComponent("OrphanedMemos"))
+        let empty = BackupDocument(memos: MemoBackup(myself: [:], people: [:]), people: [])
+        // 退避失敗時は復元の確定前に中止する
+        do {
+            try await BackupRestorer.apply(empty, memoStore: store, personStore: people)
+            XCTFail("退避できないまま復元されました")
+        } catch {
+            XCTAssertEqual(error as? BackupError, .restoreFailed)
+        }
+        XCTAssertEqual(MemoStore(fileURL: memoURL).text(for: 2026, owner: owner), "残す")
+    }
+
+    /// 名簿の長文を非同期で読み込み、確定後の復元と再書き出しで末尾まで保つ
+    func testAsyncImportPreservesLongRosterMemo() async throws {
+        let day = try XCTUnwrap(CalendarDay(year: 1990, month: 1, day: 1))
+        let person = Person(name: "父", birthDate: day)
+        let longText = String(repeating: "あ", count: 398) + "末尾"
+        let memo = YearMemo(text: longText, updatedAt: .now)
+        let backup = MemoBackup(myself: [:], people: [person.id.uuidString: [2026: memo]])
+        let document = BackupDocument(memos: backup, people: [person])
+        let folder = memoURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("backup.json")
+        try BackupCoder.encode(document).write(to: file)
+        let imported = try await BackupFileOperation.read(file)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: memoURL.path))
+        let memos = MemoStore(fileURL: memoURL)
+        let people = PersonStore(fileURL: personURL)
+        try await BackupRestorer.apply(imported, memoStore: memos, personStore: people)
+        let reopened = MemoStore(fileURL: memoURL)
+        XCTAssertEqual(reopened.text(for: 2026, owner: .person(person.id)), longText)
+        XCTAssertEqual(reopened.snapshot(), imported.memos)
+    }
+
+    /// 不正なファイルは復元の確認に進めない
+    func testAsyncImportRejectsUnsupportedBackup() async throws {
+        let folder = memoURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("unsupported.json")
+        let document = BackupDocument(memos: MemoBackup(myself: [:], people: [:]), people: [],
+                                      version: BackupDocument.currentVersion + 1)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(document).write(to: file)
+        do {
+            _ = try await BackupFileOperation.read(file)
+            XCTFail("未対応の形式が読み込まれました")
+        } catch {
+            XCTAssertEqual(error as? BackupError, .unsupportedVersion)
+        }
+    }
+
     /// 旧上限を超える名簿も最後の記念日とメモまで復元する
-    func testRestoreBeyondFormerRosterLimit() throws {
+    func testRestoreBeyondFormerRosterLimit() async throws {
         let date = try XCTUnwrap(CalendarDay(year: 2000, month: 1, day: 1))
         var entries = (1...60).map { Person(name: "人物\($0)", birthDate: date) }
         let anniversary = Person(name: "結婚記念日", birthDate: date, kind: .anniversary)
@@ -36,7 +151,7 @@ final class BackupDocumentTests: XCTestCase {
         let people = PersonStore(fileURL: personURL)
         let restored = try BackupCoder.decode(BackupCoder.encode(document))
         try BackupValidator.validate(restored)
-        try BackupRestorer.apply(restored, memoStore: memos, personStore: people)
+        try await BackupRestorer.apply(restored, memoStore: memos, personStore: people)
         XCTAssertEqual(people.people, entries)
         XCTAssertEqual(memos.text(for: 2025, owner: .person(anniversary.id)), note.text)
     }
@@ -199,8 +314,27 @@ final class BackupDocumentTests: XCTestCase {
         XCTAssertEqual(store.people.first?.name, "現在の人")
     }
 
+    /// 再検証に失敗した場合も、両方のロックを解除して保存待ちのメモを残す
+    func testInvalidRestoreUnlocksStores() async throws {
+        let memos = MemoStore(fileURL: memoURL)
+        let people = PersonStore(fileURL: personURL)
+        memos.update(year: 2026, text: "保存待ち", owner: .myself)
+        let invalid = MemoBackup(myself: [:], people: ["invalid": [:]])
+        do {
+            try await BackupRestorer.apply(BackupDocument(memos: invalid, people: []),
+                                           memoStore: memos, personStore: people)
+            XCTFail("不正な持ち主を取り込みました")
+        } catch {
+            XCTAssertEqual(error as? BackupError, .decodeFailed)
+        }
+        XCTAssertFalse(memos.isRestoring)
+        XCTAssertFalse(people.isRestoring)
+        memos.flushPendingSave()
+        XCTAssertEqual(MemoStore(fileURL: memoURL).text(for: 2026, owner: .myself), "保存待ち")
+    }
+
     /// 名簿の復元に失敗した場合は、先に置き換えたメモも元へ戻す
-    func testRestoreRollsBackMemoWhenPersonSaveFails() throws {
+    func testRestoreRollsBackMemoWhenPersonSaveFails() async throws {
         let birthDate = try XCTUnwrap(
             CalendarDay(year: 1963, month: 9, day: 1)
         )
@@ -219,9 +353,17 @@ final class BackupDocumentTests: XCTestCase {
             ),
             people: [Person(name: "新しい人", birthDate: birthDate)]
         )
-        XCTAssertThrowsError(
-            try BackupRestorer.apply(document, memoStore: memoStore, personStore: personStore)
-        )
+        // 非同期の書き込み失敗後はロックを解除し、ファイルも元に戻す
+        let original = try Data(contentsOf: memoURL)
+        do {
+            try await BackupRestorer.apply(document, memoStore: memoStore, personStore: personStore)
+            XCTFail("名簿の保存に失敗しても復元が完了しました")
+        } catch {
+            XCTAssertEqual(error as? BackupError, .restoreFailed)
+        }
+        XCTAssertFalse(memoStore.isRestoring)
+        XCTAssertFalse(personStore.isRestoring)
+        XCTAssertEqual(try Data(contentsOf: memoURL), original)
         XCTAssertEqual(memoStore.text(for: 2026, owner: .myself), "以前のメモ")
         XCTAssertNil(memoStore.text(for: 2027, owner: .myself))
         XCTAssertEqual(personStore.people.first?.name, "以前の人")

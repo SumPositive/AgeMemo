@@ -140,9 +140,10 @@ func shot(_ name: String, _ d: Device, _ locale: String) -> URL {
     return source.appendingPathComponent("\(locale)/\(other)-\(name).png")
 }
 
-/// 名簿シートを切り抜く。シートの地色（242,242,247）が中央の列に現れる所を上端とし、
-/// 下端は最後の白い行（名簿の枠）の少し下。各行で明るい区間だけを残し、
-/// 外側（暗くなった後ろの一覧・角丸の外）は透明にする。戻り値は書き出した大きさ
+/// 名簿シートを切り抜く。シートの地（和紙の地色に上端だけ藍を重ねたもの）が
+/// 横の3か所のうち2か所に現れる所を上端とし、下端は最後の紙色の行（名簿の枠）の少し下。
+/// 各行でシートの区間だけを残し、外側（暗くなった後ろの一覧・角丸の外）は透明にする。
+/// 戻り値は書き出した大きさ
 func writeSheet(_ url: URL, to dst: URL) -> (width: Int, height: Int) {
     let image = loadImage(url)
     let w = image.width, h = image.height
@@ -156,11 +157,22 @@ func writeSheet(_ url: URL, to dst: URL) -> (width: Int, height: Int) {
         let i = (y * w + x) * 4
         return (Int(px[i]), Int(px[i + 1]), Int(px[i + 2]))
     }
-    func isSheet(_ c: (Int, Int, Int)) -> Bool { abs(c.0 - 242) < 6 && abs(c.1 - 242) < 6 && abs(c.2 - 247) < 6 }
-    func white(_ c: (Int, Int, Int)) -> Bool { min(c.0, c.1, c.2) > 251 }
-    func bright(_ c: (Int, Int, Int)) -> Bool { min(c.0, c.1, c.2) > 225 }
+    // シートの地。和紙の地色（250,245,235）に、上端だけ藍（32,85,121）を半透明で重ねている
+    // （WashiBackground.paperColor と sheetTopGradient）。藍の混ざり具合を赤から逆算し、
+    // 緑と青がその混ざり具合の色に合うかで見分ける。暗くなった後ろの一覧は合わない
+    func isSheet(_ c: (Int, Int, Int)) -> Bool {
+        let t = Double(250 - c.0) / 218
+        guard -0.03 <= t, t <= 0.5 else { return false }
+        return abs(Double(c.1) - (245 - 160 * t)) < 6 && abs(Double(c.2) - (235 - 114 * t)) < 6
+    }
+    // 名簿の枠（一覧と同じ紙の色 255,254,250、または白）
+    func white(_ c: (Int, Int, Int)) -> Bool { c.0 > 252 && c.1 > 251 && c.2 > 246 }
+    func bright(_ c: (Int, Int, Int)) -> Bool { min(c.0, c.1, c.2) > 225 || isSheet(c) }
     let cx = w / 2
-    guard let top = (h / 10 ..< h).first(where: { isSheet(rgb(cx, $0)) }),
+    // 中央の列は見出しの文字にかかるので、横の3か所のうち2か所で見る。
+    // iPhone Duo ではシートが画面の上端から始まるので、上端から探す
+    let probes = [w * 3 / 10, cx, w * 7 / 10]
+    guard let top = (0 ..< h).first(where: { y in probes.filter { isSheet(rgb($0, y)) }.count >= 2 }),
           let lastWhite = (top ..< h).reversed().first(where: { white(rgb(cx, $0)) })
     else { fail("名簿シートが見つかりません: \(url.path)") }
     // 横の端は、上端から名簿の枠の下までの各行で、中央から外へ明るい区間をたどった一番広い所。

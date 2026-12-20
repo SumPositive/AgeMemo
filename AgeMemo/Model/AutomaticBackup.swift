@@ -10,6 +10,8 @@ import UIKit
 final class AutomaticBackup {
     private let defaults: UserDefaults
     private let owner: UUID
+    // 変更のない間も1日ごとに直近の保存ファイルを確認する
+    private var lastVerified: Date?
     private(set) var lastSaved: Date?
     private(set) var isSaving = false
     private(set) var failed = false
@@ -23,8 +25,12 @@ final class AutomaticBackup {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         enabled = defaults.bool(forKey: "cloudBackup.enabled")
-        lastSaved = defaults.object(forKey: "cloudBackup.date") as? Date
-        owner = Self.deviceOwner(defaults: defaults)
+        let device = Self.deviceOwner(defaults: defaults)
+        owner = device
+        // 移行元の最終保存日時で新しい端末の初回保存を遅らせない
+        if defaults.string(forKey: "cloudBackup.digestOwner") == device.uuidString {
+            lastSaved = defaults.object(forKey: "cloudBackup.date") as? Date
+        }
     }
 
     /// 世代を整理する範囲を端末ごとに分けるための識別子。
@@ -51,7 +57,8 @@ final class AutomaticBackup {
         #if DEBUG
         guard !SnapshotSetup.isActive else { return }
         #endif
-        guard enabled, plans.plan == .plus, !isSaving else { return }
+        // 復元前のデータで新しい世代を作らない
+        guard enabled, plans.plan == .plus, !isSaving, !memos.isRestoring, !people.isRestoring else { return }
         let now = Date.now
         if let lastSaved, lastSaved <= now, now < lastSaved.addingTimeInterval(86400) { return }
         // 復元前の空データや読み込みに失敗したデータで世代を進めない
@@ -59,39 +66,42 @@ final class AutomaticBackup {
             failed = true
             return
         }
-        let document = BackupDocument(memos: memos.snapshot(), people: people.snapshot(), exportedAt: now)
+        // 孤立メモは端末に退避し、正常な内容だけで自動保存を続ける
+        let roster = people.snapshot()
+        let document: BackupDocument
+        do {
+            document = BackupDocument(memos: try memos.backupSnapshot(for: roster), people: roster, exportedAt: now)
+        } catch {
+            failed = true
+            return
+        }
         guard !document.people.isEmpty || 0 < document.summary.memoCount else { return }
         isSaving = true
         defer { isSaving = false }
         let previous = defaults.data(forKey: "cloudBackup.digest")
         let source = owner
-        // 要約はこの端末の識別子で保存したときのものだけを信用する。
-        // 端末の移行で引き継いだ要約や、識別子を替える前の要約では、
-        // この端末の世代がまだ無くても書き込みを省いてしまう
-        let skipsUnchanged = defaults.string(forKey: "cloudBackup.digestOwner") == source.uuidString
+        let previousDate = lastSaved
+        let recentlyVerified = lastVerified.map { $0 <= now && now < $0.addingTimeInterval(86400) } ?? false
         do {
             let digest = try await Task.detached(priority: .utility) { () throws -> Data? in
-                // 内容が前回の保存と同じなら、iCloud のフォルダには触れずに終える。
-                // 最後の保存から24時間を過ぎると5分ごとに呼ばれるため、
-                // 変更のない間はコンテナの解決やフォルダの一覧取得を繰り返さない
-                if skipsUnchanged, try AutomaticBackupFiles.digest(of: document) == previous { return nil }
-                try BackupValidator.validate(document)
+                // 実在を確認した後も、内容が変わったら次の確認を待たずに保存する
+                if recentlyVerified, try AutomaticBackupFiles.digest(of: document) == previous { return nil }
                 guard let folder = FileManager.default.url(forUbiquityContainerIdentifier: "iCloud.com.azukid.agememo")?
                     .appendingPathComponent("Documents", isDirectory: true) else {
                     throw CocoaError(.fileNoSuchFile)
                 }
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                return try AutomaticBackupFiles.save(document, in: folder, owner: source, previousDigest: previous)
+                return try AutomaticBackupFiles.save(document, in: folder, owner: source, previousDigest: previous,
+                                                     previousDate: previousDate)
             }.value
             if let digest {
                 lastSaved = now
                 defaults.set(now, forKey: "cloudBackup.date")
                 defaults.set(digest, forKey: "cloudBackup.digest")
                 defaults.set(source.uuidString, forKey: "cloudBackup.digestOwner")
-            } else if previous != nil {
-                // この端末の世代に前回と同じ内容があると確かめられた
-                defaults.set(source.uuidString, forKey: "cloudBackup.digestOwner")
             }
+            // 確認を省略した回では期限を延長しない
+            if !recentlyVerified || digest != nil { lastVerified = now }
             failed = false
         } catch {
             failed = enabled
@@ -102,7 +112,6 @@ final class AutomaticBackup {
 enum AutomaticBackupFiles {
     static let directoryName = "Nenrin_Automatic_Backups"
 
-    // 書き出し日時を除いて比較し、変更のない日は同じ世代を使う
     /// 書き出し日時を除いた内容の要約。内容が同じかどうかの比較に使う
     static func digest(of backup: BackupDocument) throws -> Data {
         let content = BackupDocument(memos: backup.memos, people: backup.people, exportedAt: .distantPast)
@@ -110,7 +119,7 @@ enum AutomaticBackupFiles {
     }
 
     static func save(_ backup: BackupDocument, in folder: URL, owner: UUID,
-                     previousDigest: Data?) throws -> Data? {
+                     previousDigest: Data?, previousDate: Date?) throws -> Data? {
         let digest = try Self.digest(of: backup)
         var coordinationError: NSError?
         var fileError: Error?
@@ -125,14 +134,29 @@ enum AutomaticBackupFiles {
                     throw CocoaError(.fileWriteNoPermission)
                 }
                 let generations = try backups(in: directory, owner: owner, manager: manager)
-                if digest != previousDigest || generations.isEmpty {
+                // 古い世代が残っていても、前回の保存分が削除されていれば作り直す
+                let previousStamp = previousDate.map { nameDateFormatter().string(from: $0) }
+                let previousFile = generations.first { nameParts(of: $0)?.date == previousStamp }
+                // 端末の記録と実ファイルの両方が一致したときだけ保存を省く
+                var unchanged = false
+                if digest == previousDigest, let previousFile, let previousDate {
+                    let data = try Data(contentsOf: previousFile)
+                    // 保存時と同じ日時・形式で内容を再現し、JSONとして読める改変も検知する
+                    let expected = BackupDocument(memos: backup.memos, people: backup.people, exportedAt: previousDate)
+                    unchanged = try BackupCoder.encode(expected) == data
+                }
+                if !unchanged {
                     let filename = backupName(date: backup.exportedAt, owner: owner)
                     let url = directory.appendingPathComponent(filename)
                     try BackupCoder.encode(backup).write(to: url, options: .atomic)
                     written = url
                 }
                 // 書き出しが失敗した場合は、既存の世代をそのまま残す
-                try? prune(in: directory, owner: owner, keeping: 5, justWritten: written, manager: manager)
+                // 時計を戻していても、直近に保存または確認した世代を先頭に置く
+                if let current = written ?? previousFile {
+                    let ordered = [current] + generations.filter { $0 != current }
+                    try? prune(ordered, keeping: 5, justWritten: written, manager: manager)
+                }
             } catch {
                 fileError = error
             }
@@ -178,9 +202,8 @@ enum AutomaticBackupFiles {
         }.sorted { $1.lastPathComponent < $0.lastPathComponent }
     }
 
-    private static func prune(in folder: URL, owner: UUID, keeping count: Int, justWritten: URL?,
+    private static func prune(_ generations: [URL], keeping count: Int, justWritten: URL?,
                               manager: FileManager) throws {
-        let generations = try backups(in: folder, owner: owner, manager: manager)
         guard count < generations.count else { return }
         // iCloudへの送信待ちがあれば、以前の世代を残して次回に整理する。
         // 書いた直後の世代はまだ送信されていないのが普通なので、待つ対象から外す

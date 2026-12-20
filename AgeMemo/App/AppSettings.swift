@@ -340,13 +340,15 @@ final class AppSettings {
         keepsFontScaleChoices = initialFontScale != .system
         appearanceMode = AppearanceMode(rawValue: defaults.integer(forKey: Key.appearanceMode)) ?? .system
         gender = Gender(rawValue: defaults.integer(forKey: Key.gender)) ?? .unspecified
-        // 旧版のオンは絵文字と漢字の両方、オフと未設定は非表示を引き継ぐ
+        // 既定は絵文字と漢字の両方。旧版で表示をオフにしていた場合だけ非表示を引き継ぐ
         zodiacDisplay = defaults.string(forKey: Key.zodiacDisplay).flatMap(ZodiacDisplay.init(rawValue:))
-            ?? (defaults.bool(forKey: Key.legacyShowsZodiac) ? .both : .hidden)
-        // 他の補助表示は既定でオフ
-        showsLongevity = defaults.bool(forKey: Key.showsLongevity)
+            ?? ((defaults.object(forKey: Key.legacyShowsZodiac) as? Bool ?? true) ? .both : .hidden)
+        // 入学・卒業と長寿祝いは既定でオン。未設定は bool(forKey:) だと false になるため、
+        // object(forKey:) で見分ける。設定を変えたことのない既存の利用者もオンになる
+        showsLongevity = defaults.object(forKey: Key.showsLongevity) as? Bool ?? true
+        showsSchoolAge = defaults.object(forKey: Key.showsSchoolAge) as? Bool ?? true
+        // 厄年（性別の設定が必要）と九星は既定でオフ
         showsUnluckyYear = defaults.bool(forKey: Key.showsUnluckyYear)
-        showsSchoolAge = defaults.bool(forKey: Key.showsSchoolAge)
         showsNineStar = defaults.bool(forKey: Key.showsNineStar)
         // 未設定なら 0 ＝ ascending が返り、どちらの一覧も西暦の小さい順で開く
         birthYearListSortOrder = YearSortOrder(rawValue: defaults.integer(forKey: Key.birthYearListSortOrder)) ?? .ascending

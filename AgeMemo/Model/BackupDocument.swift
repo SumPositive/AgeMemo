@@ -63,8 +63,10 @@ enum BackupValidator {
         }
 
         let validPersonIDs = Set(personIDs)
+        // 大文字・小文字だけが違う同じUUIDを別の持ち主として取り込まない
+        var owners = Set<UUID>()
         for (identifier, memos) in document.memos.people {
-            guard let id = UUID(uuidString: identifier), validPersonIDs.contains(id) else {
+            guard let id = UUID(uuidString: identifier), validPersonIDs.contains(id), owners.insert(id).inserted else {
                 throw BackupError.decodeFailed
             }
             guard memos.keys.allSatisfy(AppConfig.yearRange.contains) else {
@@ -79,6 +81,10 @@ enum BackupValidator {
 
 /// 書き出し・取り込みで起きた問題
 enum BackupError: Error, Sendable, Hashable {
+    // 退避後に書き出せる内容が残らなかった場合
+    case noExportableData
+    // 書き出し候補に不整合が残っている場合は保存を止める
+    case inconsistentData
     case encodeFailed
     case exportFailed
     case importFailed
@@ -95,6 +101,8 @@ enum BackupError: Error, Sendable, Hashable {
     var message: LocalizedStringKey {
         switch self {
         // 復元の案内は設定画面のボタン名に合わせる
+        case .noExportableData: "メモを端末内に退避しました。バックアップに含められるメモと名簿はありません"
+        case .inconsistentData: "メモと名簿の整合性を確認できないため、バックアップを作成できません。端末のデータは変更されていません"
         case .encodeFailed: "書き出せませんでした"
         case .exportFailed: "ファイルへ書き出せませんでした"
         case .importFailed: "ファイルを選択できませんでした"
@@ -107,8 +115,27 @@ enum BackupError: Error, Sendable, Hashable {
     }
 }
 
-/// ファイル選択のキャンセルと実際の失敗を区別する
+/// ファイルの読み込みと検証を画面の更新から切り離す
 enum BackupFileOperation {
+    // ファイルへのアクセス権は読み込みの間だけ保持する
+    @concurrent
+    static func read(_ url: URL) async throws -> BackupDocument {
+        try Task.checkCancellation()
+        let needsAccess = url.startAccessingSecurityScopedResource()
+        defer { if needsAccess { url.stopAccessingSecurityScopedResource() } }
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            throw BackupError.importFailed
+        }
+        try Task.checkCancellation()
+        let document = try BackupCoder.decode(data)
+        try Task.checkCancellation()
+        try BackupValidator.validate(document)
+        return document
+    }
+
     static func isCancellation(_ error: Error) -> Bool {
         let error = error as NSError
         return error.domain == NSCocoaErrorDomain && error.code == NSUserCancelledError
@@ -122,33 +149,54 @@ enum BackupRestorer {
         _ document: BackupDocument,
         memoStore: MemoStore,
         personStore: PersonStore
-    ) throws {
-        try BackupValidator.validate(document)
-        // 名簿の置き換えで失敗したときにメモを戻すため、先に控えておく。
-        // 名簿は最後に書くので、名簿側の以前の内容は要らない
-        let previousMemos = memoStore.snapshot()
-
-        // メモが先。ここで失敗したときはまだ何も書き換わっていないので、
-        // 戻す操作は要らない
+    ) async throws {
+        guard !memoStore.isRestoring, !personStore.isRestoring else { throw BackupError.restoreFailed }
+        // 画面の状態はメインで確保し、重い処理には変更されない値だけを渡す
+        let memoURL = memoStore.beginRestore()
+        let personURL = personStore.beginRestore()
+        let previousMemos = memoStore.memos
+        let previousPeople = personStore.people
+        let protectMemos = memoStore.isProtectingUnreadableFile
+        let protectPeople = personStore.isProtectingUnreadableFile
         do {
-            // 読めずに保護していたメモファイルは、別名で残してから置き換える
-            try memoStore.replaceAll(with: document.memos, replacingUnreadableFile: true)
+            // 確定後は画面が閉じても書き込みと巻き戻しを最後まで実行する
+            let (memos, people) = try await Task.detached(priority: .userInitiated) {
+                try BackupValidator.validate(document)
+                let memos = MemoStore.normalized(try MemoStore.decodedMemos(document.memos))
+                let people = PersonStore.normalized(document.people)
+                if !protectMemos && !protectPeople {
+                    _ = try MemoStore.archiveOrphans(in: MemoStore.snapshot(of: previousMemos),
+                                                     for: previousPeople, fileURL: memoURL)
+                }
+                // 読めなかった原本は、どちらの書き込みも始める前に別名で保護する
+                if protectMemos { try UnreadableStoreFile.setAside(memoURL, keepOriginal: true) }
+                if protectPeople { try UnreadableStoreFile.setAside(personURL, keepOriginal: true) }
+                let manager = FileManager.default
+                let original = manager.fileExists(atPath: memoURL.path) ? try Data(contentsOf: memoURL) : nil
+                try MemoStore.persist(memos, to: memoURL)
+                do {
+                    try PersonStore.persist(people, to: personURL)
+                } catch {
+                    // 読めなかった原本を含め、書き込む前のファイルをそのまま戻す
+                    do {
+                        if let original {
+                            try original.write(to: memoURL, options: .atomic)
+                        } else {
+                            try manager.removeItem(at: memoURL)
+                        }
+                    } catch {
+                        throw BackupError.rollbackFailed
+                    }
+                    throw BackupError.restoreFailed
+                }
+                return (memos, people)
+            }.value
+            memoStore.finishRestore(memos)
+            personStore.finishRestore(people)
         } catch {
-            throw BackupError.restoreFailed
-        }
-
-        // 名簿で失敗すると、メモだけ置き換わった状態が残る。
-        // メモを元へ戻し、それも失敗したときは取り込み途中の内容が
-        // 端末に残るため、別のエラーとして知らせる
-        do {
-            try personStore.replaceAll(with: document.people, replacingUnreadableFile: true)
-        } catch {
-            do {
-                try memoStore.replaceAll(with: previousMemos)
-            } catch {
-                throw BackupError.rollbackFailed
-            }
-            throw BackupError.restoreFailed
+            memoStore.finishRestore(nil)
+            personStore.finishRestore(nil)
+            throw error as? BackupError ?? .restoreFailed
         }
     }
 }
@@ -194,6 +242,12 @@ enum PersonDeletionCoordinator {
 
 enum BackupCoder {
     static func encode(_ document: BackupDocument) throws -> Data {
+        // 手動・自動ともに、取り込みと同じ検証を通ったデータだけを書き出す
+        do {
+            try BackupValidator.validate(document)
+        } catch {
+            throw BackupError.inconsistentData
+        }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601

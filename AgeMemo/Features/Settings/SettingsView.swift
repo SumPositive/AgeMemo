@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(MemoStore.self) private var memoStore
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -302,11 +303,20 @@ struct SettingsView: View {
                 }
             }
             .washiSheet()
+            // 2つのファイルを復元している間だけ設定の変更とシートを閉じる操作を止める
+            .disabled(memoStore.isRestoring)
+            .overlay {
+                if memoStore.isRestoring {
+                    ProgressView("バックアップを復元しています")
+                        .padding()
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                }
+            }
             .nenrinTitle(Text("設定"))
             .toolbar {
                 // 閉じるボタンは全シートで左上にそろえる
                 ToolbarItem(placement: .cancellationAction) {
-                    SheetCloseButton { dismiss() }
+                    SheetCloseButton { dismiss() }.disabled(memoStore.isRestoring)
                 }
             }
             .sheet(isPresented: $showsPlans) {
@@ -323,6 +333,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .interactiveDismissDisabled(memoStore.isRestoring)
         .presentationDragIndicator(.visible)
     }
 }

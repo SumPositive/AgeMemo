@@ -12,6 +12,8 @@ struct BackupSection: View {
     @State private var exportedFile: BackupFile?
     @State private var isExporting = false
     @State private var isImporting = false
+    // 読み込み中は次のファイル選択と書き出しを止める
+    @State private var importURL: URL?
     /// 取り込む前に中身を確かめてから上書きする
     @State private var pendingImport: BackupDocument?
     @State private var lastError: BackupError?
@@ -70,11 +72,22 @@ struct BackupSection: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             }
+            // 名簿の読み込み失敗を孤立メモと誤認しない
+            if !personStore.isProtectingUnreadableFile, memoStore.hasOrphanedMemos(for: personStore.people) {
+                Text("名簿に該当する人がいないメモは、バックアップに含めず端末内に別途保管します")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             backupAction("バックアップする", icon: "square.and.arrow.up",
                          note: "すべてのメモと名簿を1つのファイルに保存します", action: export)
+                .disabled(importURL != nil)
             backupAction("バックアップを読み込む", icon: "square.and.arrow.down",
                          note: "現在のメモと名簿はすべて置き換わります") {
                 isImporting = true
+            }
+            .disabled(importURL != nil)
+            if importURL != nil {
+                ProgressView("バックアップを確認しています")
             }
 
             if let lastError {
@@ -126,9 +139,23 @@ struct BackupSection: View {
         ) { result in
             handleImportResult(result)
         }
+        // 画面を閉じたら処理を取り消し、確認後にだけ既存データを置き換える
+        .task(id: importURL) {
+            guard let url = importURL else { return }
+            defer { if importURL == url { importURL = nil } }
+            do {
+                let document = try await BackupFileOperation.read(url)
+                guard !Task.isCancelled else { return }
+                pendingImport = document
+            } catch {
+                guard !Task.isCancelled else { return }
+                lastError = error as? BackupError ?? .decodeFailed
+            }
+        }
         .alert("このバックアップを読み込みますか？", isPresented: importConfirmationBinding, presenting: pendingImport) { document in
             Button("読み込む", role: .destructive) {
-                apply(document)
+                // 復元処理は画面の再描画から切り離して完了まで待つ
+                Task { await apply(document) }
             }
             Button("キャンセル", role: .cancel) {}
         } message: { document in
@@ -158,16 +185,20 @@ struct BackupSection: View {
         }
         // 編集直後でも取りこぼさないよう、書き出す前に保存を確定させる
         memoStore.flushPendingSave()
-        let document = BackupDocument(
-            memos: memoStore.snapshot(),
-            people: personStore.snapshot()
-        )
         do {
+            let roster = personStore.snapshot()
+            let document = BackupDocument(memos: try memoStore.backupSnapshot(for: roster), people: roster)
+            // 孤立メモしかないときは空のファイルで既存のバックアップを置き換えない
+            if roster.isEmpty, document.summary.memoCount == 0, memoStore.hasOrphanedMemos(for: roster) {
+                lastError = .noExportableData
+                return
+            }
             exportedFile = BackupFile(data: try BackupCoder.encode(document))
             lastError = nil
             isExporting = true
         } catch {
-            lastError = .encodeFailed
+            // 復元できないデータとファイルの作成失敗を区別する
+            lastError = error as? BackupError ?? .encodeFailed
         }
     }
 
@@ -181,25 +212,14 @@ struct BackupSection: View {
             }
             return
         }
-        // 「ファイル」アプリ側のファイルは、読む間だけ許可をもらう
-        let needsAccess = url.startAccessingSecurityScopedResource()
-        defer { if needsAccess { url.stopAccessingSecurityScopedResource() } }
-
-        do {
-            let document = try BackupCoder.decode(try Data(contentsOf: url))
-            try BackupValidator.validate(document)
-            lastError = nil
-            pendingImport = document
-        } catch let error as BackupError {
-            lastError = error
-        } catch {
-            lastError = .decodeFailed
-        }
+        // 選択結果を画面に渡し、読み込みは画面のタスクで開始する
+        lastError = nil
+        importURL = url
     }
 
-    private func apply(_ document: BackupDocument) {
+    private func apply(_ document: BackupDocument) async {
         do {
-            try BackupRestorer.apply(document, memoStore: memoStore, personStore: personStore)
+            try await BackupRestorer.apply(document, memoStore: memoStore, personStore: personStore)
             let summary = document.summary
             completionMessage = "メモ\(summary.memoCount)件と名簿\(summary.personCount)件を読み込みました"
             lastError = nil

@@ -380,10 +380,8 @@ struct YearListView: View {
                 .background(Color.nenrinPage)
                 .navigationTitle(Text(verbatim: navigationTitle))
                 .navigationBarTitleDisplayMode(.inline)
-                // ナビゲーションバーも紙の地色にして、下に続く和紙とつなげる。
-                // ここは繊維を描けないので地色だけを合わせる
-                .toolbarBackground(WashiBackground.paperColor(colorScheme), for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
+                // ナビゲーションバーの地を下に続く和紙とつなげる
+                .modifier(MainNavigationBarBackground(colorScheme: colorScheme))
                 .toolbar {
                     // 横向きでも一覧の説明と左右のボタンの使い方を確認できる
                     ToolbarItem(placement: .principal) {
@@ -437,8 +435,9 @@ struct YearListView: View {
                             .frame(maxWidth: .infinity)
                         }
                     }
-                    // 一覧の概要と列見出しにナビゲーションバーと同じ地色を敷く
-                    .background(WashiBackground(colorScheme: colorScheme))
+                    // 一覧の概要と列見出しに和紙を敷く。iOS 18 以前はナビゲーションバーの裏まで延ばし、
+                    // バーと見出しを1枚の和紙に見せる（MainNavigationBarBackground）
+                    .background(WashiBackground(colorScheme: colorScheme).ignoresSafeArea(edges: .top))
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     BottomToolbar(
@@ -847,5 +846,25 @@ struct YearListView: View {
     private func anniversaryCount(for year: Int) -> Int? {
         guard isShowingAnniversary, let startDate = effectiveBirthDate else { return nil }
         return AgeCalculator.anniversaryCount(for: year, startDate: startDate)
+    }
+}
+
+/// 主画面のナビゲーションバーの地。
+///
+/// iOS 18 以前はバーの地を塗ると、バーの下端に区切り線が自動で引かれ、
+/// タイトルと一覧の概要の間が分かれて見える（iPhone SE 第2世代などで目立つ）。
+/// そこではバーを透明にし、直下の見出しの和紙をバーの裏まで延ばして線を出さない。
+/// iOS 26 は区切り線を引かないので、これまでどおり紙の地色で塗る
+private struct MainNavigationBarBackground: ViewModifier {
+    let colorScheme: ColorScheme
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+                .toolbarBackground(WashiBackground.paperColor(colorScheme), for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+        } else {
+            content.toolbarBackground(.hidden, for: .navigationBar)
+        }
     }
 }

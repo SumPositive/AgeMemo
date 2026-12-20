@@ -1278,6 +1278,28 @@
         }
       }
     },
+    "バックアップを復元しています" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring backup…"
+          }
+        }
+      }
+    },
+    "バックアップを確認しています" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking backup…"
+          }
+        }
+      }
+    },
     "バックアップを読み込む" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1461,6 +1483,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not load notes. To protect the original data, notes can't be changed. You can restore from a backup with “Import Backup” in Settings."
+          }
+        }
+      }
+    },
+    "名簿に該当する人がいないメモは、バックアップに含めず端末内に別途保管します" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes without a matching roster entry are kept separately on this device and excluded from backups."
+          }
+        }
+      }
+    },
+    "メモを端末内に退避しました。バックアップに含められるメモと名簿はありません" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notes were saved separately on this device. There are no other notes or roster entries to back up."
+          }
+        }
+      }
+    },
+    "メモと名簿の整合性を確認できないため、バックアップを作成できません。端末のデータは変更されていません" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notes and roster could not be validated, so no backup was created. Your data on this device is unchanged."
           }
         }
       }
@@ -2533,13 +2588,13 @@
         }
       }
     },
-    "各年の誕生日に迎える満年齢です。名前を押すと、その人が生まれた日の満年齢に切り替わります。同じ名前をもう一度押すと元に戻ります。" : {
+    "各年の誕生日に迎える満年齢を表示します。生まれた年は、本人の列に「9月」「14日生」のように月日を表示します。\n\n名前をタップすると、その人が生まれた日の家族の年齢を確認できます。同じ名前をもう一度タップすると元に戻ります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ages on each birthday that year. Tap a name to see everyone’s age on the day that person was born. Tap it again to return to yearly ages."
+            "value" : "Each row shows the age each person turns that year. In their birth year, their column shows the month and day on two lines, such as 9月 and 14日生 for September 14.\n\nTap a name to see how old everyone was on the day that person was born. Tap it again to return to yearly ages."
           }
         }
       }
@@ -2705,17 +2760,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not load the roster. To protect the original data, the roster can't be changed. You can restore from a backup with “Import Backup” in Settings."
-          }
-        }
-      }
-    },
-    "名簿無制限" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlimited entries"
           }
         }
       }
@@ -3122,13 +3166,13 @@
         }
       }
     },
-    "広告なし・iCloud自動バックアップ" : {
+    "名簿無制限・広告なし・iCloud自動バックアップ" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ads and automatic iCloud backups"
+            "value" : "Unlimited entries, no ads and automatic iCloud backups"
           }
         }
       }
@@ -3313,13 +3357,13 @@
         }
       }
     },
-    "日付のある行は%@が生まれた日の満年齢です。同じ名前をもう一度押すと、各年の誕生日に迎える満年齢に戻ります。" : {
+    "藍色で選択中の「%@」の生まれた年だけ、誕生当日の満年齢を表示しています。本人の列には生まれ月日が、当日まだ生まれていない人の列には「—」が表示されます。\n\n同じ名前をもう一度タップすると、各年の誕生日に迎える満年齢に戻ります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dated row shows everyone’s age on the day %@ was born. Tap the same name again to return to the age each person turns that year."
+            "value" : "The name highlighted in indigo is %@. Only their birth year shows everyone’s age on the day they were born. Their column shows their birth month and day. A dash means the person had not yet been born.\n\nTap the same name again to return to yearly ages."
           }
         }
       }

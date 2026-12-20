@@ -97,7 +97,7 @@ final class PersonStore {
     /// 名簿ファイルを読めなかったときの理由。nil でないあいだは保護中で、
     /// 通常の追加・編集・削除・並べ替えではファイルへ書かない。
     /// 画面上は空の名簿になるため、そのまま保存すると元のデータを
-    /// 新しい内容だけで上書きしてしまう。解除は復元（`replaceAll(with:replacingUnreadableFile:)`）だけ
+    /// 新しい内容だけで上書きしてしまう。解除は復元が完了したときだけ
     private var unreadableFileError: PersonStoreError?
 
     /// 読めなかった名簿ファイルを守るため、変更を止めているか
@@ -166,35 +166,31 @@ final class PersonStore {
     }
 
     /// 書き出し用に現在の名簿を渡す。
-    /// 復元の巻き戻しが `replaceAll(with: snapshot())` を使うため、
+    /// 人物削除の巻き戻しが `replaceAll(with: snapshot())` を使うため、
     /// 読み込み側と同じ正規化を通して往復で変わらないようにする
     func snapshot() -> [Person] {
         Self.normalized(people)
     }
 
-    /// 読み込んだ内容を保存できた場合だけ、現在の名簿と置き換える。
-    ///
-    /// 名簿ファイルを読めずに保護しているあいだは、`replacingUnreadableFile` が
-    /// true のとき（書き出したファイルからの復元）だけ書く。そのときも
-    /// 読めなかったファイルは別名で残してから書く
-    func replaceAll(with people: [Person], replacingUnreadableFile: Bool = false) throws {
-        // 追加や編集と同じ形へそろえる。通さないと、前の版や手を加えた
-        // ファイルから上限を超える名前がそのまま入り、あとで編集したときに
-        // 黙って切り詰められる
+    // 復元中は名簿の変更を止め、メモと名簿をまとめて反映する
+    private(set) var isRestoring = false
+
+    func beginRestore() -> URL {
+        isRestoring = true
+        return fileURL
+    }
+
+    func finishRestore(_ replacement: [Person]?) {
+        isRestoring = false
+        guard let replacement else { return }
+        people = replacement
+        unreadableFileError = nil
+        lastError = nil
+    }
+
+    /// 通常の置き換えでは読み込み保護を解除しない
+    func replaceAll(with people: [Person]) throws {
         let normalized = Self.normalized(people)
-        if let unreadableFileError {
-            guard replacingUnreadableFile else {
-                lastError = unreadableFileError
-                throw unreadableFileError
-            }
-            do {
-                try UnreadableStoreFile.setAside(fileURL)
-            } catch {
-                lastError = .saveFailed
-                throw PersonStoreError.saveFailed
-            }
-            self.unreadableFileError = nil
-        }
         do {
             try write(normalized)
             self.people = normalized
@@ -209,7 +205,7 @@ final class PersonStore {
     ///
     /// `snapshot()` が返す形もこれと同じなので、
     /// `replaceAll(with: snapshot())` は元へ戻す操作として使える
-    static func normalized(_ people: [Person]) -> [Person] {
+    nonisolated static func normalized(_ people: [Person]) -> [Person] {
         var seenIDs: Set<UUID> = []
         return people.compactMap { person in
             var person = person
@@ -273,9 +269,14 @@ final class PersonStore {
     }
 
     /// 指定された名簿を端末へ原子的に保存する。
-    /// 読めなかったファイルを保護しているあいだは書かない（すべての保存がここを通る）
+    /// 復元中や読み込み保護中は通常の保存を止める
     private func write(_ people: [Person]) throws {
+        guard !isRestoring else { throw PersonStoreError.saveFailed }
         if let unreadableFileError { throw unreadableFileError }
+        try Self.persist(people, to: fileURL)
+    }
+
+    nonisolated static func persist(_ people: [Person], to fileURL: URL) throws {
         try FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(),
             withIntermediateDirectories: true

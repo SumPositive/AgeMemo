@@ -314,13 +314,13 @@ final class CoreLogicTests: XCTestCase {
 
 @MainActor
 final class AppSettingsTests: XCTestCase {
-    /// 旧版の表示設定を引き継ぎ、新しい選択を再起動後も優先する
+    /// 既定は両方。旧版の表示設定を引き継ぎ、新しい選択を再起動後も優先する
     func testZodiacDisplayMigrationAndPersistence() throws {
         let suiteName = "AppSettingsTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        XCTAssertEqual(AppSettings(defaults: defaults).zodiacDisplay, .hidden)
+        XCTAssertEqual(AppSettings(defaults: defaults).zodiacDisplay, .both)
         defaults.set(false, forKey: "showsZodiac")
         XCTAssertEqual(AppSettings(defaults: defaults).zodiacDisplay, .hidden)
         defaults.set(true, forKey: "showsZodiac")
@@ -330,6 +330,24 @@ final class AppSettingsTests: XCTestCase {
             settings.zodiacDisplay = mode
             XCTAssertEqual(AppSettings(defaults: defaults).zodiacDisplay, mode)
         }
+    }
+
+    /// 入学・卒業と長寿祝いは既定でオン、厄年と九星はオフ。オフにした選択は再起動後も保つ
+    func testAuxiliaryDisplayDefaults() throws {
+        let suiteName = "AppSettingsTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settings = AppSettings(defaults: defaults)
+        XCTAssertTrue(settings.showsSchoolAge)
+        XCTAssertTrue(settings.showsLongevity)
+        XCTAssertFalse(settings.showsUnluckyYear)
+        XCTAssertFalse(settings.showsNineStar)
+        settings.showsSchoolAge = false
+        settings.showsLongevity = false
+        let reloaded = AppSettings(defaults: defaults)
+        XCTAssertFalse(reloaded.showsSchoolAge)
+        XCTAssertFalse(reloaded.showsLongevity)
     }
 
     /// 新規利用時は補助的な数え年を表示しない

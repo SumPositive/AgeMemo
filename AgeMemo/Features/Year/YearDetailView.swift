@@ -13,6 +13,8 @@ struct YearDetailView: View {
 
     let row: YearRow
     @State private var memoText: String
+    // 旧版の長文を開いている間は、入力と保存に同じ上限を使う
+    @State private var memoLimit = AppConfig.maximumMemoLength
     // 再表示時に編集中の下書きを読み直さない
     @State private var lastSavedMemo: String?
     /// メモ欄のキーボードを閉じるために持つ
@@ -97,14 +99,15 @@ struct YearDetailView: View {
         )
         .onAppear {
             guard lastSavedMemo == nil, showsMemo, let memoOwner else { return }
-            memoText = memoStore.text(for: row.gregorian, owner: memoOwner) ?? ""
-            lastSavedMemo = memoText
+            let saved = memoStore.text(for: row.gregorian, owner: memoOwner) ?? ""
+            memoLimit = MemoStore.editingLimit(for: saved)
+            memoText = saved
+            lastSavedMemo = saved
         }
-        .onChange(of: memoText) { _, text in
-            // 上限を超えたときだけ入力中の文字列を書き換える
-            if AppConfig.maximumMemoLength < text.count {
-                memoText = String(text.prefix(AppConfig.maximumMemoLength))
-            }
+        .onChange(of: memoText) { previous, text in
+            guard memoLimit < text.count else { return }
+            // 途中への挿入や貼り付けで既存の末尾を失わないよう、超過した操作を戻す
+            memoText = previous
         }
         .task(id: memoText) {
             // 連続入力中は下書きだけを更新し、背後の年表の再描画を抑える
@@ -123,9 +126,11 @@ struct YearDetailView: View {
     /// 閉じる直前の入力も保存し、閲覧だけでは更新日時を変えない
     private func saveMemo() {
         guard let lastSavedMemo, let memoOwner, !memoStore.isProtectingUnreadableFile else { return }
-        let text = String(memoText.prefix(AppConfig.maximumMemoLength))
+        // 上限超過を戻す直前の一時的な文字列は保存しない
+        guard memoText.count <= memoLimit else { return }
+        let text = memoText
         if text != lastSavedMemo {
-            memoStore.update(year: row.gregorian, text: text, owner: memoOwner)
+            memoStore.update(year: row.gregorian, text: text, owner: memoOwner, editingLimit: memoLimit)
             self.lastSavedMemo = text
         }
         memoStore.flushPendingSave()
@@ -541,7 +546,7 @@ struct YearDetailView: View {
                 }
                 if isMemoFocused {
                     Spacer(minLength: 8)
-                    Text(verbatim: "\(memoText.count) / \(AppConfig.maximumMemoLength)")
+                    Text(verbatim: "\(memoText.count) / \(memoLimit)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .fixedSize()

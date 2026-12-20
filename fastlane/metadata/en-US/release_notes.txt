@@ -1,4 +1,9 @@
-• Fixed text size set to Auto not following your iPhone's text size setting
-• Birthdays and anniversaries no longer shift by a day when you open the app in another time zone
-• If the roster or memos can't be read, the original data is now protected from being overwritten
-• Dates saved by an earlier version that need checking are now marked "Please check the date"
+・New Compare Ages view: select people in the Roster to see their ages side by side. Tap a name to see how old everyone was on the day that person was born.
+・New Notes view on your timeline and each roster entry’s timeline: see only the years with notes and read them in full.
+・Choose a plan: Ad-free (free, up to 3 roster entries, the default), With ads (free, up to 12 entries), or Premium (one-time purchase, unlimited entries, no ads). Entries already above the limit stay viewable and editable.
+・Premium adds optional automatic backups to iCloud Drive. Backing up to a file and restoring stay available on every plan.
+・The Roster now switches between People and Anniversary tabs.
+・Jump is now Find a year, and the year detail gathers “About this year” above the calendar.
+・Help now opens from the question mark on each screen.
+・Negative ages and anniversaries for years before a birth or anniversary now appear only when you turn them on in Settings.
+・The list now shows the zodiac, school years and longevity celebrations by default. Change them under Show in the list in Settings.

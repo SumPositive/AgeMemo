@@ -64,6 +64,32 @@ final class UnreadableStoreFileTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: personURL), future)
     }
 
+    /// 所有者のUUIDが不正でも、正常な部分だけで原本を書き換えない
+    func testInvalidMemoOwnerProtectsOriginalFile() throws {
+        let source = Data("""
+        {"version":2,"myself":{"2020":{"text":"自分","updatedAt":"2026-01-01T00:00:00Z"}},
+         "people":{"invalid":{"2021":{"text":"保護","updatedAt":"2026-01-01T00:00:00Z"}}}}
+        """.utf8)
+        try source.write(to: memoURL)
+        let store = MemoStore(fileURL: memoURL)
+        XCTAssertTrue(store.isProtectingUnreadableFile)
+        XCTAssertEqual(store.lastError, .loadFailed)
+        store.update(year: 2020, text: "変更", owner: .myself)
+        store.flushPendingSave()
+        XCTAssertEqual(try Data(contentsOf: memoURL), source)
+    }
+
+    /// 大文字・小文字違いで同じ持ち主を二重指定した場合も上書きを防ぐ
+    func testDuplicateMemoOwnerIsRejected() throws {
+        let key = "AAAAAAAA-0000-0000-0000-000000000000"
+        let id = try XCTUnwrap(UUID(uuidString: key))
+        let person = Person(id: id, name: "家族", birthDate: try birthDate())
+        let backup = MemoBackup(myself: [:], people: [key: [:], key.lowercased(): [:]])
+        let document = BackupDocument(memos: backup, people: [person])
+        XCTAssertThrowsError(try BackupValidator.validate(document))
+        XCTAssertThrowsError(try MemoStore.decodedMemos(backup))
+    }
+
     /// メモを読めなかったあとに入力・削除しても、元のファイルを上書きしない
     func testMemoEditsDoNotOverwriteUnreadableMemoFile() throws {
         try broken.write(to: memoURL)
@@ -98,7 +124,7 @@ final class UnreadableStoreFileTests: XCTestCase {
     }
 
     /// 書き出したファイルから復元すると、読めなかったファイルを別名で残してから置き換え、保護を解く
-    func testRestoreSetsAsideUnreadableFilesAndUnlocks() throws {
+    func testRestoreSetsAsideUnreadableFilesAndUnlocks() async throws {
         try broken.write(to: memoURL)
         try broken.write(to: personURL)
         let memoStore = MemoStore(fileURL: memoURL)
@@ -108,7 +134,7 @@ final class UnreadableStoreFileTests: XCTestCase {
             memos: MemoBackup(myself: [2026: YearMemo(text: "復元したメモ", updatedAt: .now)], people: [:]),
             people: [Person(name: "復元した人", birthDate: try birthDate())]
         )
-        try BackupRestorer.apply(document, memoStore: memoStore, personStore: personStore)
+        try await BackupRestorer.apply(document, memoStore: memoStore, personStore: personStore)
 
         XCTAssertFalse(memoStore.isProtectingUnreadableFile)
         XCTAssertFalse(personStore.isProtectingUnreadableFile)

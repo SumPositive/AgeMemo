@@ -54,7 +54,7 @@ enum PersonDeletionError: Error, Sendable, Hashable {
 enum UnreadableStoreFile {
     /// `people.json` → `people.unreadable-20261203-111500.json` のように同じフォルダへ移す。
     /// ファイルが無ければ何もしない
-    static func setAside(_ url: URL, now: Date = .now) throws {
+    static func setAside(_ url: URL, now: Date = .now, keepOriginal: Bool = false) throws {
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -70,6 +70,11 @@ enum UnreadableStoreFile {
             destination = directory.appendingPathComponent("\(base).unreadable-\(formatter.string(from: now))-\(suffix).\(ext)")
             suffix += 1
         }
-        try FileManager.default.moveItem(at: url, to: destination)
+        // 復元では書き込みが成功するまで元の場所にも残す
+        if keepOriginal {
+            try FileManager.default.copyItem(at: url, to: destination)
+        } else {
+            try FileManager.default.moveItem(at: url, to: destination)
+        }
     }
 }

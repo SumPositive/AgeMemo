@@ -34,10 +34,24 @@ final class MemoStoreTests: XCTestCase {
         XCTAssertNil(MemoStore(fileURL: fileURL).text(for: 2026, owner: .myself))
     }
 
+    /// 上限での先頭・途中への挿入や貼り付けは末尾も更新日時も変えない
     func testMaximumLength() {
         let store = MemoStore(fileURL: fileURL)
-        store.update(year: 2026, text: String(repeating: "あ", count: AppConfig.maximumMemoLength + 1), owner: .myself)
-        XCTAssertEqual(store.text(for: 2026, owner: .myself)?.count, AppConfig.maximumMemoLength)
+        let original = String(repeating: "あ", count: AppConfig.maximumMemoLength - 2) + "末尾"
+        store.update(year: 2026, text: original, owner: .myself)
+        store.flushPendingSave()
+        let previous = store.snapshot()
+        for edit in ["先" + original, String(original.dropLast(2)) + "追記末尾", original + "後"] {
+            store.update(year: 2026, text: edit, owner: .myself)
+            store.flushPendingSave()
+            XCTAssertEqual(store.snapshot(), previous)
+        }
+        XCTAssertEqual(MemoStore(fileURL: fileURL).text(for: 2026, owner: .myself), original)
+        // 上限以内の置き換えは通常どおり反映する
+        let replaced = "い" + String(original.dropFirst())
+        store.update(year: 2026, text: replaced, owner: .myself)
+        store.flushPendingSave()
+        XCTAssertEqual(store.text(for: 2026, owner: .myself), replaced)
     }
 
     /// 自分と名簿を分け、空白・改行だけの年と表示範囲外の年を除外する
@@ -116,10 +130,12 @@ final class MemoStoreTests: XCTestCase {
 
     /// 1.0.0形式（持ち主の区別がない）のメモは自分のメモとして読み込む
     func testLegacyDocumentMigratesToMyself() throws {
+        // 旧版の上限まで入力したメモの末尾も移行する
+        let original = String(repeating: "あ", count: 395) + "平成に改元"
         let legacy = """
         {
           "version": 1,
-          "memos": { "1989": { "text": "平成に改元", "updatedAt": "2026-09-05T00:00:00Z" } }
+          "memos": { "1989": { "text": "\(original)", "updatedAt": "2026-09-05T00:00:00Z" } }
         }
         """
         try FileManager.default.createDirectory(
@@ -129,17 +145,17 @@ final class MemoStoreTests: XCTestCase {
         try Data(legacy.utf8).write(to: fileURL, options: .atomic)
 
         let store = MemoStore(fileURL: fileURL)
-        XCTAssertEqual(store.text(for: 1989, owner: .myself), "平成に改元")
+        XCTAssertEqual(store.text(for: 1989, owner: .myself), original)
 
         // 書き戻すと version 2 の形になり、次回以降もそのまま読める
         store.flushPendingSave()
         let reloaded = MemoStore(fileURL: fileURL)
-        XCTAssertEqual(reloaded.text(for: 1989, owner: .myself), "平成に改元")
+        XCTAssertEqual(reloaded.text(for: 1989, owner: .myself), original)
         XCTAssertNil(reloaded.lastError)
     }
 
-    /// 以前の版で保存された長いメモは起動時に現在の上限へ整える
-    func testVersion2DocumentIsNormalizedWhenLoaded() throws {
+    /// 旧版の長文は前後の空白だけを整え、編集・再起動後も全文を残す
+    func testLongMemoSurvivesEditingAndReload() throws {
         let longText = "  " + String(repeating: "あ", count: AppConfig.maximumMemoLength + 10) + "  "
         let document = """
         {
@@ -155,8 +171,22 @@ final class MemoStoreTests: XCTestCase {
         try Data(document.utf8).write(to: fileURL, options: .atomic)
 
         let loaded = MemoStore(fileURL: fileURL)
-        XCTAssertEqual(loaded.text(for: 2026, owner: .myself)?.count, AppConfig.maximumMemoLength)
-        XCTAssertEqual(MemoStore(fileURL: fileURL).text(for: 2026, owner: .myself)?.count, AppConfig.maximumMemoLength)
+        let original = longText.trimmingCharacters(in: .whitespacesAndNewlines)
+        XCTAssertEqual(loaded.text(for: 2026, owner: .myself), original)
+        let limit = MemoStore.editingLimit(for: original)
+        XCTAssertEqual(limit, 400)
+        XCTAssertEqual(MemoStore.editingLimit(for: "通常"), AppConfig.maximumMemoLength)
+        let edited = original + "末尾"
+        loaded.update(year: 2026, text: edited, owner: .myself)
+        loaded.flushPendingSave()
+        XCTAssertEqual(MemoStore(fileURL: fileURL).text(for: 2026, owner: .myself), edited)
+
+        // 編集途中で一度短くして自動保存しても、同じ画面では書き直せる
+        loaded.update(year: 2026, text: "途中", owner: .myself, editingLimit: limit)
+        loaded.flushPendingSave()
+        loaded.update(year: 2026, text: original, owner: .myself, editingLimit: limit)
+        loaded.flushPendingSave()
+        XCTAssertEqual(MemoStore(fileURL: fileURL).text(for: 2026, owner: .myself), original)
     }
 }
 

@@ -174,12 +174,12 @@ struct FamilyComparisonView: View {
         }
     }
 
-    /// 選択した行だけ年齢の基準日が変わることを案内する
+    /// 生まれ月日の位置と、選択した生年だけ年齢の基準日が変わることを案内する
     private var comparisonHelp: LocalizedStringResource {
         if let newborn = focus?.newborn {
-            return "日付のある行は\(newborn.name)が生まれた日の満年齢です。同じ名前をもう一度押すと、各年の誕生日に迎える満年齢に戻ります。"
+            return "藍色で選択中の「\(newborn.name)」の生まれた年だけ、誕生当日の満年齢を表示しています。本人の列には生まれ月日が、当日まだ生まれていない人の列には「—」が表示されます。\n\n同じ名前をもう一度タップすると、各年の誕生日に迎える満年齢に戻ります。"
         }
-        return "各年の誕生日に迎える満年齢です。名前を押すと、その人が生まれた日の満年齢に切り替わります。同じ名前をもう一度押すと元に戻ります。"
+        return "各年の誕生日に迎える満年齢を表示します。生まれた年は、本人の列に「9月」「14日生」のように月日を表示します。\n\n名前をタップすると、その人が生まれた日の家族の年齢を確認できます。同じ名前をもう一度タップすると元に戻ります。"
     }
 
     private func headings(_ people: [FamilyMember], layout: ComparisonLayout) -> some View {

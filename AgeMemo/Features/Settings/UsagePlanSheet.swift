@@ -143,7 +143,8 @@ struct UsagePlanSheet: View {
                         .foregroundStyle(highlightFreePlan ? Color.accentColor : Color.nenrinInk)
                 }
                 if option == .plus {
-                    Text("広告なし・iCloud自動バックアップ")
+                    // 価格の行を右端まで使えるよう、名簿の上限は右の列に出さず特典と一緒に書く
+                    Text("名簿無制限・広告なし・iCloud自動バックアップ")
                     if selected {
                         Label("購入済み", systemImage: "checkmark.seal.fill")
                     } else if plans.isBusy || plans.isChecking {
@@ -166,16 +167,14 @@ struct UsagePlanSheet: View {
             .font(.footnote)
             .foregroundStyle(.secondary)
             Spacer(minLength: 0)
-            Group {
-                if let limit = option.limit {
-                    Text("名簿\(String(limit))件")
-                } else {
-                    Text("名簿無制限")
-                }
+            // 無料プランは上限を右の列にそろえる。プレミアムは補足文に含めて、
+            // 狭い画面でも「プレミアム ¥500（買い切り）」を1行に収める
+            if let limit = option.limit {
+                Text("名簿\(String(limit))件")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .layoutPriority(1)
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Color.accentColor)
-            .layoutPriority(1)
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
