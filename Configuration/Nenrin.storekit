@@ -1,0 +1,37 @@
+{
+  "identifier": "107C54DF-89D3-438C-B811-9E4877B20B18",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "500",
+      "familyShareable": false,
+      "internalID": "61BB1876-9E7A-4E7D-ACA3-92309104A0BF",
+      "localizations": [
+        {
+          "locale": "ja_JP",
+          "displayName": "和暦年齢メモ プレミアム",
+          "description": "広告なし、名簿登録数無制限、iCloud自動バックアップ"
+        },
+        {
+          "locale": "en_US",
+          "displayName": "Nenrin Premium",
+          "description": "No ads, unlimited roster entries and automatic iCloud backups."
+        }
+      ],
+      "productID": "com.azukid.agememo.plus",
+      "referenceName": "Nenrin Premium",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "ja_JP",
+    "_storefront": "JPN",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

@@ -4,11 +4,13 @@ import SwiftUI
 
 struct PersonSheet: View {
     @Environment(PersonStore.self) private var personStore
+    @Environment(UsagePlanStore.self) private var plans
     @Environment(MemoStore.self) private var memoStore
     @Environment(AppSettings.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
 
+    @State private var showsPlans = false
     @State private var editorTarget: PersonEditorTarget?
     @State private var pendingDeletion: Person?
     @State private var deletionError: PersonDeletionError?
@@ -172,7 +174,12 @@ struct PersonSheet: View {
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        editorTarget = .add(activeKind)
+                        // 上限に達したときは名簿から直接プランを確認できる
+                        if plans.plan.allowsAdding(count: personStore.people.count) {
+                            editorTarget = .add(activeKind)
+                        } else {
+                            showsPlans = true
+                        }
                     } label: {
                         Label("追加", systemImage: "plus")
                     }
@@ -183,6 +190,14 @@ struct PersonSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     SheetCloseButton { dismiss() }
                 }
+            }
+            // 上限を引き上げたら、もう一度＋を押さずに追加できるようにする
+            .sheet(isPresented: $showsPlans, onDismiss: {
+                if !personStore.isProtectingUnreadableFile, plans.plan.allowsAdding(count: personStore.people.count) {
+                    editorTarget = .add(activeKind)
+                }
+            }) {
+                UsagePlanSheet().appAppearance(colorScheme: sheetColorScheme)
             }
             .sheet(isPresented: $showsComparison) {
                 FamilyComparisonView(rows: rows, members: comparisonMembers)
@@ -408,6 +423,7 @@ enum PersonEditorTarget: Identifiable {
 
 private struct PersonEditorSheet: View {
     @Environment(PersonStore.self) private var personStore
+    @Environment(UsagePlanStore.self) private var plans
 
     @State private var name: String
     @State private var gender: Gender
@@ -490,6 +506,8 @@ private struct PersonEditorSheet: View {
             let saved: Bool
             switch target {
             case .add:
+                // 別ウインドウでの追加や購入状態の変更も保存時に再確認する
+                guard plans.plan.allowsAdding(count: personStore.people.count) else { return false }
                 saved = personStore.add(name: trimmedName, birthDate: birthDate, gender: savedGender, kind: kind)
             case .edit(let person):
                 saved = personStore.update(id: person.id, name: trimmedName, birthDate: birthDate, gender: savedGender, kind: kind)
@@ -503,6 +521,12 @@ private struct PersonEditorSheet: View {
                     Text(error.message)
                         .font(.footnote)
                         .foregroundStyle(.red)
+                }
+
+                if case .add = target, !plans.plan.allowsAdding(count: personStore.people.count) {
+                    Text("名簿の上限に達しました。設定の「利用プラン」をご確認ください。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
 
                 // 選択した種類に合わせて名前・性別・日付の入力欄を切り替える

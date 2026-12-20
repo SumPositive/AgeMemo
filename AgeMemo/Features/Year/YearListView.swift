@@ -27,6 +27,8 @@ private struct YearScrollRequest: Equatable {
 }
 
 struct YearListView: View {
+    // 広告なしのときはバナーの余白も残さない
+    @Environment(UsagePlanStore.self) private var plans
     @Environment(AppSettings.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
     @Environment(MemoStore.self) private var memoStore
@@ -329,7 +331,7 @@ struct YearListView: View {
     var body: some View {
         VStack(spacing: 0) {
             // ステータスバー直下に固定し、タイトルや一覧の切り替えから独立させる
-            if !isLandscape {
+            if plans.showsAds && !isLandscape {
                 HeaderBannerView()
             }
             listNavigation

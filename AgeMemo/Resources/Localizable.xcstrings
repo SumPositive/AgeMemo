@@ -1,6 +1,380 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "利用プラン" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        }
+      }
+    },
+    "広告なし" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad-free"
+          }
+        }
+      }
+    },
+    "広告付き" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With ads"
+          }
+        }
+      }
+    },
+    "プレミアム" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
+          }
+        }
+      }
+    },
+    "無料" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        }
+      }
+    },
+    "名簿%@件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entries"
+          }
+        }
+      }
+    },
+    "名簿の登録数　%@／%@件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roster entries: %@ of %@"
+          }
+        }
+      }
+    },
+    "名簿の件数は人物と記念日の合計です。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People and anniversaries count toward the same limit."
+          }
+        }
+      }
+    },
+    "名簿の登録数　%@件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roster entries: %@"
+          }
+        }
+      }
+    },
+    "名簿無制限" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited entries"
+          }
+        }
+      }
+    },
+    "名簿が%@件以下のときに切り替えられます" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available with %@ entries or fewer."
+          }
+        }
+      }
+    },
+    "追加するには「広告付き」または「プレミアム」を選んでください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To add more entries, choose With ads or Premium."
+          }
+        }
+      }
+    },
+    "さらに追加するには「プレミアム」が必要です。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upgrade to Premium to add more entries."
+          }
+        }
+      }
+    },
+    "登録済みの内容は引き続き閲覧・変更できます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can still view and edit existing entries."
+          }
+        }
+      }
+    },
+    "名簿の上限に達しました。設定の「利用プラン」をご確認ください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your roster is full. Check Plan in Settings."
+          }
+        }
+      }
+    },
+    "広告なし・iCloud自動バックアップ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ads and automatic iCloud backups"
+          }
+        }
+      }
+    },
+    "購入済み" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchased"
+          }
+        }
+      }
+    },
+    "購入を復元" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Purchase"
+          }
+        }
+      }
+    },
+    "プレミアムを購入（%@・買い切り）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Premium (%@ one-time purchase)"
+          }
+        }
+      }
+    },
+    "価格を再取得" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload Price"
+          }
+        }
+      }
+    },
+    "価格を取得できませんでした" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the price."
+          }
+        }
+      }
+    },
+    "購入を確認できませんでした。設定の「購入を復元」から確認できます" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not verify your purchase. Try Restore Purchase in Settings."
+          }
+        }
+      }
+    },
+    "購入は承認待ちです。承認されると「プレミアム」が有効になります" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your purchase is pending approval. Premium will activate once approved."
+          }
+        }
+      }
+    },
+    "購入を確認できませんでした" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not verify your purchase."
+          }
+        }
+      }
+    },
+    "購入できませんでした。時間をおいてお試しください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase failed. Please try again later."
+          }
+        }
+      }
+    },
+    "プレミアムを復元しました" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium restored."
+          }
+        }
+      }
+    },
+    "復元できる「プレミアム」の購入が見つかりませんでした" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Premium purchase was found to restore."
+          }
+        }
+      }
+    },
+    "購入を復元できませんでした。時間をおいてお試しください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not restore your purchase. Please try again later."
+          }
+        }
+      }
+    },
+    "iCloud Driveに自動バックアップ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back up automatically to iCloud Drive"
+          }
+        }
+      }
+    },
+    "変更がある場合、アプリの使用中に24時間に1回まで、端末ごとに最新5世代を保存します。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While you use the app, changes are backed up at most once every 24 hours. The latest five backups per device are kept."
+          }
+        }
+      }
+    },
+    "保存先はiCloud Driveの「和暦年齢メモ／Nenrin_Automatic_Backups」です。復元は「バックアップを読み込む」から行えます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups are saved in iCloud Drive under 和暦年齢メモ/Nenrin_Automatic_Backups. Choose Import Backup to restore one."
+          }
+        }
+      }
+    },
+    "自動保存できませんでした。iCloud Driveと端末のデータを確認してください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic backup failed. Check iCloud Drive and the data on your device."
+          }
+        }
+      }
+    },
+    "再試行" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        }
+      }
+    },
+    "前回の保存　%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last backup: %@"
+          }
+        }
+      }
+    },
     "古い年から、年齢の高い順" : {
       "extractionState" : "manual",
       "localizations" : {

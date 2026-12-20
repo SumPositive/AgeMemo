@@ -23,6 +23,24 @@ final class BackupDocumentTests: XCTestCase {
         super.tearDown()
     }
 
+    /// 旧上限を超える名簿も最後の記念日とメモまで復元する
+    func testRestoreBeyondFormerRosterLimit() throws {
+        let date = try XCTUnwrap(CalendarDay(year: 2000, month: 1, day: 1))
+        var entries = (1...60).map { Person(name: "人物\($0)", birthDate: date) }
+        let anniversary = Person(name: "結婚記念日", birthDate: date, kind: .anniversary)
+        entries.append(anniversary)
+        let note = YearMemo(text: "銀婚式", updatedAt: .now)
+        let backup = MemoBackup(myself: [:], people: [anniversary.id.uuidString: [2025: note]])
+        let document = BackupDocument(memos: backup, people: entries)
+        let memos = MemoStore(fileURL: memoURL)
+        let people = PersonStore(fileURL: personURL)
+        let restored = try BackupCoder.decode(BackupCoder.encode(document))
+        try BackupValidator.validate(restored)
+        try BackupRestorer.apply(restored, memoStore: memos, personStore: people)
+        XCTAssertEqual(people.people, entries)
+        XCTAssertEqual(memos.text(for: 2025, owner: .person(anniversary.id)), note.text)
+    }
+
     /// 書き出したファイルを読み込むと、メモと名簿が元どおりになる
     func testExportThenImportRestoresBothStores() throws {
         let birthDate = try XCTUnwrap(

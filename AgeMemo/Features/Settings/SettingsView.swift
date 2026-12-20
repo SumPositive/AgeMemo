@@ -8,6 +8,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
+    // 設定から現在のプランを確認・変更する
+    @Environment(UsagePlanStore.self) private var plans
+    @State private var showsPlans = false
     @State private var isEditingBirthDate: Bool
     @State private var showsBirthDateRegistrationPrompt: Bool
     /// 開いているプルダウン。同時に開くのは1つだけにする
@@ -88,6 +91,17 @@ struct SettingsView: View {
         @Bindable var settings = settings
         NavigationStack {
             Form {
+                Section {
+                    Button { showsPlans = true } label: {
+                        HStack {
+                            Text("利用プラン").foregroundStyle(Color.nenrinInk)
+                            Spacer()
+                            Text(plans.plan.title)
+                            Image(systemName: "chevron.forward").font(.footnote)
+                        }
+                    }
+                }
+
                 Section {
                     dropdownRow(
                         "表示モード",
@@ -305,6 +319,9 @@ struct SettingsView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     SheetCloseButton { dismiss() }
                 }
+            }
+            .sheet(isPresented: $showsPlans) {
+                UsagePlanSheet().appAppearance(colorScheme: sheetColorScheme)
             }
             .sheet(isPresented: $isEditingBirthDate) {
                 BirthDateInputSheet(title: "生年月日", birthDate: settings.birthDate) { newValue in

@@ -6,6 +6,9 @@ struct BackupSection: View {
     @Environment(MemoStore.self) private var memoStore
     @Environment(PersonStore.self) private var personStore
 
+    @Environment(UsagePlanStore.self) private var plans
+    @Environment(AutomaticBackup.self) private var backup
+
     @State private var exportedFile: BackupFile?
     @State private var isExporting = false
     @State private var isImporting = false
@@ -39,7 +42,34 @@ struct BackupSection: View {
     }
 
     var body: some View {
+        @Bindable var backup = backup
         Section {
+            // 手動の書き出し・復元はどのプランでも利用できる
+            if plans.plan == .plus {
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle("iCloud Driveに自動バックアップ", isOn: $backup.enabled)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.nenrinInk)
+                    Text("変更がある場合、アプリの使用中に24時間に1回まで、端末ごとに最新5世代を保存します。")
+                    if backup.enabled {
+                        Text("保存先はiCloud Driveの「和暦年齢メモ／Nenrin_Automatic_Backups」です。復元は「バックアップを読み込む」から行えます。")
+                        if backup.isSaving {
+                            ProgressView()
+                        } else if backup.failed {
+                            Text("自動保存できませんでした。iCloud Driveと端末のデータを確認してください。")
+                                .foregroundStyle(.red)
+                            Button("再試行") {
+                                Task { await backup.saveIfNeeded(plans: plans, memos: memoStore, people: personStore) }
+                            }
+                            .buttonStyle(.borderless)
+                        } else if let date = backup.lastSaved {
+                            Text("前回の保存　\(date.formatted(date: .abbreviated, time: .shortened))")
+                        }
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
             backupAction("バックアップする", icon: "square.and.arrow.up",
                          note: "すべてのメモと名簿を1つのファイルに保存します", action: export)
             backupAction("バックアップを読み込む", icon: "square.and.arrow.down",

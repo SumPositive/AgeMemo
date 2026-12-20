@@ -28,6 +28,19 @@
 	<true/>
 	<key>NenrinBannerUnitID</key>
 	<string>ca-app-pub-7576639777972199/6383585646</string>
+	<!-- 自動保存したJSONをファイルアプリから選んで復元できるようにする -->
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.com.azukid.agememo</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>和暦年齢メモ</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>Any</string>
+		</dict>
+	</dict>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

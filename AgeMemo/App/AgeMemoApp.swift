@@ -8,6 +8,10 @@ import GoogleMobileAds
 
 @main
 struct AgeMemoApp: App {
+    // 購入状態と自動保存はすべてのウインドウで共有する
+    @Environment(\.scenePhase) private var phase
+    @State private var plans = UsagePlanStore()
+    @State private var backup = AutomaticBackup()
     @State private var settings = AppSettings.shared
     @State private var memoStore = MemoStore()
     @State private var personStore = PersonStore()
@@ -24,6 +28,7 @@ struct AgeMemoApp: App {
     /// init で呼ぶと最初の画面が出るまで空白が続く。一覧を描いた後に始める
     private func startAdMobIfAvailable() async {
         #if canImport(GoogleMobileAds)
+        guard plans.showsAds, !AdReadyState.shared.isReady else { return }
         await MobileAds.shared.start()
         // 初期化が済んでからバナーを作らせる
         AdReadyState.shared.markReady()
@@ -40,14 +45,31 @@ struct AgeMemoApp: App {
                 .environment(settings)
                 .environment(memoStore)
                 .environment(personStore)
+                .environment(plans)
+                .environment(backup)
                 .preferredColorScheme(settings.appearanceMode.colorScheme)
                 // 「自動」はシステムの文字サイズをそのまま通す（App では環境値を読めないため値で渡さない）
                 .dynamicTypeSize(settings.fontScale.dynamicTypeSizeRange)
                 .task {
                     applySnapshotSetupIfNeeded()
-                    // 一覧の最初の描画を先に済ませてから広告の準備に入る
-                    await Task.yield()
-                    await startAdMobIfAvailable()
+                    await plans.observePurchases()
+                }
+                .task(id: phase) {
+                    if phase == .active { await plans.refreshEntitlement() }
+                }
+                .task(id: plans.showsAds) {
+                    // 購入確認後に広告付きの場合だけSDKを起動する
+                    if plans.showsAds { await startAdMobIfAvailable() }
+                }
+                .task(id: phase == .active && backup.enabled && plans.plan == .plus) {
+                    guard phase == .active else { return }
+                    await backup.run(plans: plans, memos: memoStore, people: personStore)
+                }
+                .onChange(of: phase) { _, newPhase in
+                    // 短時間の利用でも編集後に保存する機会を作る
+                    if newPhase == .background {
+                        Task { await backup.saveIfNeeded(plans: plans, memos: memoStore, people: personStore) }
+                    }
                 }
         }
     }

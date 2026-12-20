@@ -127,6 +127,21 @@ fastlane upload_screenshots   # 合成画像（fastlane/screenshots_store）を�
 - **アップロード後は ASC で枚数を目視確認してください。** 画像が二重登録されることがあります
   （原因と対処は [fastlane/README_screenshots.md](fastlane/README_screenshots.md)）
 
+### 利用プラン
+
+「設定」の「利用プラン」から、無料の広告なし（名簿3件）と広告付き（12件）を切り替えられます。初期設定は広告なしです。プレミアムは買い切りで、広告なし、名簿登録数無制限、iCloud Driveへの自動バックアップを利用できます。
+
+自分を除き、人物と記念日を合計で数えます。広告なしへの切り替えは3件以下、広告付きへの切り替えは12件以下で可能です。上限に達しても登録済みの項目やメモは残り、閲覧・変更・削除・バックアップ・復元ができます。＋からプランを変更して空きができると、プラン画面を閉じた後に入力画面が開きます。
+
+自動バックアップは購入後に「設定」の「バックアップ」でオンにします。利用中に変更を確認し、最大24時間に1回、iCloud Driveの「和暦年齢メモ／Nenrin_Automatic_Backups」に手動バックアップと同じJSONを保存します。端末ごとに直近5世代を残し、アップロード待ちの間は古い世代も保持します。「バックアップを読み込む」からファイルを選んで復元できます。復元するとメモと名簿はすべて置き換わります。
+
+#### 購入とiCloudの設定
+
+- App Store Connect の非消耗型商品は `com.azukid.agememo.plus`。価格表示には StoreKit の `displayPrice` を使用
+- AgeMemo スキームの Run は `Configuration/Nenrin.storekit` を使用。500円はローカルテスト用。Sandboxで実商品を確認するときはスキームの StoreKit Configuration を None に変更
+- App ID `com.azukid.agememo` のアプリ内課金と iCloud Documents、コンテナ `iCloud.com.azukid.agememo` の関連付けと署名を確認
+- 購入の保留・取消・返金・復元、無料プラン復帰時の名簿保持、実機のiCloud Driveでの保存と復元を確認
+
 ### 広告
 
 - バナーはステータスバー直下、ナビゲーションバーの上に固定します
@@ -239,7 +254,7 @@ iPad の分割表示は幅の刻みが細かく、広い幅に合わせて列を
 
 ### 起動直後の広告初期化（1.2.1〜）
 
-`MobileAds.shared.start()` とバナー用 WebView の起動はメインスレッドをふさぐため、`App.init` で呼ぶと最初の画面が出るまで空白が続きます。**一覧の最初の描画を済ませてから**（`.task` 内で `Task.yield()` の後に）初期化します。
+`MobileAds.shared.start()` とバナー用 WebView の起動はメインスレッドをふさぐため、`App.init` で呼ぶと最初の画面が出るまで空白が続きます。購入状態を確認し、広告付きプランを選んでいる場合だけ初期化します。
 
 初期化の完了は `AdReadyState` で SwiftUI へ伝え、それまでバナーは 320×50 の枠だけ確保します。枠を先に取っておくのは、広告が後から差し込まれて一覧の位置が動かないようにするためです。起動画面の背景色は `LaunchBackground`（和紙の地色に合わせたもの）です。
 
