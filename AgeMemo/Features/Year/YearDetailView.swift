@@ -153,10 +153,6 @@ struct YearDetailView: View {
         return String(span.displayText.dropFirst(span.eraName.count))
     }
 
-    private var isBeginner: Bool {
-        settings.displayMode == .beginner
-    }
-
     /// 本文の左右余白。内容幅の計算と揃える必要があるため定数にする
     private let contentPadding: CGFloat = 16
 
@@ -290,12 +286,10 @@ struct YearDetailView: View {
     /// 暦の用語と解説の案内はカレンダーの下にまとめる
     private var calendarAttributes: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionHeading(Text("この年の情報"))
-            if isBeginner {
-                Text("漢字（熟語）をタップすると解説を表示します")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            // 用語の説明を開く方法は見出し横のヘルプにまとめる
+            HStack(spacing: 4) {
+                sectionHeading(Text("この年の情報"))
+                HelpSheetButton("漢字（熟語）をタップすると解説を表示します", title: Text("この年の情報"))
             }
 
             // 暦の属性はラベルの幅を揃えて、値の先頭を縦にそろえる。

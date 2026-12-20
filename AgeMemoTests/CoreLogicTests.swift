@@ -34,6 +34,55 @@ final class CoreLogicTests: XCTestCase {
         XCTAssertEqual(roster.first?.age(on: try XCTUnwrap(CalendarDay(isoString: "2025-03-01"))), 25)
     }
 
+    /// 初回は自分だけを選び、選択なしを含めて再起動後も維持する
+    @MainActor
+    func testComparisonSelection() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults)
+        let first = MemoOwner.person(UUID())
+        let second = MemoOwner.person(UUID())
+        XCTAssertTrue(settings.compares(.myself))
+        XCTAssertFalse(settings.compares(first))
+        settings.setComparison(false, for: .myself)
+        settings.setComparison(true, for: first)
+        let reopened = AppSettings(defaults: defaults)
+        XCTAssertFalse(reopened.compares(.myself))
+        XCTAssertTrue(reopened.compares(first))
+        XCTAssertFalse(reopened.compares(second))
+        reopened.setComparison(false, for: first)
+        let empty = AppSettings(defaults: defaults)
+        XCTAssertFalse(empty.compares(.myself))
+        XCTAssertFalse(empty.compares(first))
+    }
+
+    /// 最小幅ちょうどでは横送りを使わず、1pt足りない場合だけ横送りにする
+    func testComparisonLayout() {
+        let fitted = ComparisonLayout(width: 375, count: 6, scale: 1)
+        XCTAssertFalse(fitted.needsScrolling)
+        XCTAssertEqual(fitted.yearWidth + 6 * fitted.memberWidth, 375, accuracy: 0.001)
+        let boundary = ComparisonLayout(width: 262, count: 6, scale: 1)
+        XCTAssertFalse(boundary.needsScrolling)
+        // 西暦4桁と人物6人分の年齢3桁を確保する
+        XCTAssertEqual(boundary.yearWidth, 46)
+        XCTAssertEqual(boundary.memberWidth, 36)
+        XCTAssertEqual(boundary.inset, 1)
+        let overflow = ComparisonLayout(width: 261, count: 6, scale: 1)
+        XCTAssertTrue(overflow.needsScrolling)
+        XCTAssertEqual(overflow.contentWidth, 262)
+        XCTAssertTrue(ComparisonLayout(width: 366, count: 6, scale: 1.4).needsScrolling)
+    }
+
+    /// 人数や文字サイズで列が狭くなると、数字の幅を保って単位を省く
+    func testComparisonAgeUnit() {
+        XCTAssertTrue(ComparisonLayout(width: 375, count: 3, scale: 1).showsAgeUnit)
+        XCTAssertFalse(ComparisonLayout(width: 375, count: 6, scale: 1).showsAgeUnit)
+        let enlarged = ComparisonLayout(width: 375, count: 3, scale: 2)
+        XCTAssertFalse(enlarged.showsAgeUnit)
+        XCTAssertEqual(enlarged.memberWidth, 72)
+    }
+
     /// 当日・年越し・未来の登録日・うるう日の残り日数を確かめる
     func testRosterCountdown() throws {
         let today = try XCTUnwrap(CalendarDay(isoString: "2026-12-31"))

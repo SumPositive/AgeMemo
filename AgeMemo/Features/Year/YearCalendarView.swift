@@ -109,7 +109,7 @@ struct YearCalendarView: View {
                 .foregroundStyle(Color.nenrinInk)
                 .accessibilityAddTraits(.isHeader)
             // ヘルプを開いても対象が分かるように見出しを引き継ぐ
-            BeginnerHelpBanner(calendarHelp, title: Text("カレンダー"))
+            HelpSheetButton(calendarHelp, title: Text("カレンダー"))
             Spacer(minLength: 0)
             Menu {
                 Toggle("六曜", isOn: $settings.showsRokuyo)
@@ -218,7 +218,14 @@ private struct MonthCalendarView: View {
     private let weekdaySymbols = ["日", "月", "火", "水", "木", "金", "土"]
     /// en では曜日の漢字の下に英語の略号を添える
     private let weekdayEnglishSymbols = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-    private let dayColumns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
+    // ダークでは明るい水色に濃い文字を重ね、今日を紙の背景から浮かせる
+    @Environment(\.colorScheme) private var colorScheme
+    private var todayBackground: Color {
+        colorScheme == .dark ? Color(red: 0.52, green: 0.83, blue: 1) : .nenrinIndigo
+    }
+    private var todayForeground: Color {
+        colorScheme == .dark ? .nenrinPage : .white
+    }
 
     /// 端末の週開始曜日から見出しの並びを作る
     private var orderedWeekdays: [Int] {
@@ -258,9 +265,10 @@ private struct MonthCalendarView: View {
     }
 
     var body: some View {
-        VStack(spacing: 3) {
-            // 月名は上部の切り替えUIに集約したのでここでは出さない
-            LazyVGrid(columns: dayColumns, spacing: 1) {
+        let days = cells
+        // 最大6週をまとめて測り、最終週の月齢まで背景の高さに含める
+        VStack(spacing: 1) {
+            HStack(spacing: 2) {
                 ForEach(orderedWeekdays, id: \.self) { index in
                     let symbol = weekdaySymbols[index]
                     let weekdayStyle: Color = index == 0 ? .red : (index == 6 ? .blue : .secondary)
@@ -275,18 +283,26 @@ private struct MonthCalendarView: View {
                         }
                     }
                     .foregroundStyle(weekdayStyle)
+                    .frame(minWidth: 0, maxWidth: .infinity)
                 }
+            }
 
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        dayCell(day)
-                    } else {
-                        // 月初の空欄は週の高さに影響させない
-                        Color.clear.frame(height: 0)
+            ForEach(0..<((days.count + 6) / 7), id: \.self) { week in
+                HStack(spacing: 2) {
+                    ForEach(0..<7, id: \.self) { column in
+                        let index = week * 7 + column
+                        if index < days.count, let day = days[index] {
+                            dayCell(day)
+                        } else {
+                            // 月初と月末の空欄も曜日と同じ列幅を確保する
+                            Color.clear.frame(minWidth: 0, maxWidth: .infinity)
+                                .frame(height: 0)
+                        }
                     }
                 }
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         // 日付の細かな文字には繊維のない紙を敷く
@@ -317,12 +333,12 @@ private struct MonthCalendarView: View {
             // 今日は数字を丸で塗り、誕生日・記念日の枠（セル全体）と重なっても見分けられるようにする
             Text(String(day))
                 .font(.caption.monospacedDigit().weight(isToday ? .bold : .regular))
-                .foregroundStyle(isToday ? AnyShapeStyle(Color.white) : AnyShapeStyle(.primary))
+                .foregroundStyle(isToday ? AnyShapeStyle(todayForeground) : AnyShapeStyle(.primary))
                 .padding(.horizontal, 4)
                 .background {
                     if isToday {
                         Capsule()
-                            .fill(Color.nenrinIndigo)
+                            .fill(todayBackground)
                             .frame(minWidth: 22)
                     }
                 }
@@ -356,7 +372,7 @@ private struct MonthCalendarView: View {
         }
         // 六曜・月齢・改元の表示に応じて週の高さを決める
         .padding(.vertical, 3)
-        .frame(maxWidth: .infinity)
+        .frame(minWidth: 0, maxWidth: .infinity)
         .background {
             if isMarked {
                 RoundedRectangle(cornerRadius: 6)

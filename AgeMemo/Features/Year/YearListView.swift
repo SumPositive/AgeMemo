@@ -115,7 +115,7 @@ struct YearListView: View {
         return memoStore.yearsWithMemos(for: memoOwner)
     }
 
-    /// メモ一覧と名簿の切り替えで、絞り込み後の移動先をそろえる
+    /// 自分と名簿の年表で、絞り込み後の移動先をそろえる
     private func memoFilter(years: Set<Int>) -> Binding<Bool> {
         Binding(
             get: { memoYearsOnly },
@@ -127,8 +127,8 @@ struct YearListView: View {
         )
     }
 
-    /// 自分の年表ではメモ一覧の件数を読み上げに残す
-    private func personalMemoToggle(years: Set<Int>) -> some View {
+    /// 自分・人物・記念日で同じカプセルを使い、メモ件数は読み上げに残す
+    private func memoListToggle(years: Set<Int>) -> some View {
         Toggle(isOn: memoFilter(years: years)) {
             HStack(spacing: 3) {
                 // セルと同じメモアイコンを使う
@@ -156,17 +156,6 @@ struct YearListView: View {
         .accessibilityIdentifier("list.memoFilter")
     }
 
-    private func memoPicker(years: Set<Int>) -> some View {
-        Picker("表示する年", selection: memoFilter(years: years)) {
-            Text("すべての年").tag(false)
-            Text("メモあり（\(String(years.count))件）").tag(true)
-        }
-        .pickerStyle(.segmented)
-        .accessibilityIdentifier("list.memoFilter")
-        .padding(.horizontal, YearColumnMetrics.edgeInset)
-        .padding(.vertical, 5)
-    }
-
     /// 最後のメモを消した直後も、記入方法と全件表示への戻り方を示す
     private var emptyMemoList: some View {
         VStack(spacing: 8) {
@@ -179,14 +168,8 @@ struct YearListView: View {
                     .foregroundStyle(Color.accentColor)
                 Text("メモはまだありません")
                     .font(.headline)
-                // 表示中の操作に合わせて解除方法を案内する
-                Group {
-                    if ageDisplayMode == .personal {
-                        Text("「メモ一覧」をもう一度タップしてから、メモを書きたい年をタップしてください。")
-                    } else {
-                        Text("「すべての年」に戻り、メモを書きたい年をタップしてください。")
-                    }
-                }
+                // 全件表示に戻す操作はどの年表でも共通
+                Text("「メモ一覧」をもう一度タップしてから、メモを書きたい年をタップしてください。")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -280,7 +263,6 @@ struct YearListView: View {
         let rowUnluckyYear: UnluckyYear? = unluckyYear(for: row.gregorian)
         let rowSchoolMilestone: SchoolMilestone? = schoolMilestone(for: row.gregorian)
         let rowNineStar: NineStar? = nineStar(for: row.gregorian)
-        let rowCompact: Bool = effectiveDisplayMode == .expert
         let rowAlternateAgeHint: AlternateAgeHint? = alternateAgeHint(for: row.gregorian)
         let rowAccessibilityID = "row.\(row.gregorian)"
         let rowShowsAnniversaryUnit: Bool = isShowingAnniversary
@@ -301,7 +283,6 @@ struct YearListView: View {
                 nineStar: rowNineStar,
                 alternateAgeHint: rowAlternateAgeHint,
                 showsAnniversaryUnit: rowShowsAnniversaryUnit,
-                compact: rowCompact,
                 layout: layout
             )
             .onTapGesture {
@@ -397,12 +378,22 @@ struct YearListView: View {
                 }
                 // 数字の背景は平らな紙にし、年輪は見出しにだけ添える
                 .background(Color.nenrinPage)
-                .nenrinTitle(Text(verbatim: navigationTitle))
+                .navigationTitle(Text(verbatim: navigationTitle))
+                .navigationBarTitleDisplayMode(.inline)
                 // ナビゲーションバーも紙の地色にして、下に続く和紙とつなげる。
                 // ここは繊維を描けないので地色だけを合わせる
                 .toolbarBackground(WashiBackground.paperColor(colorScheme), for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
+                    // 横向きでも一覧の説明と左右のボタンの使い方を確認できる
+                    ToolbarItem(placement: .principal) {
+                        HStack(spacing: 4) {
+                            NenrinHeading(title: Text(verbatim: navigationTitle))
+                            HelpSheetButton(listHelp, title: Text(verbatim: navigationTitle),
+                                            supplement: "左上の歯車から設定を開けます。右上の虫眼鏡から西暦や和暦で年を探せます。")
+                                .layoutPriority(1)
+                        }
+                    }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
                             presentedSheet = .settings(requestsBirthDateRegistration: false)
@@ -425,17 +416,10 @@ struct YearListView: View {
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 0) {
-                        // 自分の年表は横向きでも生年とメモ一覧を同じ行に残す
-                        let showsPersonalFilter = ageDisplayMode == .personal && showsMemo
-                        if !isLandscape || showsPersonalFilter {
+                        // 横向きでもメモ一覧を解除できるようにする
+                        if !isLandscape || showsMemo {
                             listCaptions(years: years)
-                        }
-                        if showsMemo && !showsPersonalFilter {
-                            // 横向きでも絞り込みの解除ができる位置に固定する
-                            memoPicker(years: years)
-                                .frame(width: contentWidth)
-                                .frame(maxWidth: .infinity)
-                        } else if isLandscape && !showsPersonalFilter {
+                        } else {
                             // 見出しを省いてもインセットの高さを確定させる
                             Color.clear.frame(height: 0)
                         }
@@ -444,8 +428,7 @@ struct YearListView: View {
                                 sortOrder: sortOrder,
                                 invertsAgeDirection: invertsAgeDirection,
                                 showsAnniversaryUnit: isShowingAnniversary,
-                                layout: layout,
-                                compact: effectiveDisplayMode == .expert
+                                layout: layout
                             ) {
                                 toggleSortOrder()
                             }
@@ -454,10 +437,7 @@ struct YearListView: View {
                             .frame(maxWidth: .infinity)
                         }
                     }
-                    // ヘルプと列見出しを1枚の紙として見せる。
-                    // 個別に枠を付けるより、まとまって一覧の台紙に見える。
-                    // 上端のナビゲーションバーは toolbarBackground が同じ地色を敷き、
-                    // ここから続く紙としてつながる
+                    // 一覧の概要と列見出しにナビゲーションバーと同じ地色を敷く
                     .background(WashiBackground(colorScheme: colorScheme))
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -545,38 +525,27 @@ struct YearListView: View {
     }
 #endif
 
-    /// 横向きは縦の余白が乏しい。ヒントや広告に高さを使うと一覧が数行しか
-    /// 見えなくなるため、設定が初心者でも達人として扱う
+    /// 横向きでは広告や見出しを省き、一覧の高さを確保する
     private var isLandscape: Bool {
         verticalSizeClass == .compact
     }
 
-    /// 画面の向きまで加味した実効の表示モード
-    private var effectiveDisplayMode: DisplayMode {
-        isLandscape ? .expert : settings.displayMode
-    }
-
-    private var isBeginner: Bool {
-        effectiveDisplayMode == .beginner
-    }
-
-    /// 一覧の使い方。モードごとに引く向きが違うので、それぞれに合わせて説明する
     /// 一覧の使い方。モードとメモ表示の組み合わせごとに1つの訳文とする。
-    /// 文を連結すると訳したときに語順が崩れるため、あえて分割しない
+    /// メモが表示される年表だけ、絞り込みと解除の手順を別カードで案内する
     private var listHelp: LocalizedStringResource {
         switch (ageDisplayMode, showsMemo) {
         // 「年齢」は特定の方を指さないためメモを持たない
         case (.age, _):
             "年齢を指定すると、その年齢の方が生まれた年へ移動します。行をタップすると、その年のカレンダーが開きます。"
         case (.personal, true):
-            "自分の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモは自分のぶんとして保存されます。"
+            "自分の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモは自分のぶんとして保存されます。\n\n【メモ一覧】\n右上の「メモ一覧」をタップすると、メモのある年だけが表示され、メモの全文を読めます。もう一度タップすると、すべての年に戻ります。"
         case (.personal, false):
             "自分の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーが開きます。"
         case (.person, true):
             if isShowingAnniversary {
-                "名簿で選んだ記念日をもとに、各年で何周年になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその記念日ごとに分かれて保存されます。"
+                "名簿で選んだ記念日をもとに、各年で何周年になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその記念日ごとに分かれて保存されます。\n\n【メモ一覧】\n右上の「メモ一覧」をタップすると、メモのある年だけが表示され、メモの全文を読めます。もう一度タップすると、すべての年に戻ります。"
             } else {
-                "名簿で選んだ方の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその方ごとに分かれて保存されます。"
+                "名簿で選んだ方の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその方ごとに分かれて保存されます。\n\n【メモ一覧】\n右上の「メモ一覧」をタップすると、メモのある年だけが表示され、メモの全文を読めます。もう一度タップすると、すべての年に戻ります。"
             }
         case (.person, false):
             if isShowingAnniversary {
@@ -606,72 +575,35 @@ struct YearListView: View {
             return Text("誕生年と年齢の一覧")
         }
         guard let year = highlightedBirthYear else { return Text("各年の誕生日に迎える年齢") }
-        // 自分の年齢は年表の今年の行で確認できる
-        if ageDisplayMode == .personal { return Text("\(String(year))年生まれ") }
-        let years = currentYear - year
-        if isShowingAnniversary {
-            guard 0 < years else { return Text("\(String(year))年からの周年") }
-            return Text("\(String(year))年から・今年で\(String(years))周年")
-        }
-        guard 0 < years else { return Text("\(String(year))年生まれ") }
-        return Text("\(String(year))年生まれ・今年の誕生日で\(String(years))歳")
+        // 人物は生年、記念日は起点の年だけを添える
+        if isShowingAnniversary { return Text("\(String(year))年から") }
+        return Text("\(String(year))年生まれ")
     }
 
-    /// ツールバーボタンの画面端からの余白。説明の枠をボタンと同じ位置に置く
-    private let toolbarHorizontalInset: CGFloat = 16
-    /// ツールバーボタンの真下に置く説明の幅。ボタン（44pt）より少し広く取り、
-    /// 大きな文字でも縮めずに1行で収まるようにする。
-    /// 枠は中心を軸に広がるため、広げても位置はボタンの真下のままになる
-    private let sideCaptionWidth: CGFloat = 56
-
-    /// 説明が長い場合は折り返せるよう、中央の内容で高さを決める
+    /// 生年や記念日の起点を中央に置き、メモ一覧を右端に揃える
     private func listCaptions(years: Set<Int>) -> some View {
         HStack(spacing: 0) {
-            if isBeginner { captionText("設定") }
-            if ageDisplayMode == .personal {
-                // 左右を同じ幅にし、メモ一覧の表示や選択状態にかかわらず生年を中央に保つ
-                HStack(spacing: 0) {
-                    // ヘルプを開いても対象が分かるように見出しを引き継ぐ
-                    if isBeginner { BeginnerHelpBanner(listHelp, title: Text(verbatim: navigationTitle)) }
-                }
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+            if showsMemo {
+                Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity)
                 listSummary
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .layoutPriority(1)
-                HStack(spacing: 0) {
-                    if showsMemo { personalMemoToggle(years: years) }
-                }
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+                memoListToggle(years: years)
+                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
             } else {
-                HStack(spacing: 2) {
-                    listSummary
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.75)
-                    if isBeginner {
-                        BeginnerHelpBanner(listHelp, title: Text(verbatim: navigationTitle))
-                            .layoutPriority(1)
-                    }
-                }
-                .frame(maxWidth: .infinity)
+                listSummary
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: .infinity)
             }
-            if isBeginner { captionText("年を探す") }
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
-        .padding(.horizontal, toolbarHorizontalInset)
+        .padding(.horizontal, 16)
         .padding(.bottom, 4)
-    }
-
-    /// ツールバーボタンの真下に置く説明。縦に積むと読みにくいため1行に保ち、
-    /// 枠に収まらない大きさのときだけ縮めて欠けを防ぐ。
-    /// 最大の文字サイズでも 0.75 倍あれば収まるので、読めなくなるほどは縮まない
-    private func captionText(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(width: sideCaptionWidth)
     }
 
     // シートでは「自動」も現在の外観へ解決して渡す。

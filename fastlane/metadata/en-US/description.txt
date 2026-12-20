@@ -40,7 +40,7 @@ Note: the app's interface is available in English, but the calendar data it show
 
 ■ Made to be readable
 ・Ages use the modern birthday-based count, with optional 数え年 kazoedoshi guidance
-・Beginner mode explains each screen
+・Tap the question mark for help
 ・Follows your iPhone's text size setting
 ・Light and dark appearance
 ・iPhone and iPad, portrait and landscape

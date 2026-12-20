@@ -3,20 +3,6 @@
 import Observation
 import SwiftUI
 
-enum DisplayMode: Int, CaseIterable, Identifiable {
-    case beginner
-    case expert
-
-    var id: Int { rawValue }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .beginner: "初心者"
-        case .expert: "達人"
-        }
-    }
-}
-
 /// 年表の干支欄は十二支の絵文字と漢字を選べる。年詳細の解説は常に残す
 enum ZodiacDisplay: String, CaseIterable, Identifiable {
     case emoji
@@ -131,10 +117,7 @@ enum YearSortOrder: Int, CaseIterable, Identifiable {
 final class AppSettings {
     static let shared = AppSettings()
 
-    var displayMode: DisplayMode {
-        didSet { defaults.set(displayMode.rawValue, forKey: Key.displayMode) }
-    }
-
+    // 一覧の余白は共通とし、文字サイズは個別に保存する
     var fontScale: AppFontScale {
         didSet { defaults.set(fontScale.rawValue, forKey: Key.fontScale) }
     }
@@ -255,6 +238,31 @@ final class AppSettings {
         jumpSelectionUseCounts[id, default: 0] += 1
     }
 
+    /// 初回は自分だけを選び、新しく登録した人物は未選択にする
+    private var comparisonSelection: Set<String> {
+        didSet { defaults.set(Array(comparisonSelection), forKey: Key.comparisonSelection) }
+    }
+
+    private func comparisonKey(_ owner: MemoOwner) -> String {
+        switch owner {
+        case .myself: "myself"
+        case .person(let id): id.uuidString
+        }
+    }
+
+    func compares(_ owner: MemoOwner) -> Bool {
+        comparisonSelection.contains(comparisonKey(owner))
+    }
+
+    func setComparison(_ enabled: Bool, for owner: MemoOwner) {
+        let key = comparisonKey(owner)
+        if enabled {
+            comparisonSelection.insert(key)
+        } else {
+            comparisonSelection.remove(key)
+        }
+    }
+
     /// メモ欄を一覧と詳細に表示する。持ち主は「自分」と名簿の各人で分かれる
     var showsMemo: Bool {
         didSet { defaults.set(showsMemo, forKey: Key.showsMemo) }
@@ -296,7 +304,6 @@ final class AppSettings {
     }
 
     private enum Key {
-        static let displayMode = "displayMode"
         static let fontScale = "fontScale"
         static let appearanceMode = "appearanceMode"
         /// 生年月日（"2000-01-01"）
@@ -306,6 +313,8 @@ final class AppSettings {
         static let lastJumpSelectionID = "lastJumpSelectionID"
         static let lastJumpInput = "lastJumpInput"
         static let jumpSelectionUseCounts = "jumpSelectionUseCounts"
+        static let comparisonSelection = "comparison.selectedIDs"
+        static let legacyComparisonExclusions = "comparison.excludedIDs"
         static let showsMemo = "showsMemo"
         static let showsRokuyo = "showsRokuyo"
         static let showsMoonPhase = "showsMoonPhase"
@@ -325,7 +334,13 @@ final class AppSettings {
     /// テストでは専用のUserDefaultsを渡し、実データと分離する
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        displayMode = DisplayMode(rawValue: defaults.integer(forKey: Key.displayMode)) ?? .beginner
+        // 全員のチェックを外した場合は空の選択を維持し、旧設定の自分のオフも引き継ぐ
+        if let saved = defaults.stringArray(forKey: Key.comparisonSelection) {
+            comparisonSelection = Set(saved)
+        } else {
+            let excluded = defaults.stringArray(forKey: Key.legacyComparisonExclusions) ?? []
+            comparisonSelection = excluded.contains("myself") ? [] : ["myself"]
+        }
         let initialFontScale = AppFontScale(rawValue: defaults.integer(forKey: Key.fontScale)) ?? .system
         fontScale = initialFontScale
         keepsFontScaleChoices = initialFontScale != .system

@@ -31,7 +31,6 @@ struct YearListHeader: View {
     let showsAnniversaryUnit: Bool
     /// 列の置き方。行と同じ値を受け取ることで、見出しが必ず中身の真上に来る
     let layout: YearColumnMetrics.Layout
-    let compact: Bool
     let toggle: () -> Void
 
     /// 列幅は行と同じ基準サイズから決める。見出しの文字だけを小さくする
@@ -53,7 +52,8 @@ struct YearListHeader: View {
     var body: some View {
         Button(action: toggle) {
             labels
-                .padding(.vertical, compact ? 4 : 6)
+                // 見出しは一覧の行より上下の余白を小さくする
+                .padding(.vertical, 4)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -93,7 +93,7 @@ struct BackupSection: View {
             HStack(alignment: .center, spacing: 4) {
                 Text("バックアップ")
                 // ヘルプを開いても対象が分かるように見出しを引き継ぐ
-                BeginnerHelpBanner("""
+                HelpSheetButton("""
                     【バックアップする】
                     メモと名簿を1つのファイルにまとめます。「ファイル」アプリで端末内やiCloud Driveなどの保存先を選びます。
 

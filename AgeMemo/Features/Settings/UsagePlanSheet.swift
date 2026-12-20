@@ -22,12 +22,19 @@ struct UsagePlanSheet: View {
     // 自分は名簿の登録件数に含めない
     private var count: Int { personStore.people.count }
 
+    /// 無料プランの操作可否とプラン名の色を同じ条件で判定する
+    private func canSelectFreePlan(_ option: UsagePlan) -> Bool {
+        plans.plan != .plus && !plans.isBusy && !plans.isChecking && option.allowsFreeSelection(count: count)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     ForEach(UsagePlan.allCases, id: \.self) { option in
-                        if option == .plus || plans.plan == .plus {
+                        if option == .plus {
+                            premiumRow
+                        } else if plans.plan == .plus {
                             planRow(option)
                         } else {
                             Button {
@@ -37,7 +44,7 @@ struct UsagePlanSheet: View {
                                 planRow(option)
                             }
                             .buttonStyle(.plain)
-                            .disabled(plans.isBusy || plans.isChecking || !option.allowsFreeSelection(count: count))
+                            .disabled(!canSelectFreePlan(option))
                         }
                     }
                 } header: {
@@ -62,30 +69,18 @@ struct UsagePlanSheet: View {
                     }
                 }
 
-                Section {
-                    if plans.isBusy || plans.isChecking {
-                        ProgressView()
-                    } else if plans.plan == .plus {
-                        Label("購入済み", systemImage: "checkmark.seal.fill")
-                    } else {
-                        if plans.needsVerification {
-                            Text("購入を確認できませんでした").foregroundStyle(.secondary)
-                        } else if let product = plans.product {
-                            Button("プレミアムを購入（\(product.displayPrice)・買い切り）") {
-                                Task { message = await plans.purchase() }
+                // 購入済みの権利を復元する操作は、新規購入と分ける
+                if plans.plan != .plus || message != nil {
+                    Section {
+                        if plans.plan != .plus {
+                            Button("購入を復元") {
+                                Task { message = await plans.restore() }
                             }
-                        } else if plans.productLoadFailed {
-                            Text("価格を取得できませんでした").foregroundStyle(.secondary)
-                            Button("価格を再取得") { plans.loadProduct() }
-                        } else {
-                            ProgressView()
+                            .disabled(plans.isBusy || plans.isChecking)
                         }
-                        Button("購入を復元") {
-                            Task { message = await plans.restore() }
+                        if let message {
+                            Text(verbatim: message).font(.footnote)
                         }
-                    }
-                    if let message {
-                        Text(verbatim: message).font(.footnote)
                     }
                 }
             }
@@ -103,17 +98,64 @@ struct UsagePlanSheet: View {
         .presentationDragIndicator(.visible)
     }
 
+    /// 価格が確定したときだけ、プレミアムの行全体から購入できる
+    @ViewBuilder
+    private var premiumRow: some View {
+        if plans.plan == .plus || plans.isBusy || plans.isChecking || plans.needsVerification {
+            planRow(.plus)
+        } else if let product = plans.product {
+            Button {
+                Task { message = await plans.purchase() }
+            } label: {
+                planRow(.plus, price: product.displayPrice)
+            }
+            .buttonStyle(.plain)
+        } else if plans.productLoadFailed {
+            // 再取得では購入を開始せず、価格の確認後に改めてタップしてもらう
+            Button { plans.loadProduct() } label: {
+                planRow(.plus)
+            }
+            .buttonStyle(.plain)
+        } else {
+            planRow(.plus)
+        }
+    }
+
     // 選択マーク、プラン名、名簿上限を同じ位置にそろえる
-    private func planRow(_ option: UsagePlan) -> some View {
+    private func planRow(_ option: UsagePlan, price: String? = nil) -> some View {
         let selected = plans.plan == option
+        // 選択中はチェックで示し、切り替えられる無料プランだけ青くする
+        let highlightFreePlan = !selected && canSelectFreePlan(option)
         return HStack(spacing: 12) {
             Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(selected ? Color.accentColor : Color.secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(option.title).font(.headline).foregroundStyle(Color.nenrinInk)
+                // 買い切り価格と特典を同じ行にまとめ、購入後は価格を購入済みに置き換える
+                if let price {
+                    Text("プレミアム \(price)（買い切り）")
+                        .font(.headline)
+                        .foregroundStyle(Color.accentColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(option.title)
+                        .font(.headline)
+                        .foregroundStyle(highlightFreePlan ? Color.accentColor : Color.nenrinInk)
+                }
                 if option == .plus {
                     Text("広告なし・iCloud自動バックアップ")
+                    if selected {
+                        Label("購入済み", systemImage: "checkmark.seal.fill")
+                    } else if plans.isBusy || plans.isChecking {
+                        ProgressView()
+                    } else if plans.needsVerification {
+                        Text("購入を確認できませんでした")
+                    } else if plans.productLoadFailed {
+                        Text("価格を取得できませんでした")
+                        Text("価格を再取得").foregroundStyle(Color.accentColor)
+                    } else if price == nil {
+                        ProgressView()
+                    }
                 } else if !selected, plans.plan != .plus, let limit = option.limit, limit < count {
                     // 切り替えられない理由を対象の行に示す
                     Text("名簿が\(String(limit))件以下のときに切り替えられます")

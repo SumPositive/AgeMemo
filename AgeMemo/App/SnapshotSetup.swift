@@ -30,8 +30,7 @@ enum SnapshotSetup {
         settings.birthDate = CalendarDay(year: 1963, month: 9, day: 1)
         settings.gender = .male
         settings.showsTraditionalAge = false
-        settings.displayMode = .expert
-        // 撮影ではメモ欄を出す。持ち主のいない「年齢」タブには元から出ない
+        // 撮影でも通常のレイアウトを使い、個人の年表にはメモ欄を出す
         settings.showsMemo = true
         // 撮影前の表示選択にかかわらず、暦の補足を両方載せる
         settings.showsRokuyo = true

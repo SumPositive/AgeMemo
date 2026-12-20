@@ -225,7 +225,6 @@ struct YearRowView: View {
     var alternateAgeHint: AlternateAgeHint?
     /// age 列の単位。記念日を選んでいるときは「歳」ではなく「周年」にする
     var showsAnniversaryUnit: Bool = false
-    let compact: Bool
     /// 列の置き方。幅から決まる縮小率・列間・列構成をまとめて受け取る。
     /// 見出しと同じ値を使うことで、列の位置と有無が必ずそろう
     var layout = YearColumnMetrics.Layout(
@@ -244,7 +243,8 @@ struct YearRowView: View {
     private let edgeInset = YearColumnMetrics.edgeInset
 
     var body: some View {
-        VStack(alignment: .leading, spacing: compact ? 2 : 5) {
+        // メモと年齢の間隔を詰め、一覧の行数を確保する
+        VStack(alignment: .leading, spacing: 2) {
             // カプセルはこの行を説明するものなので、行の背景に含まれるよう先頭へ置く。
             // 親は leading 揃えなので、行の中央へ寄せ直す
             if let alternateAgeHint {
@@ -286,7 +286,7 @@ struct YearRowView: View {
             }
         }
         .foregroundStyle(Color.nenrinInk)
-        .padding(.vertical, compact ? 6 : 10)
+        .padding(.vertical, 6)
         // VStack は中身の自然幅で決まるため、先に親の幅いっぱいへ広げてから
         // 背景を敷く。こうしないとカプセルなど長い中身が行からはみ出す
         .frame(maxWidth: .infinity, alignment: .leading)

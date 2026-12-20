@@ -1,25 +1,25 @@
-// 初心者ヘルプ表示
 // 見出しの右に疑問符アイコンを置き、詳しい説明はシートで見せる
 
 import SwiftUI
 
-struct BeginnerHelpBanner: View {
+struct HelpSheetButton: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.dynamicTypeSize) private var systemDynamicTypeSize
 
     // 呼び出し元の項目名をシートのタイトルに使う
     let title: Text
     let message: LocalizedStringResource
+    let supplement: LocalizedStringResource?
     @State private var showsHelpSheet = false
     @State private var sheetContentHeight: CGFloat = 220
 
-    init(_ message: LocalizedStringResource, title: Text) {
+    init(_ message: LocalizedStringResource, title: Text, supplement: LocalizedStringResource? = nil) {
+        self.supplement = supplement
         self.title = title
         self.message = message
     }
 
     var body: some View {
-        // 達人でも詳細は確認できるよう、アイコン自体は残す
         helpButton
             .sheet(isPresented: $showsHelpSheet) {
                 helpSheet
@@ -32,29 +32,20 @@ struct BeginnerHelpBanner: View {
             }
     }
 
-    private var isBeginner: Bool {
-        settings.displayMode == .beginner
-    }
-
     private var helpButton: some View {
         Button {
             showsHelpSheet = true
         } label: {
             Image(systemName: "questionmark.circle")
-                .font(helpButtonFont)
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
-                .opacity(isBeginner ? 1 : 0.72)
+                .opacity(0.72)
                 // アイコンは小さくても押しやすいよう、余白でタップ領域を確保する
-                .padding(isBeginner ? 9 : 6)
+                .padding(6)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("ヘルプ"))
-    }
-
-    private var helpButtonFont: Font {
-        // 見出しの添え物なので小さめにし、達人モードはさらに控えめにする
-        isBeginner ? .footnote.weight(.semibold) : .caption.weight(.semibold)
     }
 
     /// カード全体の実測値にナビゲーションバーとハンドルの高さを足す
@@ -87,7 +78,7 @@ struct BeginnerHelpBanner: View {
 
     private var helpContent: some View {
         ScrollView {
-            HelpCards(message: message)
+            HelpCards(message: message, supplement: supplement)
                 // 文字サイズや横幅が変わったときもカード全体を測り直す
                 .background {
                     GeometryReader { proxy in
@@ -108,6 +99,7 @@ struct BeginnerHelpBanner: View {
 private struct HelpCards: View {
     @Environment(\.locale) private var locale
     let message: LocalizedStringResource
+    let supplement: LocalizedStringResource?
 
     private struct Item {
         let heading: String?
@@ -128,6 +120,11 @@ private struct HelpCards: View {
                 if result.isEmpty { result.append(Item(heading: nil)) }
                 result[result.count - 1].lines.append(line)
             }
+        }
+        // 一覧に共通する操作説明は、各年表の説明と分けて表示する
+        if var supplement {
+            supplement.locale = locale
+            result.append(Item(heading: nil, lines: [String(localized: supplement)]))
         }
         return result
     }

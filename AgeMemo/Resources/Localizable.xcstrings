@@ -1,402 +1,6 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
-    "利用プラン" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan"
-          }
-        }
-      }
-    },
-    "広告なし" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ad-free"
-          }
-        }
-      }
-    },
-    "広告付き" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With ads"
-          }
-        }
-      }
-    },
-    "プレミアム" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premium"
-          }
-        }
-      }
-    },
-    "無料" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free"
-          }
-        }
-      }
-    },
-    "名簿%@件" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ entries"
-          }
-        }
-      }
-    },
-    "名簿の登録数　%@／%@件" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roster entries: %@ of %@"
-          }
-        }
-      }
-    },
-    "名簿の件数は人物と記念日の合計です。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "People and anniversaries count toward the same limit."
-          }
-        }
-      }
-    },
-    "名簿の登録数　%@件" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roster entries: %@"
-          }
-        }
-      }
-    },
-    "名簿無制限" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlimited entries"
-          }
-        }
-      }
-    },
-    "名簿が%@件以下のときに切り替えられます" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Available with %@ entries or fewer."
-          }
-        }
-      }
-    },
-    "追加するには「広告付き」または「プレミアム」を選んでください。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To add more entries, choose With ads or Premium."
-          }
-        }
-      }
-    },
-    "さらに追加するには「プレミアム」が必要です。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upgrade to Premium to add more entries."
-          }
-        }
-      }
-    },
-    "登録済みの内容は引き続き閲覧・変更できます。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can still view and edit existing entries."
-          }
-        }
-      }
-    },
-    "名簿の上限に達しました。設定の「利用プラン」をご確認ください。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your roster is full. Check Plan in Settings."
-          }
-        }
-      }
-    },
-    "広告なし・iCloud自動バックアップ" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No ads and automatic iCloud backups"
-          }
-        }
-      }
-    },
-    "購入済み" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchased"
-          }
-        }
-      }
-    },
-    "購入を復元" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore Purchase"
-          }
-        }
-      }
-    },
-    "プレミアムを購入（%@・買い切り）" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buy Premium (%@ one-time purchase)"
-          }
-        }
-      }
-    },
-    "価格を再取得" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reload Price"
-          }
-        }
-      }
-    },
-    "価格を取得できませんでした" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not load the price."
-          }
-        }
-      }
-    },
-    "購入を確認できませんでした。設定の「購入を復元」から確認できます" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not verify your purchase. Try Restore Purchase in Settings."
-          }
-        }
-      }
-    },
-    "購入は承認待ちです。承認されると「プレミアム」が有効になります" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your purchase is pending approval. Premium will activate once approved."
-          }
-        }
-      }
-    },
-    "購入を確認できませんでした" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not verify your purchase."
-          }
-        }
-      }
-    },
-    "購入できませんでした。時間をおいてお試しください" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase failed. Please try again later."
-          }
-        }
-      }
-    },
-    "プレミアムを復元しました" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premium restored."
-          }
-        }
-      }
-    },
-    "復元できる「プレミアム」の購入が見つかりませんでした" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Premium purchase was found to restore."
-          }
-        }
-      }
-    },
-    "購入を復元できませんでした。時間をおいてお試しください" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not restore your purchase. Please try again later."
-          }
-        }
-      }
-    },
-    "iCloud Driveに自動バックアップ" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back up automatically to iCloud Drive"
-          }
-        }
-      }
-    },
-    "変更がある場合、アプリの使用中に24時間に1回まで、端末ごとに最新5世代を保存します。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While you use the app, changes are backed up at most once every 24 hours. The latest five backups per device are kept."
-          }
-        }
-      }
-    },
-    "保存先はiCloud Driveの「和暦年齢メモ／Nenrin_Automatic_Backups」です。復元は「バックアップを読み込む」から行えます。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backups are saved in iCloud Drive under 和暦年齢メモ/Nenrin_Automatic_Backups. Choose Import Backup to restore one."
-          }
-        }
-      }
-    },
-    "自動保存できませんでした。iCloud Driveと端末のデータを確認してください。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic backup failed. Check iCloud Drive and the data on your device."
-          }
-        }
-      }
-    },
-    "再試行" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retry"
-          }
-        }
-      }
-    },
-    "前回の保存　%@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last backup: %@"
-          }
-        }
-      }
-    },
-    "古い年から、年齢の高い順" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Earliest birth year first, oldest to youngest"
-          }
-        }
-      }
-    },
-    "新しい年から、年齢の低い順" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latest birth year first, youngest to oldest"
-          }
-        }
-      }
-    },
     "[設定アプリ](app-settings:) ＞ アクセシビリティ ＞ 画面表示とテキストサイズ で変更できます" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -441,13 +45,13 @@
         }
       }
     },
-    "「すべての年」に戻り、メモを書きたい年をタップしてください。" : {
+    "「人物」では生年月日を登録し、年表に各年の年齢を表示します。\n\n「記念日」は結婚記念日など、年ごとに区切りを数えたい日を登録します。一覧には年齢の代わりに、その年で何回目（何周年）にあたるかを表示します。月日は経過に関係なく、その年のうちは同じ周年数のままです。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select “All years” and tap a year to add a note."
+            "value" : "In People, enter a date of birth to see the person’s age in each year.\n\n“Anniversary” registers a date you want to count in yearly milestones — a wedding anniversary, for example. Instead of an age, the list shows the 周年 (shūnen) — the number of years since that date. The count doesn't depend on whether the date has passed yet: it stays the same for the whole year."
           }
         }
       }
@@ -584,6 +188,17 @@
         }
       }
     },
+    "「自分」の一覧で厄年を表示するために使います。「未指定」を選ぶと厄年は表示されません。\n\n「生まれ年」の一覧は特定の方を示すものではないため、厄年は表示されません。名簿の方の厄年は、名簿でその方に性別を設定すると表示されます。\n\n【厄年の数え方】\n厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。\n\n男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。\n\n年齢や数え方は神社や地域によって異なる場合があります。目安としてご覧ください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your gender to show 厄年 (yakudoshi) on your timeline. Choose Unspecified to hide them.\n\nThe birth year chart does not show unlucky years because it does not refer to a specific person. To show them for someone in your roster, set their gender in the roster.\n\n[How unlucky years are counted]\n厄年 are ages at which misfortune is traditionally thought more likely. They are reckoned in 数え年 (kazoedoshi), and the years either side of the main one are called 前厄 (maeyaku) and 後厄 (atoyaku).\n\nFor men the main years are 25, 42, and 61; for women 19, 33, 37, and 61 — all in kazoedoshi. Men's 42 and women's 33 are known as 大厄 (taiyaku), the great unlucky years.\n\nThe ages and the way they are counted vary between shrines and regions. Treat these as a rough guide."
+          }
+        }
+      }
+    },
     "「茶」の字の草冠が「十十」で二十、下が「八十八」となり、合わせて108になることから。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -606,13 +221,24 @@
         }
       }
     },
-    "「人物」では生年月日を登録し、年表に各年の年齢を表示します。\n\n「記念日」は結婚記念日など、年ごとに区切りを数えたい日を登録します。一覧には年齢の代わりに、その年で何回目（何周年）にあたるかを表示します。月日は経過に関係なく、その年のうちは同じ周年数のままです。" : {
+    "【バックアップする】\nメモと名簿を1つのファイルにまとめます。「ファイル」アプリで端末内やiCloud Driveなどの保存先を選びます。\n\n【読み込む】\n機種変更のときは、新しい端末で保存済みのファイルを選びます。件数を確認して「読み込む」を押すと、現在のメモと名簿はすべて置き換わります。今のデータも残したい場合は、読み込む前に別のファイルに書き出してください。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In People, enter a date of birth to see the person’s age in each year.\n\n“Anniversary” registers a date you want to count in yearly milestones — a wedding anniversary, for example. Instead of an age, the list shows the 周年 (shūnen) — the number of years since that date. The count doesn't depend on whether the date has passed yet: it stays the same for the whole year."
+            "value" : "[Back Up]\nSave all notes and roster entries in one file. In Files, choose a location on your device or in iCloud Drive.\n\n[Import]\nSelect the saved file on your new device. Review the counts before tapping Import. This replaces all current notes and roster entries. To keep your current data, export it to a separate file first."
+          }
+        }
+      }
+    },
+    "%@  %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@  %@"
           }
         }
       }
@@ -699,6 +325,17 @@
         }
       }
     },
+    "%@を比較に含める" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include %@ in the comparison"
+          }
+        }
+      }
+    },
     "%@周年" : {
       "comment" : "周年の単位。歳と同じく桁揃えに影響するため訳さない",
       "shouldTranslate" : false
@@ -725,24 +362,13 @@
         }
       }
     },
-    "%@年から・今年で%@周年" : {
+    "%@年から" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Since %@ · %@ years this year"
-          }
-        }
-      }
-    },
-    "%@年からの周年" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anniversaries since %@"
+            "value" : "Since %@"
           }
         }
       }
@@ -758,17 +384,6 @@
         }
       }
     },
-    "%@年生まれ・今年の誕生日で%@歳" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Born in %@ · Turns %@ this year"
-          }
-        }
-      }
-    },
     "%@文字" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -776,6 +391,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ characters left"
+          }
+        }
+      }
+    },
+    "%@月\n%@日生" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@月\n%2$@日生"
           }
         }
       }
@@ -791,6 +416,16 @@
         }
       }
     },
+    "%@月%@日生" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@月%2$@日生"
+          }
+        }
+      }
+    },
     "%@歳" : {
       "comment" : "年齢の単位。桁揃えに影響するため訳さない",
       "shouldTranslate" : false
@@ -802,6 +437,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "People born %lld years from now"
+          }
+        }
+      }
+    },
+    "2人以上チェックしてください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select at least two people."
           }
         }
       }
@@ -1312,6 +958,17 @@
         }
       }
     },
+    "iCloud Driveに自動バックアップ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back up automatically to iCloud Drive"
+          }
+        }
+      }
+    },
     "アプリを評価する" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1319,28 +976,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rate This App"
-          }
-        }
-      }
-    },
-    "設定アプリのトップに戻り、「アクセシビリティ」＞「画面表示とテキストサイズ」＞「さらに大きな文字」で調整できます。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Return to the main Settings screen and choose Accessibility > Display & Text Size > Larger Text."
-          }
-        }
-      }
-    },
-    "「自動」は端末の文字サイズに合わせます。設定アプリの「アクセシビリティ」＞「画面表示とテキストサイズ」＞「さらに大きな文字」で調整できます。標準・大・特大を選ぶと、アプリ内の文字サイズが固定されます。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auto follows your device’s text size. Go to Settings > Accessibility > Display & Text Size > Larger Text to adjust it. Standard, Large and Extra Large keep a fixed size in the app."
           }
         }
       }
@@ -1396,6 +1031,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save your date of birth here and the Myself list will show how old you are in each year. Your birth year is marked."
+          }
+        }
+      }
+    },
+    "このバックアップを読み込みますか？" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import this backup?"
           }
         }
       }
@@ -1488,6 +1134,17 @@
         }
       }
     },
+    "この年の情報" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this year"
+          }
+        }
+      }
+    },
     "この年の誕生日で満%lld歳" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1521,13 +1178,24 @@
         }
       }
     },
-    "すべての年" : {
+    "さらに追加するには「プレミアム」が必要です。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All years"
+            "value" : "Upgrade to Premium to add more entries."
+          }
+        }
+      }
+    },
+    "すべてのメモと名簿を1つのファイルに保存します" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save all notes and roster entries in one file."
           }
         }
       }
@@ -1565,13 +1233,13 @@
         }
       }
     },
-    "バックアップを読み込む" : {
+    "バックアップ" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import Backup"
+            "value" : "Backup"
           }
         }
       }
@@ -1583,6 +1251,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back Up"
+          }
+        }
+      }
+    },
+    "バックアップを保存しました" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup saved."
+          }
+        }
+      }
+    },
+    "バックアップを読み込む" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Backup"
           }
         }
       }
@@ -1605,6 +1295,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not select the file."
+          }
+        }
+      }
+    },
+    "プレミアム" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
+          }
+        }
+      }
+    },
+    "プレミアムを復元しました" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium restored."
+          }
+        }
+      }
+    },
+    "プレミアム %@（買い切り）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium %@ (one-time purchase)"
           }
         }
       }
@@ -1660,83 +1383,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This will import %lld notes and %lld roster entries. All the notes and roster entries currently in the app will be replaced, and this cannot be undone."
-          }
-        }
-      }
-    },
-    "メモ一覧" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes"
-          }
-        }
-      }
-    },
-    "メモ一覧（%@件）" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes (%@)"
-          }
-        }
-      }
-    },
-    "メモあり（%@件）" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With notes (%@)"
-          }
-        }
-      }
-    },
-    "すべてのメモと名簿を1つのファイルに保存します" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save all notes and roster entries in one file."
-          }
-        }
-      }
-    },
-    "現在のメモと名簿はすべて置き換わります" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This replaces all current notes and roster entries."
-          }
-        }
-      }
-    },
-    "バックアップ" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup"
-          }
-        }
-      }
-    },
-    "【バックアップする】\nメモと名簿を1つのファイルにまとめます。「ファイル」アプリで端末内やiCloud Driveなどの保存先を選びます。\n\n【読み込む】\n機種変更のときは、新しい端末で保存済みのファイルを選びます。件数を確認して「読み込む」を押すと、現在のメモと名簿はすべて置き換わります。今のデータも残したい場合は、読み込む前に別のファイルに書き出してください。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[Back Up]\nSave all notes and roster entries in one file. In Files, choose a location on your device or in iCloud Drive.\n\n[Import]\nSelect the saved file on your new device. Review the counts before tapping Import. This replaces all current notes and roster entries. To keep your current data, export it to a separate file first."
           }
         }
       }
@@ -1803,6 +1449,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not load notes. To protect the original data, notes can't be changed. You can restore from a backup with “Import Backup” in Settings."
+          }
+        }
+      }
+    },
+    "メモ一覧" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        }
+      }
+    },
+    "メモ一覧（%@件）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes (%@)"
           }
         }
       }
@@ -1891,17 +1559,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Echigoya — the shop that would become the Mitsukoshi department store — opened in Edo, pioneering fixed prices and cash sales."
-          }
-        }
-      }
-    },
-    "上段はその年の誕生日、下段は%@が生まれた日の満年齢です。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top: age on each birthday that year. Below: age on the day %@ was born."
           }
         }
       }
@@ -2105,6 +1762,50 @@
         }
       }
     },
+    "人物（%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People (%@)"
+          }
+        }
+      }
+    },
+    "人物が未登録です。右上の＋から追加してください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No people yet. Tap + at the top right to add someone."
+          }
+        }
+      }
+    },
+    "人物を変更" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Person"
+          }
+        }
+      }
+    },
+    "人物を追加" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Person"
+          }
+        }
+      }
+    },
     "今年で%@周年" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2204,17 +1905,6 @@
         }
       }
     },
-    "誕生年と年齢の一覧" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birth years and ages"
-          }
-        }
-      }
-    },
     "今年へ" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2259,6 +1949,28 @@
         }
       }
     },
+    "価格を再取得" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload Price"
+          }
+        }
+      }
+    },
+    "価格を取得できませんでした" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the price."
+          }
+        }
+      }
+    },
     "保存" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2266,6 +1978,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        }
+      }
+    },
+    "保存先はiCloud Driveの「和暦年齢メモ／Nenrin_Automatic_Backups」です。復元は「バックアップを読み込む」から行えます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups are saved in iCloud Drive under 和暦年齢メモ/Nenrin_Automatic_Backups. Choose Import Backup to restore one."
           }
         }
       }
@@ -2358,17 +2081,6 @@
         }
       }
     },
-    "全員を表示" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show everyone"
-          }
-        }
-      }
-    },
     "六曜" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2435,6 +2147,17 @@
         }
       }
     },
+    "再試行" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        }
+      }
+    },
     "凶の日とされ、正午前後（おおよそ11時から13時）だけが吉とされます。「赤」の字から火や刃物、血を連想させるとして、祝い事は避けられます。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2446,24 +2169,13 @@
         }
       }
     },
-    "初心者" : {
+    "利用プラン" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beginner"
-          }
-        }
-      }
-    },
-    "初心者を選ぶと、ボタンの名前や一覧の見方といった説明が画面に表示されます。操作に慣れたら達人に切り替えると、説明が消えて一覧を広く使えます。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beginner shows explanations on screen, such as button names and how to read the list. Once you are comfortable, switch to Expert to hide them and use more of the screen for the list."
+            "value" : "Plan"
           }
         }
       }
@@ -2508,6 +2220,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deletion failed and the previous data could not be restored. Import it again from an exported file."
+          }
+        }
+      }
+    },
+    "前回の保存　%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last backup: %@"
           }
         }
       }
@@ -2743,17 +2466,6 @@
         }
       }
     },
-    "「自分」の一覧で厄年を表示するために使います。「未指定」を選ぶと厄年は表示されません。\n\n「生まれ年」の一覧は特定の方を示すものではないため、厄年は表示されません。名簿の方の厄年は、名簿でその方に性別を設定すると表示されます。\n\n【厄年の数え方】\n厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。\n\n男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。\n\n年齢や数え方は神社や地域によって異なる場合があります。目安としてご覧ください。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your gender to show 厄年 (yakudoshi) on your timeline. Choose Unspecified to hide them.\n\nThe birth year chart does not show unlucky years because it does not refer to a specific person. To show them for someone in your roster, set their gender in the roster.\n\n[How unlucky years are counted]\n厄年 are ages at which misfortune is traditionally thought more likely. They are reckoned in 数え年 (kazoedoshi), and the years either side of the main one are called 前厄 (maeyaku) and 後厄 (atoyaku).\n\nFor men the main years are 25, 42, and 61; for women 19, 33, 37, and 61 — all in kazoedoshi. Men's 42 and women's 33 are known as 大厄 (taiyaku), the great unlucky years.\n\nThe ages and the way they are counted vary between shrines and regions. Treat these as a rough guide."
-          }
-        }
-      }
-    },
     "厄年を表示するために使います。「未指定」を選ぶと、この方の厄年は表示されません。\n\n【厄年の数え方】\n厄年は、人生の中で災いに遭いやすいとされる年齢です。数え年で見るのが基本で、本厄の前後1年をそれぞれ前厄・後厄と呼びます。\n\n男性は25歳・42歳・61歳、女性は19歳・33歳・37歳・61歳が本厄にあたります（いずれも数え年）。男性の42歳と女性の33歳はとくに「大厄」と呼ばれます。\n\n年齢や数え方は神社や地域によって異なる場合があります。目安としてご覧ください。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2787,6 +2499,17 @@
         }
       }
     },
+    "古い年から、年齢の高い順" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earliest birth year first, oldest to youngest"
+          }
+        }
+      }
+    },
     "各年の誕生日に迎える年齢" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2798,13 +2521,13 @@
         }
       }
     },
-    "各年の誕生日に迎える満年齢です。名前を押すと、生まれた日の年齢も表示します。" : {
+    "各年の誕生日に迎える満年齢です。名前を押すと、その人が生まれた日の満年齢に切り替わります。同じ名前をもう一度押すと元に戻ります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ages on each birthday that year. Tap a name to see everyone’s age on the day that person was born."
+            "value" : "Ages on each birthday that year. Tap a name to see everyone’s age on the day that person was born. Tap it again to return to yearly ages."
           }
         }
       }
@@ -2842,90 +2565,24 @@
         }
       }
     },
-    "人物が未登録です。右上の＋から追加してください。" : {
+    "名簿%@件" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No people yet. Tap + at the top right to add someone."
+            "value" : "%@ entries"
           }
         }
       }
     },
-    "記念日が未登録です。右上の＋から追加してください。" : {
+    "名簿が%@件以下のときに切り替えられます" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No anniversaries yet. Tap + at the top right to add one."
-          }
-        }
-      }
-    },
-    "人物（%@）" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "People (%@)"
-          }
-        }
-      }
-    },
-    "記念日（%@）" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anniversary (%@)"
-          }
-        }
-      }
-    },
-    "人物を追加" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Person"
-          }
-        }
-      }
-    },
-    "記念日を追加" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Anniversary"
-          }
-        }
-      }
-    },
-    "人物を変更" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Person"
-          }
-        }
-      }
-    },
-    "記念日を変更" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Anniversary"
+            "value" : "Available with %@ entries or fewer."
           }
         }
       }
@@ -2941,13 +2598,13 @@
         }
       }
     },
-    "名簿で選んだ方の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその方ごとに分かれて保存されます。" : {
+    "名簿で選んだ方の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその方ごとに分かれて保存されます。\n\n【メモ一覧】\n右上の「メモ一覧」をタップすると、メモのある年だけが表示され、メモの全文を読めます。もう一度タップすると、すべての年に戻ります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows how old the person selected in the roster is in each year, based on their date of birth. Tap a row to open that year's calendar and note. Notes are saved separately for each person."
+            "value" : "Shows how old the person selected in the roster is in each year, based on their date of birth. Tap a row to open that year's calendar and note. Notes are saved separately for each person.\n\n[Notes]\nTap “Notes” at the top right to show only years with notes and read each note in full. Tap again to show all years."
           }
         }
       }
@@ -2963,13 +2620,57 @@
         }
       }
     },
-    "名簿で選んだ記念日をもとに、各年で何周年になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその記念日ごとに分かれて保存されます。" : {
+    "名簿で選んだ記念日をもとに、各年で何周年になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモはその記念日ごとに分かれて保存されます。\n\n【メモ一覧】\n右上の「メモ一覧」をタップすると、メモのある年だけが表示され、メモの全文を読めます。もう一度タップすると、すべての年に戻ります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows the 周年 (shūnen) — the number of years since the date selected from the roster — for each year. Tap a row to open that year's calendar and note. Notes are saved separately for each anniversary."
+            "value" : "Shows the 周年 (shūnen) — the number of years since the date selected from the roster — for each year. Tap a row to open that year's calendar and note. Notes are saved separately for each anniversary.\n\n[Notes]\nTap “Notes” at the top right to show only years with notes and read each note in full. Tap again to show all years."
+          }
+        }
+      }
+    },
+    "名簿の上限に達しました。設定の「利用プラン」をご確認ください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your roster is full. Check Plan in Settings."
+          }
+        }
+      }
+    },
+    "名簿の件数は人物と記念日の合計です。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People and anniversaries count toward the same limit."
+          }
+        }
+      }
+    },
+    "名簿の登録数　%@／%@件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roster entries: %@ of %@"
+          }
+        }
+      }
+    },
+    "名簿の登録数　%@件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roster entries: %@"
           }
         }
       }
@@ -2992,6 +2693,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not load the roster. To protect the original data, the roster can't be changed. You can restore from a backup with “Import Backup” in Settings."
+          }
+        }
+      }
+    },
+    "名簿無制限" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited entries"
           }
         }
       }
@@ -3091,6 +2803,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit"
+          }
+        }
+      }
+    },
+    "変更がある場合、アプリの使用中に24時間に1回まで、端末ごとに最新5世代を保存します。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While you use the app, changes are backed up at most once every 24 hours. The latest five backups per device are kept."
           }
         }
       }
@@ -3239,35 +2962,13 @@
         }
       }
     },
-    "家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると、その方の生年月日を基準に各年に何歳になるかを確認できます。\n\n結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。\n\n【選ぶ】\n名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。\n\n【次の誕生日・記念日】\n今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。\n\n【追加】\n「人物」か「記念日」を選んで右上の＋を押し、名前（記念日は名称）と日付を入力して保存します。\n\n【変更】\n名前の右にある変更ボタンから、内容や種類を変更できます。行を左へスワイプして「変更」を選ぶこともできます。\n\n【削除】\n行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。\n\n【並べ替え】\n行を長押ししたまま上下へドラッグすると、人物・記念日それぞれの中で並べ替えられます。並び順は保存されます。\n\n【周年の数え方】\n周年は月日を見ず、その年のうちは同じ数のままです。登録した年が0周年で、翌年から1周年になります。" : {
+    "家族・親戚・友人など、年齢を調べたい方を登録しておく名簿です。登録すると、その方の生年月日を基準に各年に何歳になるかを確認できます。\n\n結婚記念日や開店日など、年ごとの区切りを数えたい日も「記念日」として登録できます。記念日を選ぶと、一覧の年齢の代わりに、その年で何周年にあたるかを表示します。\n\n【選ぶ】\n名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。\n\n【比較一覧】\n変更ボタンの下の丸を押して、比較する人にチェックを付けます。パネル右側の「自分」も選べます。2人以上を選んだら、左側の「比較一覧」を押してください。\n\n【次の誕生日・記念日】\n今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。\n\n【追加】\n「人物」か「記念日」を選んで右上の＋を押し、名前（記念日は名称）と日付を入力して保存します。\n\n【変更】\n名前の右にある変更ボタンから、内容や種類を変更できます。行を左へスワイプして「変更」を選ぶこともできます。\n\n【削除】\n行を左へスワイプして「削除」を選びます。確認の後に削除され、取り消しはできません。\n\n【並べ替え】\n行を長押ししたまま上下へドラッグすると、人物・記念日それぞれの中で並べ替えられます。並び順は保存されます。\n\n【周年の数え方】\n周年は月日を見ず、その年のうちは同じ数のままです。登録した年が0周年で、翌年から1周年になります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A roster of people whose ages you want to look up — family, relatives, friends. Once someone is saved, the list uses their date of birth so you can see how old they are in each year.\n\nYou can also save a date you want to count in yearly milestones — a wedding anniversary, a shop's opening day — as an \"Anniversary\". Selecting one shows the 周年 (shūnen) — the number of years since that date — for each year, instead of an age.\n\n[Select]\nTap a name to open its timeline. A checkmark identifies the current timeline.\n\n[Upcoming dates]\nThe countdown includes today as day zero. In non-leap years, February 29 is marked on February 28, just as in the calendar. The age changes on March 1.\n\n[Add]\nChoose People or Anniversary, tap + at the top right, enter a name and date, then save.\n\n[Edit]\nTap the edit button next to the name to change the details or type. You can also swipe the row left and choose Edit.\n\n[Delete]\nSwipe the row left and choose Delete. You will be asked to confirm, and deletion cannot be undone.\n\n[Reorder]\nTouch and hold a row, then drag it within People or Anniversary. The order is saved.\n\n[How 周年 is counted]\n周年 ignores the month and day — it stays the same for the whole year. The year you register is 0周年, and the next year is 1周年."
-          }
-        }
-      }
-    },
-    "家族の年齢を比較" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare family ages"
-          }
-        }
-      }
-    },
-    "家族の年齢比較" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Family ages"
+            "value" : "A roster of people whose ages you want to look up — family, relatives, friends. Once someone is saved, the list uses their date of birth so you can see how old they are in each year.\n\nYou can also save a date you want to count in yearly milestones — a wedding anniversary, a shop's opening day — as an \"Anniversary\". Selecting one shows the 周年 (shūnen) — the number of years since that date — for each year, instead of an age.\n\n[Select]\nTap a name to open its timeline. A checkmark identifies the current timeline.\n\n[Compare ages]\nTap the circle below the edit button to select a person. Use the checkbox on the right of the panel to include yourself. Select at least two people, then tap Compare Ages on the left.\n\n[Upcoming dates]\nThe countdown includes today as day zero. In non-leap years, February 29 is marked on February 28, just as in the calendar. The age changes on March 1.\n\n[Add]\nChoose People or Anniversary, tap + at the top right, enter a name and date, then save.\n\n[Edit]\nTap the edit button next to the name to change the details or type. You can also swipe the row left and choose Edit.\n\n[Delete]\nSwipe the row left and choose Delete. You will be asked to confirm, and deletion cannot be undone.\n\n[Reorder]\nTouch and hold a row, then drag it within People or Anniversary. The order is saved.\n\n[How 周年 is counted]\n周年 ignores the month and day — it stays the same for the whole year. The year you register is 0周年, and the next year is 1周年."
           }
         }
       }
@@ -3332,6 +3033,17 @@
         }
       }
     },
+    "左上の歯車から設定を開けます。右上の虫眼鏡から西暦や和暦で年を探せます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the gear at the top left to open Settings. Tap the magnifying glass at the top right to find a year by Gregorian year or Japanese era."
+          }
+        }
+      }
+    },
     "年を探す" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3387,13 +3099,35 @@
         }
       }
     },
-    "年齢を比較するには、2人以上の生年月日を登録してください。設定の「自分」も含められます。" : {
+    "広告なし" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add at least two confirmed birth dates to compare ages. Your birth date in Settings counts too."
+            "value" : "Ad-free"
+          }
+        }
+      }
+    },
+    "広告なし・iCloud自動バックアップ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ads and automatic iCloud backups"
+          }
+        }
+      }
+    },
+    "広告付き" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With ads"
           }
         }
       }
@@ -3405,6 +3139,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The era name was changed on the accession of Empress Go-Sakuramachi. Full-colour woodblock printing (nishiki-e) was invented in this era, and Suzuki Harunobu became popular."
+          }
+        }
+      }
+    },
+    "復元できる「プレミアム」の購入が見つかりませんでした" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Premium purchase was found to restore."
           }
         }
       }
@@ -3519,6 +3264,17 @@
         }
       }
     },
+    "新しい年から、年齢の低い順" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest birth year first, youngest to oldest"
+          }
+        }
+      }
+    },
     "新井白石による正徳の治が行われ、貨幣の質を元に戻す改革が進められました。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3541,6 +3297,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A six-day cycle of lucky and unlucky days"
+          }
+        }
+      }
+    },
+    "日付のある行は%@が生まれた日の満年齢です。同じ名前をもう一度押すと、各年の誕生日に迎える満年齢に戻ります。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dated row shows everyone’s age on the day %@ was born. Tap the same name again to return to the age each person turns that year."
           }
         }
       }
@@ -3611,28 +3378,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendar"
-          }
-        }
-      }
-    },
-    "この年の情報" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About this year"
-          }
-        }
-      }
-    },
-    "バックアップを保存しました" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup saved."
           }
         }
       }
@@ -3844,13 +3589,24 @@
         }
       }
     },
-    "比較する人（%@人）" : {
+    "比較一覧" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "People (%@)"
+            "value" : "Compare Ages"
+          }
+        }
+      }
+    },
+    "比較一覧（%@人）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare Ages (%@)"
           }
         }
       }
@@ -4042,6 +3798,17 @@
         }
       }
     },
+    "無料" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        }
+      }
+    },
     "牛" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4093,6 +3860,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monkey"
+          }
+        }
+      }
+    },
+    "現在のメモと名簿はすべて置き換わります" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This replaces all current notes and roster entries."
           }
         }
       }
@@ -4269,6 +4047,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sets the app's appearance. Auto follows your iPhone's Light or Dark Mode setting. Light or Dark fixes the appearance regardless of your device setting."
+          }
+        }
+      }
+    },
+    "登録済みの内容は引き続き閲覧・変更できます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can still view and edit existing entries."
           }
         }
       }
@@ -4450,13 +4239,24 @@
         }
       }
     },
-    "自分の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモは自分のぶんとして保存されます。" : {
+    "自分の生年月日をもとに、各年に何歳になるかを表示します。行をタップすると、その年のカレンダーとメモが開きます。メモは自分のぶんとして保存されます。\n\n【メモ一覧】\n右上の「メモ一覧」をタップすると、メモのある年だけが表示され、メモの全文を読めます。もう一度タップすると、すべての年に戻ります。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows how old you are in each year, based on your date of birth. Tap a row to open that year's calendar and note. Notes are saved as your own."
+            "value" : "Shows how old you are in each year, based on your date of birth. Tap a row to open that year's calendar and note. Notes are saved as your own.\n\n[Notes]\nTap “Notes” at the top right to show only years with notes and read each note in full. Tap again to show all years."
+          }
+        }
+      }
+    },
+    "自分を比較に含める" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include myself in the comparison"
           }
         }
       }
@@ -4468,6 +4268,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auto"
+          }
+        }
+      }
+    },
+    "自動保存できませんでした。iCloud Driveと端末のデータを確認してください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic backup failed. Check iCloud Drive and the data on your device."
           }
         }
       }
@@ -4501,28 +4312,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Display"
-          }
-        }
-      }
-    },
-    "表示する年" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Years to show"
-          }
-        }
-      }
-    },
-    "表示モード" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Display Mode"
           }
         }
       }
@@ -4604,6 +4393,50 @@
         }
       }
     },
+    "記念日（%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anniversary (%@)"
+          }
+        }
+      }
+    },
+    "記念日が未登録です。右上の＋から追加してください。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No anniversaries yet. Tap + at the top right to add one."
+          }
+        }
+      }
+    },
+    "記念日を変更" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Anniversary"
+          }
+        }
+      }
+    },
+    "記念日を追加" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Anniversary"
+          }
+        }
+      }
+    },
     "設定" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4622,6 +4455,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not yet born"
+          }
+        }
+      }
+    },
+    "誕生年と年齢の一覧" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birth years and ages"
           }
         }
       }
@@ -4692,17 +4536,6 @@
         }
       }
     },
-    "このバックアップを読み込みますか？" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import this backup?"
-          }
-        }
-      }
-    },
     "読み込む" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4747,6 +4580,83 @@
         }
       }
     },
+    "購入できませんでした。時間をおいてお試しください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase failed. Please try again later."
+          }
+        }
+      }
+    },
+    "購入は承認待ちです。承認されると「プレミアム」が有効になります" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your purchase is pending approval. Premium will activate once approved."
+          }
+        }
+      }
+    },
+    "購入を復元" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Purchase"
+          }
+        }
+      }
+    },
+    "購入を復元できませんでした。時間をおいてお試しください" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not restore your purchase. Please try again later."
+          }
+        }
+      }
+    },
+    "購入を確認できませんでした" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not verify your purchase."
+          }
+        }
+      }
+    },
+    "購入を確認できませんでした。設定の「購入を復元」から確認できます" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not verify your purchase. Try Restore Purchase in Settings."
+          }
+        }
+      }
+    },
+    "購入済み" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchased"
+          }
+        }
+      }
+    },
     "赤い口" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4780,13 +4690,24 @@
         }
       }
     },
-    "達人" : {
+    "追加するには「広告付き」または「プレミアム」を選んでください。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expert"
+            "value" : "To add more entries, choose With ads or Premium."
+          }
+        }
+      }
+    },
+    "通常の年齢表示に戻します" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return to yearly ages"
           }
         }
       }

@@ -39,6 +39,34 @@ struct FamilyMember: Identifiable, Equatable {
     }
 }
 
+/// 年と人物の列を同時に縮め、最小幅を下回る場合だけ横に送る
+struct ComparisonLayout {
+    let yearWidth: CGFloat
+    let memberWidth: CGFloat
+    let inset: CGFloat
+    let showsAgeUnit: Bool
+    let contentWidth: CGFloat
+    let needsScrolling: Bool
+
+    init(width: CGFloat, count: Int, scale: CGFloat) {
+        let columns = CGFloat(max(1, count))
+        // 本文の太字・等幅数字で「999」と左右の余白が収まる幅にする
+        let minimum = 36 * scale
+        // 年齢の数字は文字サイズに追従させ、固定する年の列だけ拡大を抑える
+        let yearScale = min(1.6, scale)
+        // 太字の西暦4桁と並び替えの見出しが収まる幅を確保する
+        let minimumYear = 46 * yearScale
+        let preferredYear = 94 * yearScale
+        yearWidth = min(preferredYear, max(minimumYear, width - minimum * columns))
+        memberWidth = max(minimum, (width - yearWidth) / columns)
+        inset = min(6, 1 + (memberWidth - minimum) / 5)
+        // 符号付き3桁と「歳」が収まる幅を基準に、表全体で単位をそろえる
+        showsAgeUnit = 60 * scale <= memberWidth - 2 * inset
+        needsScrolling = width < minimumYear + minimum * columns
+        contentWidth = needsScrolling ? minimumYear + minimum * columns : width
+    }
+}
+
 struct FamilyComparisonView: View {
     let rows: [YearRow]
     let members: [FamilyMember]
@@ -47,26 +75,22 @@ struct FamilyComparisonView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var currentYear = CalendarDay.today().year
-    @State private var hidden: Set<MemoOwner> = []
+    @State private var isCurrentYearVisible = true
     @State private var showsSearch = false
     @State private var reversed = false
     @State private var focus: Focus?
-    @ScaledMetric(relativeTo: .body) private var columnWidth: CGFloat = 88
-    @ScaledMetric(relativeTo: .body) private var preferredYearWidth: CGFloat = 94
-    @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 48
-
-    /// 大きな文字でも左の固定列だけで画面を埋めない
-    private var yearWidth: CGFloat { min(116, preferredYearWidth) }
+    @ScaledMetric(relativeTo: .body) private var columnScale: CGFloat = 1
+    // 通常行は生まれ月日の2行、改元年は西暦と和暦の3行に合わせる
+    @ScaledMetric(relativeTo: .body) private var regularRowHeight: CGFloat = 42
+    @ScaledMetric(relativeTo: .body) private var eraChangeRowHeight: CGFloat = 52
+    // 見出しは本文より低くし、2行の名前とタップ領域を確保する
+    @ScaledMetric(relativeTo: .subheadline) private var headingHeight: CGFloat = 44
 
     /// 同じ年を再度指定しても、スクロール位置を戻せるよう識別子を持たせる
     private struct Focus: Equatable {
         let id = UUID()
         let year: Int
         var newborn: FamilyMember?
-    }
-
-    private var visible: [FamilyMember] {
-        members.filter { !hidden.contains($0.id) }
     }
 
     /// 年表の初期順を引き継ぎ、比較中の反転はこの画面だけに留める
@@ -77,34 +101,53 @@ struct FamilyComparisonView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                controls
-                GeometryReader { geometry in
-                    let people = visible
-                    let available = geometry.size.width - yearWidth
-                    // 小型端末でも2人を同時に追えるよう、列の希望幅を調整する
-                    let minimum = min(columnWidth, max(82, available / 2))
-                    let width = max(minimum, available / CGFloat(max(people.count, 1)))
-                    // 名前と年齢を一緒に横へ送り、年だけは左端に残す
-                    ScrollView(.horizontal) {
-                        VStack(spacing: 0) {
-                            headings(people, width: width)
-                            Divider()
-                            years(people, width: width)
-                        }
-                        .frame(width: yearWidth + width * CGFloat(people.count), height: geometry.size.height)
-                    }
-                    .coordinateSpace(name: "family.columns")
-                    .background(Color.nenrinPage)
+            GeometryReader { geometry in
+                // 名簿で選択した人をそのまま列に使う
+                let people = members
+                let layout = ComparisonLayout(width: geometry.size.width, count: people.count,
+                                              scale: max(1, columnScale))
+                // 列見出しをナビゲーションバー直下に置き、残りの高さを年表に渡す
+                let table = VStack(spacing: 0) {
+                    headings(people, layout: layout)
+                    Divider()
+                    years(people, layout: layout)
                 }
+                .frame(width: layout.contentWidth, height: geometry.size.height, alignment: .topLeading)
+
+                // 全列が収まるときは外側のスクロール領域とその自動余白を作らない
+                Group {
+                    if layout.needsScrolling {
+                        ScrollView(.horizontal) { table }
+                            .contentMargins(.vertical, 0, for: .scrollContent)
+                    } else {
+                        table
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .coordinateSpace(name: "family.columns")
+                .background(Color.nenrinPage)
             }
             .washiSheet()
-            .nenrinTitle(Text("家族の年齢比較"))
+            .navigationTitle("比較一覧")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // 表の高さを確保し、説明はタイトル右のヘルプから開く
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 4) {
+                        NenrinHeading(title: Text("比較一覧"))
+                        HelpSheetButton(comparisonHelp, title: Text("比較一覧"))
+                            .layoutPriority(1)
+                    }
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     SheetCloseButton { dismiss() }
                 }
-                ToolbarItem(placement: .primaryAction) {
+                // 年の移動操作を右上にまとめる
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    // 今年の行が完全に画面外へ出たときだけ戻る操作を出す
+                    if !isCurrentYearVisible {
+                        Button("今年へ") { focus = Focus(year: currentYear) }
+                    }
                     Button {
                         showsSearch = true
                     } label: {
@@ -114,7 +157,7 @@ struct FamilyComparisonView: View {
             }
             .sheet(isPresented: $showsSearch) {
                 // 名前を押した人、または先頭の人を年齢検索の基準にする
-                if let reference = focus?.newborn ?? visible.first {
+                if let reference = focus?.newborn ?? members.first {
                     EraJumpSheet(
                         rows: rows, ageDisplayMode: .personal, birthDate: reference.birthday,
                         ageReferenceName: reference.name, initialSelectionID: "gregorian",
@@ -131,109 +174,86 @@ struct FamilyComparisonView: View {
         }
     }
 
-    private var controls: some View {
-        VStack(spacing: 2) {
-            HStack {
-                memberMenu
-                Spacer()
-                Button("今年へ") { focus = Focus(year: currentYear) }
-            }
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.65)
-            .frame(minHeight: 44)
-            // 年ごとの満年齢と、生まれた日そのものの満年齢を区別する
-            if let newborn = focus?.newborn {
-                Text("上段はその年の誕生日、下段は\(newborn.name)が生まれた日の満年齢です。")
-            } else {
-                Text("各年の誕生日に迎える満年齢です。名前を押すと、生まれた日の年齢も表示します。")
-            }
+    /// 選択した行だけ年齢の基準日が変わることを案内する
+    private var comparisonHelp: LocalizedStringResource {
+        if let newborn = focus?.newborn {
+            return "日付のある行は\(newborn.name)が生まれた日の満年齢です。同じ名前をもう一度押すと、各年の誕生日に迎える満年齢に戻ります。"
         }
-        .font(.footnote)
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
+        return "各年の誕生日に迎える満年齢です。名前を押すと、その人が生まれた日の満年齢に切り替わります。同じ名前をもう一度押すと元に戻ります。"
     }
 
-    /// 表示対象を絞っても、元の名簿や並び順は変えない
-    private var memberMenu: some View {
-        let count = members.count - hidden.count
-        return Menu {
-            Button("全員を表示") { hidden.removeAll() }
-            Divider()
-            ForEach(members) { member in
-                Toggle(isOn: Binding(
-                    get: { !hidden.contains(member.id) },
-                    set: { show in
-                        if show {
-                            hidden.remove(member.id)
-                        } else if 2 < visible.count {
-                            hidden.insert(member.id)
-                            if focus?.newborn?.id == member.id { focus?.newborn = nil }
-                        }
-                    }
-                )) {
-                    Text(verbatim: "\(member.name)  \(member.birthday.isoString)")
-                }
-                .disabled(count <= 2 && !hidden.contains(member.id))
-            }
-        } label: {
-            Label("比較する人（\(String(count))人）", systemImage: "person.2")
-        }
-        .menuActionDismissBehavior(.disabled)
-        .accessibilityIdentifier("comparison.members")
-    }
-
-    private func headings(_ people: [FamilyMember], width: CGFloat) -> some View {
-        HStack(spacing: 0) {
+    private func headings(_ people: [FamilyMember], layout: ComparisonLayout) -> some View {
+        let yearWidth = layout.yearWidth
+        let height = max(44, headingHeight)
+        return HStack(spacing: 0) {
             Button {
                 reversed.toggle()
             } label: {
                 // 年表と同じく、西暦の右側だけに並び順を表示する
                 YearSortLabel(order: sortOrder)
                     .font(.subheadline)
-                    .frame(width: yearWidth, height: lineHeight * 1.25)
+                    .padding(.bottom, 4)
+                    .frame(width: yearWidth, height: height)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel(sortOrder == .ascending ? Text("西暦の小さい順") : Text("西暦の大きい順"))
             .accessibilityHint("タップすると並び順を切り替えます")
             .pinnedYear(width: yearWidth, background: WashiBackground.paperColor(colorScheme))
 
             ForEach(people) { member in
+                // 同名でもIDで区別し、再タップ時はスクロールせず選択だけを解除する
+                let isSelected = focus?.newborn?.id == member.id
                 Button {
-                    focus = Focus(year: member.birthday.year, newborn: member)
+                    focus = isSelected ? nil : Focus(year: member.birthday.year, newborn: member)
                 } label: {
-                    VStack(spacing: 2) {
-                        Text(verbatim: member.name)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
-                        Text("\(String(member.birthday.year))年生まれ")
-                            .font(.caption2)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .padding(.horizontal, 3)
-                    .frame(width: width, height: lineHeight * 1.25)
-                    .background(focus?.newborn?.id == member.id ? Color.nenrinGold.opacity(0.14) : Color.clear)
-                    .contentShape(Rectangle())
+                    // 列見出しは名前だけを2行まで縮小し、読み上げには日付も残す
+                    Text(verbatim: member.name)
+                        .font(.subheadline.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                        .truncationMode(.tail)
+                        .padding(.horizontal, layout.inset)
+                        .padding(.bottom, 4)
+                        .frame(width: layout.memberWidth, height: height)
+                        // 選択中の列はダークモードでも濃い藍色に白文字で示す
+                        .foregroundStyle(isSelected ? Color.white : Color.accentColor)
+                        .background(isSelected ? Color.nenrinIndigo : Color.clear)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text(verbatim: "\(member.name)  \(member.birthday.isoString)"))
-                .accessibilityHint("生まれた日の年齢を比較します")
-                .accessibilityAddTraits(focus?.newborn?.id == member.id ? [.isSelected] : [])
+                .accessibilityHint(isSelected ? Text("通常の年齢表示に戻します") : Text("生まれた日の年齢を比較します"))
+                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
             }
         }
         .background(WashiBackground.paperColor(colorScheme))
     }
 
-    private func years(_ people: [FamilyMember], width: CGFloat) -> some View {
+    private func years(_ people: [FamilyMember], layout: ComparisonLayout) -> some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(sortOrder == .ascending ? rows : Array(rows.reversed())) { row in
-                        comparisonRow(row, people: people, width: width)
-                            .id(row.gregorian)
+            GeometryReader { viewport in
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(sortOrder == .ascending ? rows : Array(rows.reversed())) { row in
+                            comparisonRow(row, people: people, layout: layout)
+                                .background {
+                                    if row.gregorian == currentYear {
+                                        // 横送りや先読みの影響を避け、縦の表示範囲だけで判定する
+                                        GeometryReader { cell in
+                                            let frame = cell.frame(in: .named("comparison.years"))
+                                            Color.clear.preference(
+                                                key: CurrentYearVisibility.self,
+                                                value: 0 < frame.maxY && frame.minY < viewport.size.height
+                                            )
+                                        }
+                                    }
+                                }
+                                .id(row.gregorian)
+                        }
                     }
                 }
+                .coordinateSpace(name: "comparison.years")
+                .onPreferenceChange(CurrentYearVisibility.self) { isCurrentYearVisible = $0 }
             }
             .task {
                 await Task.yield()
@@ -249,44 +269,52 @@ struct FamilyComparisonView: View {
         }
     }
 
-    /// 生年へ移動したときだけ、その行の下に同じ月日で比べた値を添える
-    private func comparisonRow(_ row: YearRow, people: [FamilyMember], width: CGFloat) -> some View {
+    /// 選択した生年は当日の満年齢に切り替え、通常と同じ高さの1行に収める
+    private func comparisonRow(_ row: YearRow, people: [FamilyMember], layout: ComparisonLayout) -> some View {
+        let yearWidth = layout.yearWidth
         let year = row.gregorian
+        let isEraChange = 1 < row.eraSpans.count
+        let rowHeight = isEraChange ? eraChangeRowHeight : regularRowHeight
         let selected = year == focus?.year
         let day = selected ? focus?.newborn?.birthday : nil
         return HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                VStack(spacing: 1) {
-                    Text(verbatim: String(year))
-                        .font(.subheadline.bold())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                    Text(verbatim: row.eraDisplayText)
+            // 改元年は元号ごとに改行し、和暦を各行の幅に合わせて縮小する
+            VStack(spacing: isEraChange ? 0 : 1) {
+                Text(verbatim: String(year))
+                    .font(.subheadline.bold())
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                ForEach(row.eraSpans, id: \.eraIdentifier) { era in
+                    Text(verbatim: era.displayText)
                         .font(.caption2)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.65)
-                }
-                .frame(height: lineHeight)
-                if let day {
-                    Text("\(String(day.month))月\(String(day.day))日")
-                        .font(.caption.bold())
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(height: lineHeight)
+                        .minimumScaleFactor(0.5)
                 }
             }
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, 1)
+            .frame(width: yearWidth, height: rowHeight)
             .pinnedYear(width: yearWidth, background: Color.nenrinPage)
 
             ForEach(people) { member in
-                VStack(spacing: 0) {
-                    ageCell(member.age(in: year, showsNegativeAges: settings.showsNegativeAges),
-                            label: "\(year)年 \(member.name)", width: width)
-                        .background(member.birthday.year == year ? Color.nenrinGold.opacity(0.16) : Color.clear)
-                    if let day {
-                        ageCell(member.age(on: day), label: "\(day.isoString) \(member.name)", width: width)
-                            .fontWeight(.bold)
+                // 指定日より後に生まれる人は、同年生まれでも横線にする
+                let age = if let day {
+                    member.age(on: day)
+                } else {
+                    member.age(in: year, showsNegativeAges: settings.showsNegativeAges)
+                }
+                let dateLabel = day?.isoString ?? "\(year)年"
+                Group {
+                    if age == 0 && member.birthday.year == year {
+                        birthCell(member.birthday, layout: layout)
+                    } else {
+                        ageCell(age, layout: layout)
                     }
                 }
+                .fontWeight(day == nil ? nil : .bold)
+                .frame(width: layout.memberWidth, height: rowHeight)
+                .accessibilityLabel(Text(verbatim: "\(dateLabel) \(member.name)"))
+                .background(member.birthday.year == year ? Color.nenrinGold.opacity(0.16) : Color.clear)
             }
         }
         .foregroundStyle(Color.nenrinInk)
@@ -300,15 +328,40 @@ struct FamilyComparisonView: View {
         .overlay(alignment: .bottom) { Divider() }
     }
 
+    /// 生まれ月日は常に2行で中央に揃え、列幅に収まらない場合だけ縮小する
+    private func birthCell(_ birthday: CalendarDay, layout: ComparisonLayout) -> some View {
+        let month = String(birthday.month)
+        let day = String(birthday.day)
+        return Text("\(month)月\n\(day)日生")
+            .font(.body)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, layout.inset)
+            .accessibilityValue(Text("\(month)月\(day)日生"))
+    }
+
     /// 誕生前の横線は、読み上げでは意味が分かる言葉に置き換える
-    private func ageCell(_ age: Int?, label: String, width: CGFloat) -> some View {
+    private func ageCell(_ age: Int?, layout: ComparisonLayout) -> some View {
         let value = age.map { Text("\(String($0))歳") }
-        return (value ?? Text(verbatim: "—"))
+        // 狭い列では数字だけを表示し、読み上げには「歳」を残す
+        let display = layout.showsAgeUnit ? value : age.map { Text(verbatim: String($0)) }
+        return (display ?? Text(verbatim: "—"))
             .lineLimit(1)
-            .minimumScaleFactor(0.65)
-            .frame(width: width, height: lineHeight)
-            .accessibilityLabel(Text(verbatim: label))
+            // 符号を含めて4文字になる負の年齢だけ、見切れを防ぐ
+            .minimumScaleFactor((age ?? 0) <= -100 ? 0.7 : 1)
+            .padding(.horizontal, layout.inset)
             .accessibilityValue(value ?? Text("誕生前"))
+    }
+}
+
+/// 遅延表示で今年の行が破棄された場合も画面外として扱う
+private struct CurrentYearVisibility: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        let visible = nextValue()
+        value = value || visible
     }
 }
 

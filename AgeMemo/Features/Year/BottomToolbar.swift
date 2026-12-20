@@ -50,7 +50,7 @@ struct BottomToolbar: View {
                     VStack(spacing: 3) {
                         Image(systemName: item.symbol)
                             .font(.body)
-                        // 達人モードや横向きでも一覧の種類を明示する
+                        // 横向きでも一覧の種類を明示する
                         Text(item.title)
                             .font(.caption2)
                             .lineLimit(1)

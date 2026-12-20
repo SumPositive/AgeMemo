@@ -34,7 +34,10 @@ struct PersonSheet: View {
     /// Listは常に画面いっぱいに広がるため、行数から必要最小限の高さを見積もる
     @ScaledMetric(relativeTo: .body) private var estimatedRowHeight: CGFloat = 98
     @ScaledMetric(relativeTo: .body) private var estimatedChromeHeight: CGFloat = 140
-    @ScaledMetric(relativeTo: .caption) private var tabHeight: CGFloat = 48
+    // タブの見積もりもラベルと同じ文字スタイルに合わせる
+    @ScaledMetric(relativeTo: .subheadline) private var tabHeight: CGFloat = 54
+    // 比較操作の間隔を詰め、文字が大きいときはパネルも広げる
+    @ScaledMetric(relativeTo: .footnote) private var comparisonPanelWidth: CGFloat = 220
 
     /// 登録が増えても伸ばし続けず、この高さで止めてスクロールさせる
     @ScaledMetric(relativeTo: .body) private var maximumFittedHeight: CGFloat = 620
@@ -45,7 +48,7 @@ struct PersonSheet: View {
             ownBirthday: settings.birthDateNeedsConfirmation ? nil : settings.birthDate,
             people: personStore.people,
             selectedID: selectedID
-        )
+        ).filter { settings.compares($0.id) }
     }
 
     private var fittedHeight: CGFloat {
@@ -65,6 +68,9 @@ struct PersonSheet: View {
 
         【選ぶ】
         名前の行をタップすると、その方の年表に切り替わります。チェックマークは表示中の年表を示します。
+
+        【比較一覧】
+        変更ボタンの下の丸を押して、比較する人にチェックを付けます。パネル右側の「自分」も選べます。2人以上を選んだら、左側の「比較一覧」を押してください。
 
         【次の誕生日・記念日】
         今日からの日数を表示します。2月29日の場合、平年はカレンダーに合わせて2月28日までの日数を表示します。満年齢は3月1日に変わります。
@@ -95,27 +101,8 @@ struct PersonSheet: View {
             // 表示対象はタブごとに一度だけ抽出する
             let kind = activeKind
             let visiblePeople = personStore.people.filter { $0.kind == kind }
+            let showsComparisonControls = kind == .birthday && !personStore.isProtectingUnreadableFile
             List {
-                // 人数が足りない場合も登録方法をその場で案内する
-                if activeKind == .birthday && !personStore.isProtectingUnreadableFile {
-                    Section {
-                        if 2 <= comparisonMembers.count {
-                            Button {
-                                showsComparison = true
-                            } label: {
-                                Label("家族の年齢を比較", systemImage: "person.2.fill")
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .accessibilityIdentifier("roster.compare")
-                        } else {
-                            Text("年齢を比較するには、2人以上の生年月日を登録してください。設定の「自分」も含められます。")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
                 // 空のタブだけ追加方法を案内し、読み込み失敗時はエラーを優先する
                 if !visiblePeople.isEmpty {
                     rosterSection(visiblePeople, kind: kind)
@@ -149,15 +136,23 @@ struct PersonSheet: View {
                     }
                 }
             }
-            // スクロール中も種類の切り替えを上部に固定する
+            // 比較ボタンの下にリスト標準の余白を重ねない
+            .contentMargins(.top, showsComparisonControls ? 0 : nil, for: .scrollContent)
             .id(activeKind)
             .safeAreaInset(edge: .top, spacing: 0) {
-                PersonKindTabs(selection: Binding(
-                    get: { activeKind },
-                    set: { chosenKind = $0 }
-                ), people: personStore.people)
+                VStack(spacing: 4) {
+                    PersonKindTabs(selection: Binding(
+                        get: { activeKind },
+                        set: { chosenKind = $0 }
+                    ), people: personStore.people)
+                    // 長い名簿の末尾からでも比較を開ける位置に固定する
+                    if showsComparisonControls {
+                        comparisonControls
+                    }
+                }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.top, 8)
+                .padding(.bottom, showsComparisonControls ? 2 : 8)
                 .background(WashiBackground(colorScheme: colorScheme))
             }
             .navigationTitle("名簿")
@@ -169,7 +164,7 @@ struct PersonSheet: View {
                     HStack(alignment: .center, spacing: 4) {
                         NenrinHeading(title: Text("名簿"))
                         // ヘルプを開いても対象が分かるように見出しを引き継ぐ
-                        BeginnerHelpBanner(personSheetHelp, title: Text("名簿"))
+                        HelpSheetButton(personSheetHelp, title: Text("名簿"))
                     }
                 }
                 ToolbarItem(placement: .primaryAction) {
@@ -246,6 +241,84 @@ struct PersonSheet: View {
         }
     }
 
+    /// 比較対象の切り替えは年表の選択や並べ替えと独立させる
+    private func comparisonBinding(_ owner: MemoOwner) -> Binding<Bool> {
+        Binding(get: { settings.compares(owner) },
+                set: { settings.setComparison($0, for: owner) })
+    }
+
+    /// 自分と名簿の人物で同じ丸いチェックを使う
+    private func comparisonIcon(_ owner: MemoOwner) -> some View {
+        let included = settings.compares(owner)
+        return Image(systemName: included ? "checkmark.circle.fill" : "circle")
+            .font(.body)
+            .foregroundStyle(included ? Color.accentColor : Color.secondary)
+    }
+
+    /// パネルのうち「自分」だけを独立した操作にし、残りの全幅で比較一覧を開く
+    private var comparisonControls: some View {
+        let count = comparisonMembers.count
+        let showsSelf = settings.birthDate != nil && !settings.birthDateNeedsConfirmation
+        // 両側の操作を同じ高さにそろえ、必要な場合は文字に合わせて伸ばす
+        let minimumHeight: CGFloat = 36
+        let panel = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Button { showsComparison = true } label: {
+                    Text("比較一覧（\(String(count))人）")
+                        .monospacedDigit()
+                        .foregroundStyle(count < 2 ? Color.secondary : Color.accentColor)
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: .infinity, minHeight: minimumHeight, alignment: showsSelf ? .leading : .center)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(count < 2)
+                .accessibilityIdentifier("roster.compare")
+
+                if showsSelf {
+                    Toggle(isOn: comparisonBinding(.myself)) {
+                        HStack(spacing: 6) {
+                            Text("自分")
+                                .foregroundStyle(settings.compares(.myself) ? Color.nenrinInk : Color.secondary)
+                            comparisonIcon(.myself)
+                        }
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: minimumHeight)
+                        .contentShape(Rectangle())
+                        .overlay(alignment: .leading) {
+                            Divider().frame(height: 16).allowsHitTesting(false)
+                        }
+                    }
+                    .toggleStyle(.button)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("自分を比較に含める")
+                    .accessibilityIdentifier("roster.compare.myself")
+                }
+            }
+            .font(.footnote.weight(.regular))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            if count < 2 {
+                // 比較に必要な人数をパネル中央に短く示す
+                Text("2人以上チェックしてください")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 6)
+            }
+        }
+        // 背景とタップ領域をパネル幅にそろえ、タブの中央に置く
+        .frame(maxWidth: comparisonPanelWidth)
+        .background(Color.accentColor.opacity(0.06), in: panel)
+        .background(Color.nenrinPage, in: panel)
+        .overlay { panel.strokeBorder(Color.accentColor.opacity(0.22), lineWidth: 1).allowsHitTesting(false) }
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
     private var deletionBinding: Binding<Bool> {
         Binding(
             get: { pendingDeletion != nil },
@@ -296,21 +369,12 @@ struct PersonSheet: View {
         return Text("満\(String(actual))歳")
     }
 
-    /// 名前と年齢が並ばない場合は、文字を縮めず上下に分ける
-    private func nameAndAge(for person: Person) -> some View {
-        let name = Text(verbatim: person.name).font(.headline).foregroundStyle(Color.nenrinInk)
-        let age = ageLabel(for: person)?.font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                name.fixedSize()
-                Spacer(minLength: 0)
-                age?.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                name
-                age
-            }
-        }
+    /// 日付と年齢・周年を一つの文字列として同じ割合で縮める
+    private func dateAndAge(for person: Person) -> Text {
+        let date = person.birthDate
+        let label = Text("\(String(date.year))年\(String(date.month))月\(String(date.day))日")
+        guard let age = ageLabel(for: person) else { return label }
+        return Text("\(label)  \(age.foregroundStyle(Color.accentColor))")
     }
 
     /// 次の誕生日が賀寿なら、年表と同じ数え方で祝い名を添える
@@ -343,46 +407,62 @@ struct PersonSheet: View {
     }
 
     private func row(for person: Person) -> some View {
-        let date = person.birthDate
-        return ZStack(alignment: .topTrailing) {
-            // 名前の行だけ編集ボタンの幅を空け、日付と残り日数には全幅を使う
+        let owner = MemoOwner.person(person.id)
+        return HStack(alignment: .top, spacing: 4) {
+            // 左側は年表を開く領域、右側は編集と比較の独立した操作領域
             Button {
                 select(person)
                 dismiss()
             } label: {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 4) {
-                        nameAndAge(for: person)
+                        Text(verbatim: person.name)
+                            .font(.headline)
+                            .foregroundStyle(Color.nenrinInk)
                         if selectedID == person.id {
                             Image(systemName: "checkmark")
                                 .foregroundStyle(Color.accentColor)
                                 .accessibilityHidden(true)
                         }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .padding(.trailing, 48)
-                    Text("\(String(date.year))年\(String(date.month))月\(String(date.day))日")
+                    .frame(minHeight: 32)
+                    dateAndAge(for: person)
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     reminder(for: person)
                         .font(.caption.monospacedDigit())
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .multilineTextAlignment(.leading)
-                .padding(.bottom, 4)
+                .padding(.vertical, 4)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(selectedID == person.id ? [.isSelected] : [])
-            Button {
-                editorTarget = .edit(person)
-            } label: {
-                Image(systemName: "square.and.pencil")
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            VStack(spacing: 0) {
+                Button { editorTarget = .edit(person) } label: {
+                    Image(systemName: "square.and.pencil")
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("\(person.name)を変更"))
+                // 年齢を確定できる人物だけに比較ボタンを表示する
+                if person.kind == .birthday && !person.needsBirthDateConfirmation {
+                    Toggle(isOn: comparisonBinding(owner)) {
+                        comparisonIcon(owner)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .toggleStyle(.button)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("\(person.name)を比較に含める"))
+                    .accessibilityIdentifier("roster.compare.\(person.id.uuidString)")
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("\(person.name)を変更"))
         }
     }
 }
@@ -393,18 +473,44 @@ private struct PersonKindTabs: View {
     var people: [Person]? = nil
 
     var body: some View {
-        Picker("種類", selection: $selection) {
-            if let people {
-                let count = people.filter { $0.kind == .birthday }.count
-                Text("人物（\(String(count))）").tag(PersonKind.birthday)
-                Text("記念日（\(String(people.count - count))）").tag(PersonKind.anniversary)
-            } else {
-                ForEach(PersonKind.allCases) { kind in
-                    Text(kind.title).tag(kind)
+        // 文字サイズに合わせて高さが伸びる等幅のタブを名簿と入力画面で共有する
+        let birthdays = people?.filter { $0.kind == .birthday }.count ?? 0
+        HStack(spacing: 2) {
+            ForEach(PersonKind.allCases) { kind in
+                let selected = selection == kind
+                Button {
+                    selection = kind
+                } label: {
+                    Group {
+                        if let people {
+                            if kind == .birthday {
+                                Text("人物（\(String(birthdays))）")
+                            } else {
+                                Text("記念日（\(String(people.count - birthdays))）")
+                            }
+                        } else {
+                            Text(kind.title)
+                        }
+                    }
+                    .font(.subheadline.weight(selected ? .semibold : .regular))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .foregroundStyle(selected ? Color.white : Color.nenrinInk)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .background(selected ? Color.nenrinIndigo : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
         }
-        .pickerStyle(.segmented)
+        .padding(3)
+        .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("種類")
     }
 }
 
@@ -532,7 +638,7 @@ private struct PersonEditorSheet: View {
                 // 選択した種類に合わせて名前・性別・日付の入力欄を切り替える
                 HStack(spacing: 4) {
                     PersonKindTabs(selection: $kind)
-                    BeginnerHelpBanner(personKindHelp, title: Text("種類"))
+                    HelpSheetButton(personKindHelp, title: Text("種類"))
                 }
                 .onChange(of: kind) { _, _ in
                     showsGenderOptions = false
@@ -562,7 +668,7 @@ private struct PersonEditorSheet: View {
                     AZAdaptiveControlRow {
                         HStack(alignment: .center, spacing: 4) {
                             Text("性別")
-                            BeginnerHelpBanner(personGenderHelp, title: Text("性別"))
+                            HelpSheetButton(personGenderHelp, title: Text("性別"))
                         }
                     } control: {
                         AZDropdownPicker(
