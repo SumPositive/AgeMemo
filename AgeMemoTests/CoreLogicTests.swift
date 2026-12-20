@@ -80,7 +80,11 @@ final class CoreLogicTests: XCTestCase {
         XCTAssertFalse(ComparisonLayout(width: 375, count: 6, scale: 1).showsAgeUnit)
         let enlarged = ComparisonLayout(width: 375, count: 3, scale: 2)
         XCTAssertFalse(enlarged.showsAgeUnit)
-        XCTAssertEqual(enlarged.memberWidth, 72)
+        // 年の列は拡大を1.6倍（94×1.6）で止め、残りの幅を人物の列で分ける。
+        // 人物の列は最小幅（36×2）を下回らず、単位の「歳」が収まる幅（60×2）には届かない
+        XCTAssertEqual(enlarged.yearWidth, 94 * 1.6, accuracy: 0.001)
+        XCTAssertEqual(enlarged.memberWidth, (375 - 94 * 1.6) / 3, accuracy: 0.001)
+        XCTAssertFalse(enlarged.needsScrolling)
     }
 
     /// 当日・年越し・未来の登録日・うるう日の残り日数を確かめる
