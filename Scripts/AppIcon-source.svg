@@ -34,11 +34,19 @@
 
   <rect width="1024" height="1024" fill="url(#bg)"/>
 
-  <!-- 年輪: 外周寄りに配置し中央に文字の余白を確保する -->
+  <!-- 外周を中央に置き、内側ほど中心を右下にずらして左上の年輪を広くする -->
   <g fill="none" stroke="url(#ring)" stroke-linecap="round">
-    <circle cx="512" cy="512" r="352" stroke-width="14" opacity="0.42"/>
-    <circle cx="512" cy="512" r="404" stroke-width="13" opacity="0.62"/>
-    <circle cx="512" cy="512" r="452" stroke-width="12" opacity="0.85"/>
+    <!-- 芯に近づくほど中心の移動量を抑え、線を細く淡くする -->
+    <circle cx="596" cy="596" r="33"  stroke-width="7"  opacity="0.045"/>
+    <circle cx="593" cy="593" r="74"  stroke-width="8"  opacity="0.065"/>
+    <circle cx="588" cy="588" r="117" stroke-width="9"  opacity="0.09"/>
+    <circle cx="581" cy="581" r="162" stroke-width="10" opacity="0.12"/>
+    <circle cx="573" cy="573" r="208" stroke-width="11" opacity="0.16"/>
+    <circle cx="564" cy="564" r="255" stroke-width="12" opacity="0.22"/>
+    <circle cx="553" cy="553" r="303" stroke-width="13" opacity="0.30"/>
+    <circle cx="540" cy="540" r="352" stroke-width="14" opacity="0.42"/>
+    <circle cx="526" cy="526" r="402" stroke-width="13" opacity="0.62"/>
+    <circle cx="512" cy="512" r="451" stroke-width="12" opacity="0.85"/>
   </g>
 
   <!-- 「歳」魏碑体。払いが細く小サイズで痩せるため、輪郭に16pxの線を足して太らせる -->

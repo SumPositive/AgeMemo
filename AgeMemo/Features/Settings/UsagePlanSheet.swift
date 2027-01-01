@@ -131,9 +131,9 @@ struct UsagePlanSheet: View {
                 .foregroundStyle(selected ? Color.accentColor : Color.secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                // 買い切り価格と特典を同じ行にまとめ、購入後は価格を購入済みに置き換える
+                // 商品名に買い切り表記を付け、後ろに現地価格を表示する
                 if let price {
-                    Text("プレミアム \(price)（買い切り）")
+                    Text("プレミアム（買い切り） \(price)")
                         .font(.headline)
                         .foregroundStyle(Color.accentColor)
                         .fixedSize(horizontal: false, vertical: true)
@@ -168,7 +168,7 @@ struct UsagePlanSheet: View {
             .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             // 無料プランは上限を右の列にそろえる。プレミアムは補足文に含めて、
-            // 狭い画面でも「プレミアム ¥500（買い切り）」を1行に収める
+            // 狭い画面でも「プレミアム（買い切り） ¥500」を1行に収める
             if let limit = option.limit {
                 Text("名簿\(String(limit))件")
                     .font(.subheadline.weight(.semibold))

@@ -1355,13 +1355,13 @@
         }
       }
     },
-    "プレミアム %@（買い切り）" : {
+    "プレミアム（買い切り） %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premium %@ (one-time purchase)"
+            "value" : "Premium (One-Time Purchase) %@"
           }
         }
       }

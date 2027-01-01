@@ -142,10 +142,21 @@ fastlane upload_screenshots   # 合成画像（fastlane/screenshots_store）を�
 
 #### 購入とiCloudの設定
 
-- App Store Connect の非消耗型商品は `com.azukid.agememo.plus`。価格表示には StoreKit の `displayPrice` を使用
-- AgeMemo スキームの Run は `Configuration/Nenrin.storekit` を使用。500円はローカルテスト用。Sandboxで実商品を確認するときはスキームの StoreKit Configuration を None に変更
 - App ID `com.azukid.agememo` のアプリ内課金と iCloud Documents、コンテナ `iCloud.com.azukid.agememo` の関連付けと署名を確認
 - 購入の保留・取消・返金・復元、無料プラン復帰時の名簿保持、実機のiCloud Driveでの保存と復元を確認
+
+#### StoreKit テスト
+
+プレミアム（買い切り）の非消耗型商品 ID は `com.azukid.agememo.plus`
+
+ローカルの `.storekit` ファイルはリポジトリに常設しない。ローカル定義を有効にすると、StoreKit はそのファイルから商品情報を取得する。ファイルの変更は App Store Connect に反映されず、価格や商品説明のずれを見落としやすいため、通常のテストでは App Store Connect の登録情報を使う。
+
+- 国・地域別の販売価格は App Store Connect で管理し、購入画面には StoreKit の `product.displayPrice` を表示する
+- 商品名や説明の変更時は、アプリの購入画面と App Store Connect の「表示名と説明」を日本語・英語で照合する
+- Xcode の共有スキームでは「Edit Scheme → Run → Options → StoreKit Configuration」を `None` にする
+- 開発ビルドでは実機の Sandbox Apple アカウントで商品取得、現地通貨の価格表示、購入、復元を確認する
+- リリース前は TestFlight でも購入と復元を確認する。Sandbox と TestFlight では実課金は発生しない
+- オフラインでの確認や購入エラーの再現が必要なときだけ、個人用スキームで一時的にローカル定義を使う。確認後は `None` に戻し、設定ファイルはコミットしない
 
 ### 広告
 
